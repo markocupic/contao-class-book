@@ -24,6 +24,9 @@
     const MEMBER_LIST = 'groupMembers';
     const VIEWS = ['week', 'day', 'groups', 'seating', 'settings'];
 
+    // The entry types that take place somewhere, see EntryService::TYPES_WITH_LOCATION
+    const LOCATION_TYPES = ['appointment', 'meeting'];
+
     // The week and day view load their data again while the user is active: how often,
     // after how much time without input the user counts as idle, and how often the app checks
     const REFRESH_INTERVAL = 60000;
@@ -786,6 +789,11 @@
 
                 shareSaved() {
                     return this.labels.shareSaved.replace('%s', this.share.saved);
+                },
+
+                // Whether the entry in the dialog has the field for the location
+                entryHasLocation() {
+                    return null !== this.entryForm && LOCATION_TYPES.includes(this.entryForm.data.type);
                 },
 
                 errorMessage() {

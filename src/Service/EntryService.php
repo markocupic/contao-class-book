@@ -30,6 +30,11 @@ final class EntryService
 
     public const TYPE_APPOINTMENT = 'appointment';
 
+    public const TYPE_MEETING = 'meeting';
+
+    // The types that take place somewhere
+    public const TYPES_WITH_LOCATION = [self::TYPE_APPOINTMENT, self::TYPE_MEETING];
+
     private const RESOURCE = 'entry';
 
     public function __construct(private readonly MasterDataService $masterData)
@@ -95,8 +100,8 @@ final class EntryService
             $input['done'] = false;
         }
 
-        // Only appointments have a location
-        if (self::TYPE_APPOINTMENT !== ($input['type'] ?? null)) {
+        // Only appointments and meetings have a location
+        if (!\in_array($input['type'] ?? null, self::TYPES_WITH_LOCATION, true)) {
             $input['location'] = '';
         }
 

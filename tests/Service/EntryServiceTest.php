@@ -84,6 +84,18 @@ class EntryServiceTest extends TestCase
 
         $this->assertSame('exam', $entry['type']);
 
+        // A meeting takes place somewhere, like an appointment
+        $entry = $this->entries->save(self::MEMBER, null, ['type' => 'meeting', 'entryDate' => '2026-12-02', 'period' => 0, 'entryTime' => '11:45', 'content' => 'Team', 'location' => 'Room 12', 'done' => true]);
+
+        $this->assertSame('meeting', $entry['type']);
+        $this->assertSame('Room 12', $entry['location']);
+        $this->assertFalse($entry['done']);
+
+        // Changed into a note it loses the location
+        $entry = $this->entries->save(self::MEMBER, $entry['id'], ['type' => 'note', 'entryDate' => '2026-12-02', 'period' => 0, 'content' => 'Team', 'location' => 'Room 12']);
+
+        $this->assertSame('', $entry['location']);
+
         $entry = $this->entries->save(self::MEMBER, null, ['type' => 'parentMeeting', 'entryDate' => '2026-11-27', 'period' => 0, 'entryTime' => '16:30', 'content' => 'Family Muster']);
 
         $this->assertSame('parentMeeting', $entry['type']);

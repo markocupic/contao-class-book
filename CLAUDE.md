@@ -121,7 +121,8 @@ Tabellenpräfix `tl_cb_`. Jede Tabelle hat `id`, `tstamp`, `member`.
 
 Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 
-- `type`: `remark`, `note`, `task`, `appointment`, `exam` (Prüfung, roter Punkt),
+- `type`: `remark`, `note`, `task`, `appointment`, `meeting` (Sitzung, petrolfarbener Punkt;
+  Wunsch von Marko), `exam` (Prüfung, roter Punkt),
   `parentMeeting` (Elterngespräch, oranger Punkt; Wunsch von Marko). Hausaufgabe `homework`
   folgt in Etappe 6. Eine neue Art braucht: `ResourceDefinitions`, DCA, Sprachdateien (2 ×),
   Punktfarbe in SCSS (`--cb-dot-…`, `.cb-entry--<type>`) und `ReminderMailer::TYPE_COLORS`.
@@ -131,7 +132,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Bindung an das Datum, nicht an die Stundenplan-Lektion: entweder an eine Lektion des
   Rasters (`period`) oder an den ganzen Tag (`period = 0`), dann mit optionaler Uhrzeit
   (`entryTime`). Ändert sich der Stundenplan, bleiben alte Einträge an ihrem Platz.
-- `location`: Ort, nur bei Terminen (`appointment`); bei allen anderen Arten leer
+- `location`: Ort, nur bei Terminen und Sitzungen (`EntryService::TYPES_WITH_LOCATION`,
+  im Frontend `LOCATION_TYPES`); bei allen anderen Arten leer
   (`EntryService::save()` erzwingt das). Erscheint unter dem Text des Eintrags, in der Box
   «Wichtige Termine» in Klammern und in der Erinnerungs-E-Mail.
 - `content`: Text (mehrzeilig)

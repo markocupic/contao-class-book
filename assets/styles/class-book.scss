@@ -69,6 +69,7 @@ $cb-bg-dark: #0e1116;
     --cb-dot-remark: #15803d;
     --cb-dot-note: #475569;
     --cb-dot-appointment: #1d4ed8;
+    --cb-dot-meeting: #0f766e;
     --cb-dot-exam: #dc2626;
     --cb-dot-parent-meeting: #c2410c;
     --cb-dot-birthday: #9333ea;
@@ -133,6 +134,7 @@ $cb-bg-dark: #0e1116;
         --cb-dot-remark: #4ade80;
         --cb-dot-note: #a3acb8;
         --cb-dot-appointment: #7aa2ff;
+        --cb-dot-meeting: #2dd4bf;
         --cb-dot-exam: #ff8a7a;
         --cb-dot-parent-meeting: #fb923c;
         --cb-dot-birthday: #c084fc;
@@ -1054,6 +1056,10 @@ $cb-bg-dark: #0e1116;
 
     &--appointment::before {
         background: var(--cb-dot-appointment);
+    }
+
+    &--meeting::before {
+        background: var(--cb-dot-meeting);
     }
 
     &--exam::before {

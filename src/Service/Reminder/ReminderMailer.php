@@ -50,6 +50,7 @@ final class ReminderMailer implements ReminderMailerInterface
         'note' => '#475569',
         'task' => '#475569',
         'appointment' => '#1d4ed8',
+        'meeting' => '#0f766e',
         'exam' => '#dc2626',
         'parentMeeting' => '#c2410c',
     ];

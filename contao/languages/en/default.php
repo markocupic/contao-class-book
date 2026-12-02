@@ -108,6 +108,7 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['remark'] = 'Lesson r
 $GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['note'] = 'Note';
 $GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['task'] = 'Task';
 $GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['appointment'] = 'Appointment';
+$GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['meeting'] = 'Meeting';
 $GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['exam'] = 'Exam';
 $GLOBALS['TL_LANG']['MSC']['classBook']['options']['type']['parentMeeting'] = 'Parent-teacher meeting';
 $GLOBALS['TL_LANG']['MSC']['classBook']['viewDay'] = 'Day';

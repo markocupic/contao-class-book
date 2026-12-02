@@ -1084,7 +1084,7 @@
                         </div>
                     </div>
 
-                    <div class="cb-field" v-if="entryForm.data.type === 'appointment'" :class="{'cb-field--error': entryForm.errors.location}">
+                    <div class="cb-field" v-if="entryHasLocation" :class="{'cb-field--error': entryForm.errors.location}">
                         <label for="cb-entry-location">[[ labels.fields.location ]]</label>
                         <input id="cb-entry-location" type="text" maxlength="128" v-model="entryForm.data.location">
                         <span class="cb-field__error" v-if="entryForm.errors.location">[[ entryError('location') ]]</span>
