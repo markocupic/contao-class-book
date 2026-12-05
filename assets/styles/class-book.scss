@@ -2869,6 +2869,31 @@ a.cb-button {
     .cb-dialog__confirm-actions {
         justify-content: flex-end;
     }
+
+    // With a list of what is deleted the question is followed by more text
+    .cb-dialog__lead:has(+ .cb-confirm__list),
+    .cb-dialog__lead:has(+ .cb-confirm__note),
+    .cb-dialog__lead:has(+ .cb-message) {
+        margin-bottom: .75rem;
+        font-weight: 600;
+    }
+
+    .cb-message {
+        margin: 0 0 1.25rem;
+    }
+}
+
+.cb-confirm {
+    &__list {
+        margin: 0 0 .75rem;
+        padding-left: 1.25rem;
+    }
+
+    &__note {
+        margin: 0 0 1.25rem;
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+    }
 }
 
 .cb-dialog {

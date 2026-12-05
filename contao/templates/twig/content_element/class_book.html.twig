@@ -927,7 +927,7 @@
                                 </td>
                                 <td class="cb-table__actions">
                                     <button type="button" class="cb-button cb-button--icon" @click="openForm(record)" :title="labels.edit" :aria-label="labels.edit"><cb-icon name="edit"></cb-icon></button>
-                                    <button type="button" class="cb-button cb-button--icon cb-button--delete" @click="askDelete(recordName(record), () => deleteRecord(record))" :title="labels.delete" :aria-label="labels.delete"><cb-icon name="delete"></cb-icon></button>
+                                    <button type="button" class="cb-button cb-button--icon cb-button--delete" @click="askDeleteRecord(record)" :title="labels.delete" :aria-label="labels.delete"><cb-icon name="delete"></cb-icon></button>
                                 </td>
                             </tr>
                         </tbody>
@@ -1192,9 +1192,15 @@
                     <button type="button" class="cb-dialog__close" @click="confirm = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
                     <h2 class="cb-dialog__title" id="cb-confirm-title">[[ labels.confirmDeleteTitle ]]</h2>
                     <p class="cb-dialog__lead" id="cb-confirm-text">[[ confirmText ]]</p>
+                    {# A school year: what goes with it, or why it cannot be deleted #}
+                    <ul class="cb-confirm__list" v-if="confirm.lines && confirm.lines.length > 0">
+                        <li v-for="line in confirm.lines" :key="line">[[ line ]]</li>
+                    </ul>
+                    <p class="cb-confirm__note" v-if="confirm.note">[[ confirm.note ]]</p>
+                    <p class="cb-message cb-message--error" v-if="confirm.blocked" role="alert">[[ confirm.blocked ]]</p>
                     <div class="cb-form__actions cb-dialog__confirm-actions">
-                        <button type="button" class="cb-button" ref="confirmNo" @click="confirm = null">[[ labels.cancel ]]</button>
-                        <button type="button" class="cb-button cb-button--danger-solid" @click="confirmYes()" :disabled="loading">[[ labels.delete ]]</button>
+                        <button type="button" class="cb-button" ref="confirmNo" @click="confirm = null">[[ confirm.blocked ? labels.close : labels.cancel ]]</button>
+                        <button type="button" class="cb-button cb-button--danger-solid" v-if="!confirm.blocked" @click="confirmYes()" :disabled="loading">[[ labels.delete ]]</button>
                     </div>
                 </div>
             </div>

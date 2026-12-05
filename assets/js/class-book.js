@@ -932,6 +932,10 @@
 
                 // The question of the dialog that confirms a deletion
                 confirmText() {
+                    if (this.confirm && this.confirm.text) {
+                        return this.confirm.text;
+                    }
+
                     return this.confirm && this.confirm.name
                         ? this.labels.confirmDeleteNamed.replace('%s', this.confirm.name)
                         : this.labels.confirmDelete;
@@ -2626,6 +2630,69 @@
 
                     // "Cancel" has the focus, so that the enter key does not delete
                     this.$nextTick(() => this.$refs.confirmNo && this.$refs.confirmNo.focus());
+                },
+
+                /**
+                 * The delete button of a list in the settings. A school year goes with its
+                 * entries, its timetable and its groups, so the dialog says how much that is.
+                 */
+                askDeleteRecord(record) {
+                    if ('schoolYear' === this.resource) {
+                        return this.askDeleteSchoolYear(record);
+                    }
+
+                    this.askDelete(this.recordName(record), () => this.deleteRecord(record));
+                },
+
+                async askDeleteSchoolYear(record) {
+                    let summary = null;
+
+                    const error = await this.run(async () => {
+                        summary = (await this.request(this.config.urls.schoolYearSummary, {id: record.id})).summary;
+                    });
+
+                    if (null !== error) {
+                        return;
+                    }
+
+                    const labels = this.labels.schoolYearDelete;
+                    const count = (text, number) => text.replace('%s', number);
+                    const lines = [];
+
+                    if (summary.entries > 0) {
+                        lines.push(count(labels.entries, summary.entries).replace('%s', this.formatDate(summary.startDate)).replace('%s', this.formatDate(summary.endDate)));
+                    }
+
+                    if (summary.lessons > 0) {
+                        lines.push(count(labels.lessons, summary.lessons));
+                    }
+
+                    if (summary.groups > 0) {
+                        lines.push(count(labels.groups, summary.groups));
+                    }
+
+                    this.confirm = {
+                        text: labels.question.replace('%s', summary.title),
+                        // Nothing is deleted while something stands in the way
+                        lines: summary.blocked ? [] : lines,
+                        note: summary.blocked ? null : labels.note,
+                        blocked: summary.blocked ? count(labels.blocked[summary.blocked], summary.students) : null,
+                        run: () => this.deleteSchoolYear(record),
+                    };
+
+                    this.$nextTick(() => this.$refs.confirmNo && this.$refs.confirmNo.focus());
+                },
+
+                async deleteSchoolYear(record) {
+                    const error = await this.run(() => this.request(this.config.urls.schoolYearDelete, {id: record.id}));
+
+                    if (null === error) {
+                        this.form = null;
+
+                        // The entries and the timetable of the week may be gone as well
+                        await this.loadMasterData();
+                        await this.loadWeek(this.week ? this.week.start : null);
+                    }
                 },
 
                 async confirmYes() {

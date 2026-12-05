@@ -24,6 +24,7 @@ use Contao\System;
 use Markocupic\ContaoClassBook\Controller\Api\AccountController;
 use Markocupic\ContaoClassBook\Controller\Api\EntryController;
 use Markocupic\ContaoClassBook\Controller\Api\MasterDataController;
+use Markocupic\ContaoClassBook\Controller\Api\SchoolYearController;
 use Markocupic\ContaoClassBook\Controller\Api\ShareController;
 use Markocupic\ContaoClassBook\Controller\Api\TwoFactorController;
 use Markocupic\ContaoClassBook\Controller\Api\WeekController;
@@ -172,6 +173,8 @@ class ClassBookController extends AbstractContentElementController
                 'shareSave' => $this->generateUrl(ShareController::ROUTE, ['action' => 'save']),
                 'shareDelete' => $this->generateUrl(ShareController::ROUTE, ['action' => 'delete']),
                 'shareSwitch' => $this->generateUrl(ShareController::ROUTE, ['action' => 'switch']),
+                'schoolYearSummary' => $this->generateUrl(SchoolYearController::ROUTE, ['action' => 'summary']),
+                'schoolYearDelete' => $this->generateUrl(SchoolYearController::ROUTE, ['action' => 'delete']),
                 'logout' => $this->logoutUrlGenerator->getLogoutPath(),
                 ...$legal['urls'],
             ],

@@ -108,8 +108,19 @@ Tabellenpräfix `tl_cb_`. Jede Tabelle hat `id`, `tstamp`, `member`.
   anderen des Mitglieds auch nur einen Tag teilt (Fehler `overlap` am Feld `startDate`). Ein
   Datum gehört so zu höchstens einem Schuljahr. Lücken zwischen Schuljahren sind erlaubt.
   Schuljahre, die sich von früher her überschneiden, bleiben stehen, bis man eines ändert.
-  Verworfen: ein «aktives Schuljahr» per Checkbox (die Anzeige bleibt beim Datum); offen:
-  «Schuljahr mit allen Daten löschen».
+  Verworfen: ein «aktives Schuljahr» per Checkbox (die Anzeige bleibt beim Datum).
+- Schuljahr mit allen Daten löschen (Wunsch von Marko): Der Löschknopf in der Liste der
+  Schuljahre löscht in einem Schritt die Einträge mit Datum im Zeitraum des Schuljahrs, die
+  Lektionen seines Stundenplans, seine Klassen und Lerngruppen (mit Sitzordnungen und den
+  Zuteilungen zu den Lerngruppen) und das Schuljahr (`SchoolYearService::delete()`, eine
+  Transaktion, getestet). Vorher zeigt der Bestätigungsdialog die Zahlen
+  (`getSummary()`, API `/_class_book/api/school-year/{summary|delete}`, im Frontend
+  `askDeleteSchoolYear()`; `confirm` kennt dafür `text`, `lines`, `note`, `blocked`).
+  Schülerinnen und Schüler werden nie mitgelöscht. Nicht löschbar (`blocked`, Dialog ohne
+  Löschknopf, Server 409): das laufende Schuljahr (`current`, heute liegt im Zeitraum), ein
+  Schuljahr, dessen Klassen noch jemand als Stammklasse hat (`students`), und eines, dessen
+  Gruppen der Stundenplan eines anderen Schuljahrs verwendet (`lessons`). Ferien, Fächer,
+  Klassenräume und Lektionsraster gehören zu keinem Schuljahr und bleiben.
 - Welche Lektionen an einem Datum gelten: Schuljahr, dessen Zeitraum das Datum enthält.
   Liegt das Datum in Ferien (`tl_cb_holiday`), entfallen alle Lektionen des Tages.
 - Fächer, Lektionen des Rasters, Klassen/Lerngruppen und Schuljahre können nicht gelöscht
@@ -439,6 +450,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
 - [x] E-Mail-Adresse ändern mit Bestätigungslink
 - [x] Impressum, Nutzungsbedingungen, Datenschutzerklärung und Zustimmung bei der Registrierung
 - [x] ClassBook teilen: Freigabe an andere Mitglieder (lesen oder bearbeiten), Wechsel im Benutzermenü
+- [x] Schuljahr mit Einträgen, Stundenplan und Klassen löschen
 - [ ] Etappe 6: Lektionsänderungen und Hausaufgaben mit Fälligkeit
 
 ## Architektur (Ist-Zustand)
