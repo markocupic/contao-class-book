@@ -174,6 +174,7 @@ class SchoolYearServiceTest extends TestCase
 
         try {
             $this->service->delete(self::MEMBER, $id);
+
             $this->fail('The school year was deleted.');
         } catch (RecordInUseException) {
             $this->assertCount(2, $this->masterData->getList(self::MEMBER, 'schoolYear'));
