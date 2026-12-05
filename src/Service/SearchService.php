@@ -71,6 +71,7 @@ final class SearchService
 
             $entry['lesson'] = $lesson;
             $entry['periodNumber'] = $periods[$entry['period']] ?? 0;
+
             $matches[] = $entry;
         }
 
@@ -121,8 +122,8 @@ final class SearchService
     /**
      * The lesson of the timetable at the date and the period of the entry.
      *
-     * @param array<string, mixed>       $entry
-     * @param list<array<string, mixed>> $schoolYears
+     * @param array<string, mixed>                                                                    $entry
+     * @param list<array<string, mixed>>                                                              $schoolYears
      * @param array<string, array{subject: string, shortTitle: string, color: string, group: string}> $lessons
      *
      * @return array{subject: string, shortTitle: string, color: string, group: string}|null

@@ -70,6 +70,7 @@ class SearchServiceTest extends TestCase
     {
         // Monday, first period: the lesson with the class 9.2
         $this->add('2026-11-30', 1, 'Winkel eingeführt');
+
         // Monday, second period and Tuesday: no lesson
         $this->add('2026-11-30', 2, 'Winkel messen');
         $this->add('2026-12-01', 1, 'Winkel üben');
@@ -101,8 +102,10 @@ class SearchServiceTest extends TestCase
         $this->add('2026-11-30', 2, 'Winkel messen');
 
         $this->assertSame(1, $this->search->search(self::MEMBER, 'winkel', 'exam')['total']);
+
         // The type alone is enough
         $this->assertSame(1, $this->search->search(self::MEMBER, '', 'exam')['total']);
+
         // Nothing to search for
         $this->assertSame(['total' => 0, 'entries' => []], $this->search->search(self::MEMBER, '   '));
     }
@@ -122,6 +125,7 @@ class SearchServiceTest extends TestCase
     public function testFindsTextWithSpecialCharactersAndOnlyTheOwnEntries(): void
     {
         $this->add('2026-11-30', 2, 'Natur & Technik: <Versuch>');
+
         $this->masterData->save(self::OTHER_MEMBER, 'period', null, ['number' => 1, 'startTime' => '07:30', 'endTime' => '08:15']);
         $this->entries->save(self::OTHER_MEMBER, null, ['type' => 'remark', 'entryDate' => '2026-11-30', 'content' => 'Natur & Technik']);
 
