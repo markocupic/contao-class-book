@@ -22,8 +22,11 @@ Nicht vorgesehen sind Absenzen und Noten.
 
 ## Voraussetzungen
 
-- PHP ^8.3
-- Contao ^5.7
+- Contao ^5.7 oder ^6.0
+- PHP ^8.3 (Contao 6 verlangt PHP ^8.4)
+
+Die automatischen Tests laufen mit Contao 5.7 und mit Contao 6.0. Im Betrieb erprobt ist die
+App bisher nur mit Contao 5.7.
 
 ## Entwicklung
 

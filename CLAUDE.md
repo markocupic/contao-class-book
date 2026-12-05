@@ -19,7 +19,11 @@ Frontend-Applikation.
 
 ## Grundsätze
 
-- Contao 5.7, vorbereitet für Contao 6.0. PHP ^8.3.
+- Contao ^5.7 oder ^6.0 (`composer.json`, von Marko am 5.12.2026 freigegeben), PHP ^8.3;
+  Contao 6 verlangt PHP ^8.4. Die CI testet beides: PHP 8.3 mit Contao 5.7, PHP 8.4 mit
+  Contao 6.0. Im Betrieb läuft bisher nur 5.7; die Weiche für das Input-Encoding (siehe
+  Konventionen) fehlt noch. `composer.json` nennt alle Pakete, die der Code direkt verwendet
+  (Symfony-Komponenten, `scheb/2fa-bundle`, Twig), mit den Versionen des Cores.
 - Funktioniert nur im angemeldeten Zustand (Contao-Mitglied / Frontend-User). Ohne Anmeldung
   zeigt das Inhaltselement sein eigenes Login-Formular, die Seite selbst ist nicht geschützt.
 - Hauptsächlich eine Frontend-Applikation: ein Inhaltselement (bis 21.11.2026 ein
