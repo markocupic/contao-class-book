@@ -228,6 +228,20 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   inzwischen geändert haben. Fehler bleiben still und werden beim nächsten Takt wieder
   versucht; nur 401 zeigt die Meldung zur Sitzung und beendet das Aktualisieren.
   Einstellungen, Gruppen und Sitzordnung aktualisieren nicht (ungespeicherte Eingaben).
+- Suche (Wunsch von Marko): Lupe in der Navigation von Wochen- und Tagesansicht
+  (`.cb-nav__search`, Icon `search`) öffnet den Dialog «Einträge durchsuchen» (`search`,
+  `openSearch()`, `runSearch()`, `.cb-dialog--search`; schliesst mit X oder Escape). Gesucht
+  wird während des Tippens (300 ms nach der letzten Taste, ab 2 Zeichen; mit gewählter Art
+  auch ohne Text). Jedes Wort muss vorkommen, im Text oder Ort des Eintrags oder in der
+  Lektion des Stundenplans an diesem Datum (Fach, Kürzel, Klasse/Lerngruppe): «9.2 Winkel»
+  findet, was mit der 9.2 zu Winkeln gemacht wurde. Filter nach Art. Treffer mit Datum,
+  Lektion bzw. Uhrzeit oder «Ganzer Tag», Fachkürzel und Art, neueste zuerst, höchstens 100
+  (`SearchService::MAX_RESULTS`, die Gesamtzahl steht darüber). Klick öffnet den Tag in der
+  Tagesansicht. `SearchService` (getestet) liest alle Einträge des Mitglieds über
+  `MasterDataService` und filtert in PHP: So gilt die Suche unabhängig vom Input-Encoding
+  und kennt die Lektion. API `/_class_book/api/entries/search` (`{query, type}`, Text
+  höchstens 200 Zeichen); lesend, also auch in einem nur zum Lesen geteilten ClassBook.
+  Der Suchtext wird nicht gespeichert und steht nicht in der Adresse des Requests.
 - Box «Wichtige Termine» oben rechts, in beiden Ansichten, nur wenn es etwas zu zeigen gibt:
   wichtige Einträge (ab `visibleFrom`, bis sie vorbei oder als Aufgabe erledigt sind) und
   Geburtstage der nächsten 7 Tage (`WeekController::BIRTHDAY_DAYS`).

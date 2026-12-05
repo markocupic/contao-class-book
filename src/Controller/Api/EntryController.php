@@ -18,6 +18,8 @@ use Markocupic\ContaoClassBook\Exception\RecordNotFoundException;
 use Markocupic\ContaoClassBook\Exception\ValidationException;
 use Markocupic\ContaoClassBook\Security\ApiAuthenticator;
 use Markocupic\ContaoClassBook\Service\EntryService;
+use Markocupic\ContaoClassBook\Service\MasterData\ResourceDefinitions;
+use Markocupic\ContaoClassBook\Service\SearchService;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,17 +37,21 @@ use Symfony\Component\Routing\Attribute\Route;
  *   ({id, entryDate, period, position})
  * - delete: delete an entry ({id})
  * - open: the tasks before today that are not done
+ * - search: the entries that match a text and, optionally, a type ({query, type})
  */
 #[AsController]
-#[Route('/_class_book/api/entries/{action}', name: self::ROUTE, requirements: ['action' => 'save|done|copy|move|delete|open'], defaults: ['_scope' => 'frontend', '_token_check' => false], methods: ['POST'])]
+#[Route('/_class_book/api/entries/{action}', name: self::ROUTE, requirements: ['action' => 'save|done|copy|move|delete|open|search'], defaults: ['_scope' => 'frontend', '_token_check' => false], methods: ['POST'])]
 final class EntryController extends AbstractApiController
 {
     public const ROUTE = 'markocupic_contao_class_book_api_entries';
+
+    private const MAX_QUERY_LENGTH = 200;
 
     public function __construct(
         private readonly ApiAuthenticator $authenticator,
         private readonly EntryService $entries,
         private readonly ClockInterface $clock,
+        private readonly SearchService $search,
     ) {
     }
 
@@ -61,11 +67,24 @@ final class EntryController extends AbstractApiController
             return $this->json(['entries' => $this->entries->getOpen($memberId, $this->clock->now()->format('Y-m-d'))]);
         }
 
+        $payload = $this->getPayload($request);
+
+        if ('search' === $action) {
+            $query = $payload['query'] ?? '';
+            $type = $payload['type'] ?? '';
+            $types = ResourceDefinitions::get('entry')['fields']['type']['options'];
+
+            if (!\is_string($query) || mb_strlen($query) > self::MAX_QUERY_LENGTH || !\is_string($type) || ('' !== $type && !\in_array($type, $types, true))) {
+                return $this->json(['error' => 'badRequest'], Response::HTTP_BAD_REQUEST);
+            }
+
+            return $this->json($this->search->search($memberId, $query, $type));
+        }
+
         if (!$this->authenticator->canWrite($request)) {
             return $this->readOnly();
         }
 
-        $payload = $this->getPayload($request);
         $id = $payload['id'] ?? null;
 
         if (null !== $id && !\is_int($id)) {

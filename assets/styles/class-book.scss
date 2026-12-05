@@ -1247,6 +1247,100 @@ $cb-bg-dark: #0e1116;
     }
 }
 
+// The search dialog: the form on top, the results as a list of buttons
+.cb-dialog.cb-dialog--search {
+    max-width: 44rem;
+}
+
+.cb-search {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+        gap: .75rem;
+
+        @media (max-width: 36rem) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__hint {
+        margin: .75rem 0;
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+    }
+
+    li + li {
+        margin-top: .375rem;
+    }
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+        width: 100%;
+        padding: .625rem .75rem;
+        border: 0;
+        border-radius: var(--cb-radius-sm);
+        background: var(--cb-surface-2);
+        color: var(--cb-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cb-accent-soft);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 1px;
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .125rem .75rem;
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+
+    &__date {
+        color: var(--cb-text);
+        font-weight: 700;
+    }
+
+    // The short title of the subject with its stripe, as in the timetable
+    &__lesson {
+        padding-left: .375rem;
+        border-left: 4px solid var(--cb-lesson-color);
+        border-left-color: color-mix(in srgb, var(--cb-lesson-color), #fff var(--cb-stripe-lighten));
+        border-radius: 2px;
+        color: var(--cb-text);
+        font-weight: 800;
+    }
+
+    &__text {
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+
+        &--done {
+            color: var(--cb-muted);
+            text-decoration: line-through;
+        }
+    }
+
+    &__location {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+}
+
 // The slot an entry is dragged over
 .cb-timetable td.cb-drop,
 .cb-slotcard.cb-drop {

@@ -325,6 +325,7 @@
                                 [[ labels.weekend ]]
                                 <span class="cb-nav__count" v-if="!weekend && weekendCount > 0" :title="labels.weekendEntries">[[ weekendCount ]]</span>
                             </button>
+                            <button type="button" class="cb-button cb-button--icon cb-nav__search" @click="openSearch()" :title="labels.search" :aria-label="labels.search"><cb-icon name="search"></cb-icon></button>
                             <span class="cb-nav__label" :class="{'cb-nav__label--running': hold}" aria-live="polite">[[ labels.calendarWeek ]] [[ navWeek ]] &middot; [[ weekRange ]]</span>
                         </nav>
 
@@ -333,6 +334,7 @@
                             <button type="button" class="cb-button" @click="loadDay(week.today)" :disabled="loading">[[ labels.today ]]</button>
                             <button type="button" class="cb-button cb-nav__step" @click="onStepClick(1)" @pointerdown="onHoldStart(1, $event)" @pointerup="onHoldEnd()" @pointerleave="onHoldEnd()" @pointercancel="onHoldEnd()" @contextmenu="onHoldMenu($event)" :disabled="loading" :title="labels.nextDay" :aria-label="labels.nextDay">&rsaquo;</button>
                             <input type="date" class="cb-nav__date" :value="navDate" @change="jumpToDate($event.target.value)" :title="labels.jumpToDate" :aria-label="labels.jumpToDate">
+                            <button type="button" class="cb-button cb-button--icon cb-nav__search" @click="openSearch()" :title="labels.search" :aria-label="labels.search"><cb-icon name="search"></cb-icon></button>
                             <span class="cb-nav__label" :class="{'cb-nav__label--running': hold}" aria-live="polite">[[ formatLongDate(navDate) ]]</span>
                         </nav>
                     </div>
@@ -1189,6 +1191,43 @@
                             <span class="cb-open__date">[[ formatDate(entry.entryDate) ]]</span>
                             <span class="cb-open__text">[[ entry.content ]]</span>
                             <button type="button" class="cb-button" @click="openEntry(entry)">[[ labels.move ]]</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {# Dialog: search the entries #}
+            <div class="cb-overlay" v-if="search && !entryForm">
+                <div class="cb-dialog cb-dialog--search" role="dialog" aria-modal="true" aria-labelledby="cb-search-title">
+                    <button type="button" class="cb-dialog__close" @click="search = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
+                    <h2 class="cb-dialog__title" id="cb-search-title">[[ labels.searchTitle ]]</h2>
+                    <form class="cb-search__form" role="search" @submit.prevent="runSearch()">
+                        <div class="cb-field cb-search__query">
+                            <label for="cb-search-query">[[ labels.searchQuery ]]</label>
+                            <input type="search" id="cb-search-query" v-model="search.query" @input="onSearchInput()" :placeholder="labels.searchPlaceholder" maxlength="200" autocomplete="off">
+                        </div>
+                        <div class="cb-field">
+                            <label for="cb-search-type">[[ labels.searchType ]]</label>
+                            <select id="cb-search-type" v-model="search.type" @change="runSearch()">
+                                <option value="">[[ labels.searchAllTypes ]]</option>
+                                <option v-for="type in entryTypes" :key="type" :value="type">[[ optionLabel('type', type) ]]</option>
+                            </select>
+                        </div>
+                    </form>
+                    <p class="cb-search__hint" v-if="null === search.results">[[ labels.searchHint ]]</p>
+                    <p class="cb-search__hint" v-else aria-live="polite">[[ searchSummary ]]</p>
+                    <ul class="cb-search" v-if="search.results && search.results.length">
+                        <li v-for="entry in search.results" :key="entry.id">
+                            <button type="button" class="cb-search__item" @click="goToSearchResult(entry)" :title="labels.searchGo">
+                                <span class="cb-search__meta">
+                                    <span class="cb-search__date">[[ formatDate(entry.entryDate) ]]</span>
+                                    <span>[[ searchSlot(entry) ]]</span>
+                                    <span class="cb-search__lesson" v-if="entry.lesson" :style="{'--cb-lesson-color': entry.lesson.color}">[[ entry.lesson.shortTitle ]]</span>
+                                    <span>[[ optionLabel('type', entry.type) ]]</span>
+                                </span>
+                                <span class="cb-search__text" :class="{'cb-search__text--done': entry.done}">[[ entry.content ]]</span>
+                                <span class="cb-search__location" v-if="entry.location">[[ entry.location ]]</span>
+                            </button>
                         </li>
                     </ul>
                 </div>

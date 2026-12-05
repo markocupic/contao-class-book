@@ -162,6 +162,7 @@ class ClassBookController extends AbstractContentElementController
                 'entryCopy' => $this->generateUrl(EntryController::ROUTE, ['action' => 'copy']),
                 'entryDelete' => $this->generateUrl(EntryController::ROUTE, ['action' => 'delete']),
                 'entryOpen' => $this->generateUrl(EntryController::ROUTE, ['action' => 'open']),
+                'entrySearch' => $this->generateUrl(EntryController::ROUTE, ['action' => 'search']),
                 'twoFactorStatus' => $this->generateUrl(TwoFactorController::ROUTE, ['action' => 'status']),
                 'twoFactorSetup' => $this->generateUrl(TwoFactorController::ROUTE, ['action' => 'setup']),
                 'twoFactorEnable' => $this->generateUrl(TwoFactorController::ROUTE, ['action' => 'enable']),

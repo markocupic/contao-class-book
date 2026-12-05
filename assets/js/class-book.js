@@ -597,6 +597,10 @@
     // Moving an entry with a finger: how long the finger has to rest on the entry (ms), how far
     // it may move meanwhile (px), and the edge of the window that scrolls (px, px per frame)
     const TOUCH_HOLD = 350;
+
+    // The search starts that long after the last key and needs that many characters
+    const SEARCH_DELAY = 300;
+    const SEARCH_MIN_LENGTH = 2;
     const TOUCH_TOLERANCE = 10;
     const TOUCH_EDGE = 56;
     const TOUCH_SPEED = 10;
@@ -680,6 +684,8 @@
                     // their list (if it is shown) and the open form
                     openCount: 0,
                     openEntries: null,
+                    // The search dialog: {query, type, results, total}, results is null before the first search
+                    search: null,
                     entryForm: null,
 
                     // Drag and drop of an entry: {entry, target}. The target is the slot under
@@ -1056,6 +1062,25 @@
                     return Object.keys(this.labels.options.type);
                 },
 
+                // E.g. "3 Einträge gefunden"
+                searchSummary() {
+                    const search = this.search;
+
+                    if (!search || !search.results) {
+                        return '';
+                    }
+
+                    if (0 === search.total) {
+                        return this.labels.searchNone;
+                    }
+
+                    if (search.total > search.results.length) {
+                        return this.labels.searchMore.replace('%s', search.total).replace('%s', search.results.length);
+                    }
+
+                    return 1 === search.total ? this.labels.searchCountOne : this.labels.searchCount.replace('%s', search.total);
+                },
+
                 weekHasLessons() {
                     return this.entries.length > 0 || this.weekDays.some((day) => day.holiday || this.timetable.days[day.date].lessons.length > 0);
                 },
@@ -1347,6 +1372,8 @@
                         this.form = null;
                     } else if (this.openEntries) {
                         this.openEntries = null;
+                    } else if (this.search) {
+                        this.search = null;
                     }
                 });
 
@@ -2136,6 +2163,7 @@
                         && !this.loading
                         && null === this.entryForm
                         && null === this.openEntries
+                        && null === this.search
                         && null === this.confirm
                         && null === this.drag
                         && null === this.touch
@@ -2833,6 +2861,70 @@
                     });
                 },
 
+                // Search all entries: the dialog opens empty, the search runs while somebody types
+                openSearch() {
+                    this.search = {query: '', type: '', results: null, total: 0};
+                    this.focusFirstField('.cb-dialog--search');
+                },
+
+                onSearchInput() {
+                    window.clearTimeout(this.searchTimer);
+                    this.searchTimer = window.setTimeout(() => this.runSearch(), SEARCH_DELAY);
+                },
+
+                async runSearch() {
+                    const search = this.search;
+
+                    window.clearTimeout(this.searchTimer);
+
+                    if (!search) {
+                        return;
+                    }
+
+                    const query = search.query.trim();
+
+                    // A single letter matches almost everything
+                    if (query.length < SEARCH_MIN_LENGTH && '' === search.type) {
+                        search.results = null;
+                        search.total = 0;
+
+                        return;
+                    }
+
+                    const run = this.searchRun = (this.searchRun || 0) + 1;
+
+                    try {
+                        const result = await this.request(this.config.urls.entrySearch, {query: query, type: search.type});
+
+                        // A newer search or a closed dialog: the answer is out of date
+                        if (run === this.searchRun && search === this.search) {
+                            search.results = result.entries;
+                            search.total = result.total;
+                        }
+                    } catch (error) {
+                        if (run === this.searchRun && search === this.search) {
+                            this.search = null;
+                            this.error = error instanceof ApiError ? error.code : 'general';
+                        }
+                    }
+                },
+
+                // E.g. "3. Lektion" or "Ganzer Tag"
+                searchSlot(entry) {
+                    if (!entry.periodNumber) {
+                        return entry.entryTime ? entry.entryTime : this.labels.wholeDay;
+                    }
+
+                    return this.labels.searchPeriod.replace('%s', entry.periodNumber);
+                },
+
+                // Show the day of a result
+                goToSearchResult(entry) {
+                    this.search = null;
+
+                    return this.loadDay(entry.entryDate);
+                },
+
                 // E.g. "Geburtstag: Zoe Muster, 2a (13)"
                 birthdayText(birthday) {
                     const homeClass = birthday.homeClass ? ', ' + birthday.homeClass : '';
@@ -2938,7 +3030,7 @@
 
                     this.swipe = null;
 
-                    if (1 !== event.touches.length || !views.includes(this.view) || this.entryForm || this.openEntries || this.confirm) {
+                    if (1 !== event.touches.length || !views.includes(this.view) || this.entryForm || this.openEntries || this.search || this.confirm) {
                         return;
                     }
 
