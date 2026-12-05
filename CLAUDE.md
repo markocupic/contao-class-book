@@ -449,7 +449,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   `<style>`-Element; nur ältere Browser fallen darauf zurück. Neue Inline-Scripts brauchen
   den Nonce, neue Inline-Styles sind zu vermeiden. Ins Vue-Template dürfen über Twig keine
   Eingaben von Nutzern gelangen (Vue würde Ausdrücke darin ausführen); Inhalte kommen als
-  Daten über die API.
+  Daten über die API. Die Readme nennt die nötigen Direktiven (Abschnitt «Content Security
+  Policy»); ändert sich hier etwas, die Readme nachführen.
 - Sichtprüfung ohne Contao: gerendertes Template + Mock für `fetch` in einer statischen
   HTML-Datei, Screenshot mit `google-chrome --headless=new --screenshot`.
 

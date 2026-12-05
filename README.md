@@ -67,6 +67,25 @@ composer cs-fixer
    Templates unter `contao/templates/twig/legal/` und lassen sich in der Installation
    überschreiben. Sie sind ein Entwurf für die Schweiz und ersetzen keine Rechtsberatung.
 
+## Content Security Policy
+
+Mit einer Content Security Policy braucht die Seite mit ClassBook neben `'self'` nur
+`'unsafe-eval'` für Scripts:
+
+```
+default-src 'self'; script-src 'self' 'unsafe-eval'; object-src 'none'; base-uri 'self'; form-action 'self'
+```
+
+- `'unsafe-eval'`: Vue kompiliert das Template im Browser. Das ist Absicht: So lässt sich
+  das Template wie jedes Contao-Template in der Installation überschreiben.
+- Scripts, Stylesheet, Schrift und Icons liegen im Bundle, die API auf derselben Domain. Es
+  werden keine fremden Server angesprochen, und es gibt keine Inline-Styles.
+- Das eine Inline-Script im Standalone-Modus verwendet den Nonce von Contao.
+- Ältere Browser (Safari vor 16.4, Firefox vor 101) drucken die Sitzordnung mit dieser
+  Policy im Standardformat statt in A4 hoch.
+
+Am besten zuerst im Meldemodus (Report-Only) einschalten und alle Ansichten durchklicken.
+
 ## Lizenz
 
 MIT, siehe [LICENSE](LICENSE).
