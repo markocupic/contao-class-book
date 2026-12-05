@@ -2,6 +2,8 @@
 
 Digitales Unterrichtsbuch für Lehrpersonen als Extension für das [Contao CMS](https://contao.org).
 
+![Wochenansicht von ClassBook: Stundenplan von Montag bis Freitag, jede Lektion als Karte mit Fachkürzel und Einträgen, oben rechts die wichtigen Termine](docs/img/week-view.png)
+
 > **Status:** In Entwicklung. Noch nicht einsatzbereit, es gibt noch keine Releases.
 
 ## Geplanter Funktionsumfang

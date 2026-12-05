@@ -742,7 +742,11 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   `C:\phpstorm\schuleettiswil`), Bundle per Composer (VCS, `dev-main`) unter
   `vendor/markocupic/contao-class-book`. Dort gibt es für Claude kein PHP. Beim Kopieren nach
   `vendor/` nur ausliefern, was Composer auch ausliefert (`git archive`, beachtet
-  `export-ignore`: ohne `.github`, `CLAUDE.md`, `tests`, `tools`).
+  `export-ignore`: ohne `.github`, `CLAUDE.md`, `docs`, `tests`, `tools`).
+- Screenshot der Readme: `docs/img/week-view.png` (Wochenansicht, von Marko am 5.12.2026
+  geliefert, Namen von ihm durch erfundene ersetzt; auf 1904 px Breite verkleinert). Neue
+  Screenshots kommen nur von Marko oder aus der Vorschau mit Beispieldaten: Das Repository
+  ist öffentlich, echte Namen von Schülerinnen, Schülern und Eltern gehören nicht hinein.
 - Sitzungsdauer auf classbook.ch (von Marko in `config/config.yaml` der Installation gesetzt):
   `framework.session.gc_maxlifetime: 72000` und `cookie_lifetime: 72000` (20 Stunden, das
   Cookie überlebt das Schliessen des Browsers). Das Zugangs-Token der App gilt 12 Stunden ab
