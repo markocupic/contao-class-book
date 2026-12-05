@@ -744,7 +744,8 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   `vendor/` nur ausliefern, was Composer auch ausliefert (`git archive`, beachtet
   `export-ignore`: ohne `.github`, `CLAUDE.md`, `docs`, `tests`, `tools`).
 - Screenshot der Readme: `docs/img/week-view.png` (Wochenansicht, von Marko am 5.12.2026
-  geliefert, Namen von ihm durch erfundene ersetzt; auf 1904 px Breite verkleinert). Neue
+  geliefert, Namen von ihm durch erfundene ersetzt; in voller Grösse, 3808 px breit, weil
+  es verkleinert auf GitHub unscharf wirkte). Neue
   Screenshots kommen nur von Marko oder aus der Vorschau mit Beispieldaten: Das Repository
   ist öffentlich, echte Namen von Schülerinnen, Schülern und Eltern gehören nicht hinein.
 - Sitzungsdauer auf classbook.ch (von Marko in `config/config.yaml` der Installation gesetzt):
