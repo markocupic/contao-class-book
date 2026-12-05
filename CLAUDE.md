@@ -320,7 +320,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   SVG, Apple-Touch-Icon) über `{% add … to head %}` in den `<head>`; dafür braucht es keinen
   Event-Subscriber. Ohne Standalone bleiben die Icons der umgebenden Website.
 - Design «Klar» (Variante A aus dem Design-Canvas «Unterrichtsbuch – 3 Designvarianten»):
-  ruhig, helle Flächen, Schrift Inter, feine Linien, die Spalte von heute leicht hinterlegt.
+  ruhig, helle Flächen, Schrift Plus Jakarta Sans, feine Linien, die Spalte von heute leicht hinterlegt.
   Eine Lektion trägt die Fachfarbe nur als Streifen am linken Rand, ohne farbige Fläche
   (Wunsch von Marko: sonst wird die Tabelle zu bunt). Die Art eines Eintrags zeigt ein Punkt,
   Aufgaben haben stattdessen die Checkbox.
@@ -412,8 +412,13 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Benutzermenü oben rechts (User-Icon, Knopf im Blau des Logos `--cb-brand`, weisses Icon;
   Wunsch von Marko): Name, «Sicherheit», «Dunkles Design» bzw. «Helles
   Design» (Wunsch von Marko: der Knopf stand vorher eigenständig in der Kopfzeile), «Abmelden».
-- Inter wird mit dem Bundle ausgeliefert (`@fontsource-variable/inter`, nur Latin und
-  Latin Extended, nach `public/fonts/`). Es werden keine Schriften von fremden Servern geladen.
+- Schrift: Plus Jakarta Sans (Wahl von Marko am 5.12.2026 aus dem Canvas «ClassBook – 3
+  Schriftvarianten», Variante B; vorher Inter). Sie wird mit dem Bundle ausgeliefert
+  (`@fontsource-variable/plus-jakarta-sans`, variabel 200–800, nur Latin und Latin Extended,
+  nach `public/fonts/`). Es werden keine Schriften von fremden Servern geladen. Übernommen ist
+  nur die Schrift; das Raster aus Karten und die Lektionsnummer im Kreis aus Variante B nicht.
+  Die E-Mails nennen die Schrift zuerst und fallen auf Systemschriften zurück. Das Impressum
+  nennt die Schrift und ihre Lizenz (SIL Open Font License): bei einem Wechsel anpassen.
 - Standalone (Checkbox `cbStandalone` am Inhaltselement, Wunsch von Marko): Für eine Seite mit
   leerem Seitenlayout. Ein Inline-Script im `<head>` setzt vor dem ersten Zeichnen
   `html.cb-standalone` und `data-cb-theme`; das Stylesheet nimmt dem `body` Rand und

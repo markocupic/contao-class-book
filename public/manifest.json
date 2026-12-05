@@ -1,10 +1,10 @@
 {
-  "css/class-book.css": "/bundles/markocupiccontaoclassbook/css/class-book.9d12d61a.css",
+  "css/class-book.css": "/bundles/markocupiccontaoclassbook/css/class-book.7f64b343.css",
   "css/class-book-backend.css": "/bundles/markocupiccontaoclassbook/css/class-book-backend.7f471411.css",
   "vue/vue.global.prod.js": "/bundles/markocupiccontaoclassbook/vue/vue.global.prod.260fef13.js",
-  "fonts/inter-latin-ext-wght-normal.woff2": "/bundles/markocupiccontaoclassbook/fonts/inter-latin-ext-wght-normal.8bff79fb.woff2",
   "js/class-book.js": "/bundles/markocupiccontaoclassbook/js/class-book.fab2b873.js",
-  "fonts/inter-latin-wght-normal.woff2": "/bundles/markocupiccontaoclassbook/fonts/inter-latin-wght-normal.4f2981d8.woff2",
+  "fonts/plus-jakarta-sans-latin-wght-normal.woff2": "/bundles/markocupiccontaoclassbook/fonts/plus-jakarta-sans-latin-wght-normal.d6578b4e.woff2",
+  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2": "/bundles/markocupiccontaoclassbook/fonts/plus-jakarta-sans-latin-ext-wght-normal.02caebff.woff2",
   "js/class-book-icons.js": "/bundles/markocupiccontaoclassbook/js/class-book-icons.cdf647fe.js",
   "images/class-book-favicon.ico": "/bundles/markocupiccontaoclassbook/images/class-book-favicon.ico",
   "images/class-book-logo.png": "/bundles/markocupiccontaoclassbook/images/class-book-logo.png",
