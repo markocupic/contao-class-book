@@ -330,7 +330,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   `--cb-radius` und `--cb-card-shadow`; `.cb-scroll` hat keinen Rahmen mehr und gleicht den
   äusseren Abstand mit negativem Rand aus). Die Lektionsnummer steht in einem blauen Kreis
   (`--cb-accent-soft`/`--cb-accent`), in Wochenansicht, Editor und Tagesansicht; «Ganzer Tag»
-  nicht. Heute ist die Karte getönt (`--cb-today`), nicht mehr die ganze Spalte. Rundere
+  nicht. Heute: Der Wochentag im Kopf ist blau und hat eine blaue Linie über die Breite der
+  Spalte (Wahl von Marko aus drei Ideen; die Karten des Tages sind nicht getönt). Rundere
   Formen: `--cb-radius` 14 px, `--cb-radius-sm` 10 px, `--cb-radius-lg` 16 px. Hintergrund
   hell `#eef1f8`, Einträge `#f1f4fa`. Fachkürzel und Name der App mit Gewicht 800, die Angabe
   zur Woche gross und fett, der Titel «Wichtige Termine» blau statt Versalien. Die Karten der

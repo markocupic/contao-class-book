@@ -54,7 +54,6 @@ $cb-bg-dark: #0e1116;
     --cb-active: var(--cb-accent-soft);
     --cb-on-active: var(--cb-accent);
     --cb-active-line: var(--cb-accent);
-    --cb-today: #e9f0ff;
     --cb-error: #b91c1c;
     --cb-delete: #dc2626;
     --cb-delete-hover: #b91c1c;
@@ -123,7 +122,6 @@ $cb-bg-dark: #0e1116;
         --cb-active: var(--cb-primary);
         --cb-on-active: #fff;
         --cb-active-line: var(--cb-primary);
-        --cb-today: #172340;
         --cb-error: #ff8a7a;
         --cb-delete: #dc2626;
         --cb-delete-hover: #ef4444;
@@ -948,11 +946,11 @@ $cb-bg-dark: #0e1116;
         }
     }
 
-    td#{&}__today {
-        background: var(--cb-today);
-    }
-
+    // Today: the weekday is blue and has a line over the width of the column (wish of
+    // Marko). The cards of the day look like all the others.
     thead &__today {
+        padding-bottom: .5rem;
+        box-shadow: inset 0 -3px 0 var(--cb-primary);
         color: var(--cb-accent);
 
         .cb-day__date {
