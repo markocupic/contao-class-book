@@ -946,11 +946,9 @@ $cb-bg-dark: #0e1116;
         }
     }
 
-    // Today: the weekday is blue and has a line over the width of the column (wish of
-    // Marko). The cards of the day look like all the others.
-    thead &__today {
-        padding-bottom: .5rem;
-        box-shadow: inset 0 -3px 0 var(--cb-primary);
+    // Today: only the weekday in the head is blue (wish of Marko). No line, no tinted
+    // cells: the cards of the day look like all the others.
+    thead th#{&}__today {
         color: var(--cb-accent);
 
         .cb-day__date {
