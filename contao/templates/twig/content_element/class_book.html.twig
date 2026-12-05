@@ -391,6 +391,9 @@
                                         <button type="button" class="cb-add" @click="newEntry(cell.day.date, null)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                                     </td>
                                 </tr>
+                                <tr class="cb-timetable__divider" aria-hidden="true">
+                                    <td :colspan="dayRow.length + 1"></td>
+                                </tr>
                                 <tr v-for="row in weekGrid" :key="row.period.id" :class="{'cb-timetable__row--empty': row.empty}">
                                     <th class="cb-timetable__period">
                                         <strong>[[ row.period.number ]]</strong>
