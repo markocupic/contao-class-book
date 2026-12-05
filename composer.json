@@ -24,7 +24,7 @@
     },
     "require": {
         "php": "^8.3",
-        "contao/core-bundle": "^5.7",
+        "contao/core-bundle": "^5.7 || ^6.0",
         "doctrine/dbal": "^3.6 || ^4.0",
         "psr/clock": "^1.0"
     },
