@@ -3443,7 +3443,8 @@
     const init = () => {
         document.querySelectorAll('[data-class-book]').forEach(createClassBook);
 
-        // The login form has no Vue app, it only gets the theme
+        // Static pages (login, legal pages, confirmed e-mail address) have no Vue app,
+        // they only get the theme
         document.querySelectorAll('.cb-app[data-cb-static]').forEach((element) => {
             applyTheme(element, getInitialTheme());
 

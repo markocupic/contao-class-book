@@ -328,6 +328,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   (`.cb-app[data-theme="dark"]`) ersetzt nur die Werte. Neue Styles nie mit festen Farben,
   immer mit `var(--cb-…)`. Start mit der Systemeinstellung (`prefers-color-scheme`), der
   Eintrag im Benutzermenü schaltet um und merkt sich die Wahl in `localStorage` (`cb-theme`).
+  Statische Seiten ohne Vue-App (`data-cb-static`: Login, Registrierung, 2FA, Impressum,
+  Nutzungsbedingungen, Datenschutzerklärung, bestätigte E-Mail-Adresse) erhalten das Thema
+  ebenfalls von `class-book.js`; jeder dieser Zustände muss das Script deshalb einbinden.
 - Farben kräftig statt pastell (Wunsch von Marko), weil die Fachfarbe nur noch als Streifen
   erscheint. Im dunklen Thema wird der Streifen per `color-mix()` aufgehellt
   (`--cb-stripe-lighten`), damit auch Braun und Grau sichtbar bleiben.

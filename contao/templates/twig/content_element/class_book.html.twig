@@ -70,6 +70,10 @@
         {% add "class_book_css" to head %}
             <link rel="stylesheet" href="{{ asset('css/class-book.css', 'markocupic_contao_class_book') }}">
         {% endadd %}
+        {# The script sets the theme (light or dark), as on the login page #}
+        {% add "class_book_js" to body %}
+            <script src="{{ asset('js/class-book.js', 'markocupic_contao_class_book') }}"></script>
+        {% endadd %}
     {% elseif state == 'email' %}
         {# The link that confirms a new e-mail address was opened: static, the card of the login #}
         <div class="cb-app cb-login{{ standalone ? ' cb-app--standalone' }}" data-cb-static>
@@ -84,6 +88,10 @@
 
         {% add "class_book_css" to head %}
             <link rel="stylesheet" href="{{ asset('css/class-book.css', 'markocupic_contao_class_book') }}">
+        {% endadd %}
+        {# The script sets the theme (light or dark), as on the login page #}
+        {% add "class_book_js" to body %}
+            <script src="{{ asset('js/class-book.js', 'markocupic_contao_class_book') }}"></script>
         {% endadd %}
     {% elseif state != 'app' %}
         {#
