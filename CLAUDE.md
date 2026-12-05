@@ -324,6 +324,17 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Eine Lektion trägt die Fachfarbe nur als Streifen am linken Rand, ohne farbige Fläche
   (Wunsch von Marko: sonst wird die Tabelle zu bunt). Die Art eines Eintrags zeigt ein Punkt,
   Aufgaben haben stattdessen die Checkbox.
+- Layout der Variante B (Wunsch von Marko, 5.12.2026; ersetzt das Raster mit feinen Linien):
+  Im Wochenraster und im Stundenplan-Editor ist jede Zelle eine eigene Karte mit Abstand
+  (`.cb-timetable`: `border-collapse: separate`, `border-spacing: .5rem`, Zellen mit
+  `--cb-radius` und `--cb-card-shadow`; `.cb-scroll` hat keinen Rahmen mehr und gleicht den
+  äusseren Abstand mit negativem Rand aus). Die Lektionsnummer steht in einem blauen Kreis
+  (`--cb-accent-soft`/`--cb-accent`), in Wochenansicht, Editor und Tagesansicht; «Ganzer Tag»
+  nicht. Heute ist die Karte getönt (`--cb-today`), nicht mehr die ganze Spalte. Rundere
+  Formen: `--cb-radius` 14 px, `--cb-radius-sm` 10 px, `--cb-radius-lg` 16 px. Hintergrund
+  hell `#eef1f8`, Einträge `#f1f4fa`. Fachkürzel und Name der App mit Gewicht 800, die Angabe
+  zur Woche gross und fett, der Titel «Wichtige Termine» blau statt Versalien. Die Karten der
+  Tagesansicht (`.cb-slotcard`) haben denselben Schatten statt eines Rahmens.
 - Hell und dunkel: Alle Farben sind Custom Properties auf `.cb-app`, das dunkle Thema
   (`.cb-app[data-theme="dark"]`) ersetzt nur die Werte. Neue Styles nie mit festen Farben,
   immer mit `var(--cb-…)`. Start mit der Systemeinstellung (`prefers-color-scheme`), der
@@ -415,8 +426,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Schrift: Plus Jakarta Sans (Wahl von Marko am 5.12.2026 aus dem Canvas «ClassBook – 3
   Schriftvarianten», Variante B; vorher Inter). Sie wird mit dem Bundle ausgeliefert
   (`@fontsource-variable/plus-jakarta-sans`, variabel 200–800, nur Latin und Latin Extended,
-  nach `public/fonts/`). Es werden keine Schriften von fremden Servern geladen. Übernommen ist
-  nur die Schrift; das Raster aus Karten und die Lektionsnummer im Kreis aus Variante B nicht.
+  nach `public/fonts/`). Es werden keine Schriften von fremden Servern geladen.
   Die E-Mails nennen die Schrift zuerst und fallen auf Systemschriften zurück. Das Impressum
   nennt die Schrift und ihre Lizenz (SIL Open Font License): bei einem Wechsel anpassen.
 - Standalone (Checkbox `cbStandalone` am Inhaltselement, Wunsch von Marko): Für eine Seite mit

@@ -6,7 +6,7 @@
 // - Plus Jakarta Sans is bundled with the app, nothing is loaded from another server.
 
 // The background of the app. In standalone mode the page has the same background.
-$cb-bg-light: #f4f5f8;
+$cb-bg-light: #eef1f8;
 $cb-bg-dark: #0e1116;
 
 @font-face {
@@ -34,10 +34,10 @@ $cb-bg-dark: #0e1116;
 .cb-app {
     --cb-bg: #{$cb-bg-light};
     --cb-surface: #fff;
-    --cb-surface-2: #eef0f4;
+    --cb-surface-2: #f1f4fa;
     --cb-text: #14181d;
     --cb-muted: #525b67;
-    --cb-line: #d8dce3;
+    --cb-line: #d5dbea;
     --cb-accent: #1d4ed8;
     // The blue of the logo, the same in both themes
     --cb-brand: #2563eb;
@@ -64,6 +64,8 @@ $cb-bg-dark: #0e1116;
     --cb-notice-text: #523d00;
     --cb-backdrop: rgb(16 19 23 / 50%);
     --cb-shadow: 0 12px 40px rgb(16 19 23 / 22%);
+    // The soft shadow of a card (a cell of the timetable, a period of the day view)
+    --cb-card-shadow: 0 1px 2px rgb(30 41 80 / 6%);
 
     // Entry types
     --cb-dot-remark: #15803d;
@@ -90,9 +92,9 @@ $cb-bg-dark: #0e1116;
     // The inner margin of forms, dialogs and other cards
     --cb-card: clamp(.75rem, .5rem + .8vw, 1.5rem);
 
-    --cb-radius: 10px;
-    --cb-radius-sm: 6px;
-    --cb-radius-lg: 14px;
+    --cb-radius: 14px;
+    --cb-radius-sm: 10px;
+    --cb-radius-lg: 16px;
 
     box-sizing: border-box;
     padding: var(--cb-pad-top) var(--cb-pad) var(--cb-pad-bottom);
@@ -131,6 +133,7 @@ $cb-bg-dark: #0e1116;
         --cb-notice-text: #ffe28a;
         --cb-backdrop: rgb(0 0 0 / 65%);
         --cb-shadow: 0 12px 40px rgb(0 0 0 / 60%);
+        --cb-card-shadow: none;
         --cb-dot-remark: #4ade80;
         --cb-dot-note: #a3acb8;
         --cb-dot-appointment: #7aa2ff;
@@ -200,8 +203,8 @@ $cb-bg-dark: #0e1116;
         display: flex;
         flex-direction: column;
         font-size: calc(1.375 * var(--cb-rem));
-        font-weight: 700;
-        letter-spacing: -.01em;
+        font-weight: 800;
+        letter-spacing: -.03em;
         line-height: 1.25;
     }
 
@@ -715,9 +718,11 @@ $cb-bg-dark: #0e1116;
     &__label {
         // Always on a line of its own, below the buttons (wish of Marko)
         flex: 0 0 100%;
-        margin-top: .25rem;
-        font-size: calc(1.0625 * var(--cb-rem));
-        font-weight: 600;
+        margin-top: .375rem;
+        font-size: calc(1.375 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: -.02em;
+        line-height: 1.2;
     }
 }
 
@@ -749,17 +754,16 @@ $cb-bg-dark: #0e1116;
     min-width: 0;
     padding: .875rem 1rem;
     border: 1px solid var(--cb-line);
-    border-radius: 12px;
+    border-radius: var(--cb-radius);
     background: var(--cb-surface);
     font-size: calc(.875 * var(--cb-rem));
 
     &__title {
         display: block;
         margin-bottom: .375rem;
-        color: var(--cb-muted);
+        color: var(--cb-accent);
         font-size: calc(.8125 * var(--cb-rem));
-        letter-spacing: .04em;
-        text-transform: uppercase;
+        font-weight: 700;
     }
 
     ul {
@@ -822,17 +826,17 @@ $cb-bg-dark: #0e1116;
 // ---------------------------------------------------------------------------
 
 .cb-scroll {
-    margin-bottom: var(--cb-gap);
+    // The cells are cards with a gap between them (wish of Marko, variant B of the canvas
+    // «ClassBook – 3 Schriftvarianten»): no frame, the gap also surrounds the table
+    margin: 0 -.5rem var(--cb-gap);
     overflow-x: auto;
-    border: 1px solid var(--cb-line);
-    border-radius: var(--cb-radius-lg);
-    background: var(--cb-surface);
 }
 
 .cb-timetable {
     width: 100%;
     min-width: 46rem;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: .5rem;
     table-layout: fixed;
     transition: opacity .15s;
 
@@ -843,20 +847,12 @@ $cb-bg-dark: #0e1116;
     th,
     td {
         padding: .375rem;
-        border-top: 1px solid var(--cb-line);
-        border-left: 1px solid var(--cb-line);
         vertical-align: top;
     }
 
-    // The scroll box draws the outer border
-    tr > :first-child {
-        border-left: 0;
-    }
-
     thead th {
-        padding: .75rem;
-        border-top: 0;
-        font-weight: 600;
+        padding: .25rem .75rem 0;
+        font-weight: 700;
         text-align: left;
     }
 
@@ -871,28 +867,47 @@ $cb-bg-dark: #0e1116;
         }
 
         span {
+            margin-top: .25rem;
             color: var(--cb-muted);
             font-size: calc(.75 * var(--cb-rem));
+            font-weight: 500;
             white-space: nowrap;
         }
     }
 
     tbody &__period {
-        padding: .5rem .75rem;
+        padding: .75rem .5rem .75rem .25rem;
+    }
+
+    // The number of the period stands in a circle
+    tbody tr:not(#{&}__dayrow) &__period strong {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 50%;
+        background: var(--cb-accent-soft);
+        color: var(--cb-accent);
+        font-size: calc(.9375 * var(--cb-rem));
+        font-weight: 800;
     }
 
     &__dayrow &__period strong {
         color: var(--cb-muted);
         font-size: calc(.8125 * var(--cb-rem));
-        font-weight: 600;
+        font-weight: 700;
     }
 
-    // In a table cell the height is a minimum: the cell grows with its content.
-    // Rows with content get some room, rows without any content are very low
+    // A cell is a card. In a table cell the height is a minimum: the cell grows with its
+    // content. Rows with content get some room, rows without any content are very low
     td {
         position: relative;
         height: 5rem;
-        padding-bottom: 1.625rem;
+        padding: .625rem .625rem 1.75rem;
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface);
+        box-shadow: var(--cb-card-shadow);
     }
 
     &__dayrow td {
@@ -904,12 +919,13 @@ $cb-bg-dark: #0e1116;
             height: 1.75rem;
             padding-top: 0;
             padding-bottom: 0;
+            border-radius: var(--cb-radius-sm);
         }
 
         // Number and time on one line
         .cb-timetable__period {
-            padding-top: .25rem;
-            padding-bottom: .25rem;
+            padding-top: .125rem;
+            padding-bottom: .125rem;
             white-space: nowrap;
 
             strong,
@@ -917,13 +933,22 @@ $cb-bg-dark: #0e1116;
                 display: inline;
             }
 
-            strong {
-                margin-right: .375rem;
+            span {
+                margin-top: 0;
             }
+        }
+
+        // The circle is smaller here
+        tbody tr:not(.cb-timetable__dayrow)#{&} .cb-timetable__period strong {
+            display: inline-flex;
+            width: 1.5rem;
+            height: 1.5rem;
+            margin-right: .375rem;
+            font-size: calc(.8125 * var(--cb-rem));
         }
     }
 
-    &__today {
+    td#{&}__today {
         background: var(--cb-today);
     }
 
@@ -936,13 +961,14 @@ $cb-bg-dark: #0e1116;
     }
 
     td#{&}__holiday {
-        background: repeating-linear-gradient(135deg, var(--cb-surface-2), var(--cb-surface-2) 6px, transparent 6px, transparent 12px);
+        background: repeating-linear-gradient(135deg, var(--cb-surface-2), var(--cb-surface-2) 6px, var(--cb-surface) 6px, var(--cb-surface) 12px);
     }
 
     // The editor of the timetable keeps compact rows, the height comes from the slot button
     &--edit td {
         height: auto;
         padding: 0;
+        overflow: hidden;
     }
 }
 
@@ -973,7 +999,9 @@ $cb-bg-dark: #0e1116;
 
     &__name {
         overflow: hidden;
-        font-weight: 600;
+        font-size: calc(1.0625 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: -.01em;
         text-overflow: ellipsis;
     }
 
@@ -993,13 +1021,14 @@ $cb-bg-dark: #0e1116;
 .cb-lesson {
     display: block;
     box-sizing: border-box;
-    padding: .25rem .5rem .25rem .625rem;
-    border-left: 5px solid var(--cb-lesson-color);
+    padding: .125rem .5rem .125rem .5rem;
+    border-left: 4px solid var(--cb-lesson-color);
     border-left-color: color-mix(in srgb, var(--cb-lesson-color), #fff var(--cb-stripe-lighten));
     border-radius: 2px;
     color: var(--cb-text);
-    font-size: calc(.875 * var(--cb-rem));
-    font-weight: 600;
+    font-size: calc(.9375 * var(--cb-rem));
+    font-weight: 800;
+    letter-spacing: -.01em;
     line-height: 1.3;
     text-align: left;
 
@@ -1023,8 +1052,8 @@ $cb-bg-dark: #0e1116;
 .cb-entries {
     display: flex;
     flex-direction: column;
-    gap: .25rem;
-    margin: .25rem 0 0;
+    gap: .375rem;
+    margin: .375rem 0 0;
     padding: 0;
     list-style: none;
 }
@@ -1032,11 +1061,11 @@ $cb-bg-dark: #0e1116;
 .cb-entry {
     display: flex;
     align-items: flex-start;
-    gap: .375rem;
-    padding: .3125rem .5rem;
+    gap: .5rem;
+    padding: .4375rem .625rem;
     border-radius: var(--cb-radius-sm);
     background: var(--cb-surface-2);
-    font-size: calc(.8125 * var(--cb-rem));
+    font-size: calc(.875 * var(--cb-rem));
     line-height: 1.35;
 
     // The type of the entry: a dot, tasks have a checkbox instead
@@ -1045,7 +1074,7 @@ $cb-bg-dark: #0e1116;
         flex: none;
         width: .5rem;
         height: .5rem;
-        margin-top: .3125rem;
+        margin-top: .375rem;
         border-radius: 50%;
         background: var(--cb-dot-note);
     }
@@ -1364,10 +1393,11 @@ $cb-bg-dark: #0e1116;
 }
 
 .cb-slotcard {
-    padding: .625rem;
-    border: 1px solid var(--cb-line);
-    border-radius: 12px;
+    padding: .75rem;
+    border: 1px solid transparent;
+    border-radius: var(--cb-radius);
     background: var(--cb-surface);
+    box-shadow: var(--cb-card-shadow);
 
     &__head {
         display: flex;
@@ -1376,14 +1406,32 @@ $cb-bg-dark: #0e1116;
     }
 
     &__time {
+        display: flex;
         flex: none;
-        min-width: 5.5rem;
+        align-items: center;
+        gap: .625rem;
+        min-width: 8rem;
 
         span {
             display: block;
             color: var(--cb-muted);
             font-size: calc(.75 * var(--cb-rem));
+            font-weight: 500;
         }
+    }
+
+    // The number of the period in a circle, as in the week view (not "Ganzer Tag")
+    &:not(#{&}--day) &__time strong {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 50%;
+        background: var(--cb-accent-soft);
+        color: var(--cb-accent);
+        font-weight: 800;
     }
 
     .cb-lesson {
@@ -1401,8 +1449,9 @@ $cb-bg-dark: #0e1116;
     &--empty {
         padding-top: .25rem;
         padding-bottom: .25rem;
-        border-style: dashed;
+        border: 1px dashed var(--cb-line);
         background: transparent;
+        box-shadow: none;
         color: var(--cb-muted);
     }
 }
