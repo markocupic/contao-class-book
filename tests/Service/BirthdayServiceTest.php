@@ -19,6 +19,7 @@ use Markocupic\ContaoClassBook\Service\MasterData\MasterDataService;
 use Markocupic\ContaoClassBook\Service\MasterData\MasterDataValidator;
 use Markocupic\ContaoClassBook\Tests\DatabaseFactory;
 use Markocupic\ContaoClassBook\Tests\FixedClock;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use PHPUnit\Framework\TestCase;
 
 class BirthdayServiceTest extends TestCase
@@ -31,7 +32,7 @@ class BirthdayServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->masterData = new MasterDataService(DatabaseFactory::create(), new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')));
+        $this->masterData = new MasterDataService(DatabaseFactory::create(), new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')), new InputEncoding(true));
         $this->birthdays = new BirthdayService($this->masterData);
 
         $this->masterData->save(self::MEMBER, 'schoolYear', null, ['title' => '2026/27', 'startDate' => '2026-08-17', 'endDate' => '2027-07-02']);

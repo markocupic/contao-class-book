@@ -17,8 +17,8 @@ namespace Markocupic\ContaoClassBook\Service\EmailChange;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\CoreBundle\OptIn\OptInInterface;
 use Contao\OptInModel;
-use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -40,6 +40,7 @@ final class EmailChangeService
         private readonly EmailChangeValidator $validator,
         private readonly EmailChangeMailer $mailer,
         private readonly ContaoFramework $framework,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -124,7 +125,7 @@ final class EmailChangeService
 
     private function getFirstname(int $memberId): string
     {
-        return trim(StringUtil::decodeEntities((string) $this->connection->fetchOne('SELECT firstname FROM tl_member WHERE id = ?', [$memberId])));
+        return trim($this->inputEncoding->decode((string) $this->connection->fetchOne('SELECT firstname FROM tl_member WHERE id = ?', [$memberId])));
     }
 
     private function removeOpenTokens(int $memberId): void

@@ -22,6 +22,7 @@ use Markocupic\ContaoClassBook\Service\MasterData\MasterDataService;
 use Markocupic\ContaoClassBook\Service\MasterData\MasterDataValidator;
 use Markocupic\ContaoClassBook\Tests\DatabaseFactory;
 use Markocupic\ContaoClassBook\Tests\FixedClock;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use PHPUnit\Framework\TestCase;
 
 class EntryServiceTest extends TestCase
@@ -36,7 +37,7 @@ class EntryServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->masterData = new MasterDataService(DatabaseFactory::create(), new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')));
+        $this->masterData = new MasterDataService(DatabaseFactory::create(), new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')), new InputEncoding(true));
         $this->entries = new EntryService($this->masterData);
 
         $this->masterData->save(self::MEMBER, 'period', null, ['number' => 1, 'startTime' => '07:30', 'endTime' => '08:15']);

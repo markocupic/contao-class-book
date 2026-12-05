@@ -21,8 +21,8 @@ Frontend-Applikation.
 
 - Contao ^5.7 oder ^6.0 (`composer.json`, von Marko am 5.12.2026 freigegeben), PHP ^8.3;
   Contao 6 verlangt PHP ^8.4. Die CI testet beides: PHP 8.3 mit Contao 5.7, PHP 8.4 mit
-  Contao 6.0. Im Betrieb läuft bisher nur 5.7; die Weiche für das Input-Encoding (siehe
-  Konventionen) fehlt noch. `composer.json` nennt alle Pakete, die der Code direkt verwendet
+  Contao 6.0. classbook.ch läuft seit dem 5.12.2026 auf Contao 6; das Input-Encoding
+  richtet sich nach der Contao-Version (siehe Konventionen). `composer.json` nennt alle Pakete, die der Code direkt verwendet
   (Symfony-Komponenten, `scheb/2fa-bundle`, Twig), mit den Versionen des Cores.
 - Funktioniert nur im angemeldeten Zustand (Contao-Mitglied / Frontend-User). Ohne Anmeldung
   zeigt das Inhaltselement sein eigenes Login-Formular, die Seite selbst ist nicht geschützt.
@@ -690,8 +690,8 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   `where` schränkt eine Referenz ein, `lockedWhenReferenced` sperrt ein Feld bei Verwendung.
 - Speicherformate: Datum `YYYY-MM-DD`, Uhrzeit `HH:MM`, Farbe `#rrggbb` (jeweils varchar).
   Texte werden wie in Contao üblich HTML-kodiert gespeichert (`StringUtil::specialchars`)
-  und für die API dekodiert (`StringUtil::decodeEntities`). Das gilt nur für Contao 5, siehe
-  Konventionen zu Contao 6.
+  und für die API dekodiert (`StringUtil::decodeEntities`). Das gilt nur für Contao 5; unter
+  Contao 6 stehen sie roh in der Datenbank (`Util\InputEncoding`, siehe Konventionen).
 - Spaltennamen dürfen keine reservierten SQL-Wörter sein (deshalb `learningGroup` statt
   `group`). Die SQLite-Tests legen die Tabellen aus `ResourceDefinitions` an und decken das auf.
 - Frontend-Texte: Der Controller übergibt `$GLOBALS['TL_LANG']['MSC']['classBook']` als
@@ -741,12 +741,18 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
 - Contao 5 verwendet Input-Encoding: DB-Werte sind bereits HTML-kodiert. Bei Ausgabe über
   Twig/JS auf Doppelkodierung achten.
 - Ab Contao 6 ist das Input-Encoding Geschichte: Werte stehen roh in der Datenbank, Twig
-  übernimmt das Escaping bei der Ausgabe. Folgen für dieses Bundle beim Umstieg auf Contao 6:
-  `MasterDataService` darf Texte dann nicht mehr mit `StringUtil::specialchars()` kodieren
-  und nicht mehr mit `decodeEntities()` dekodieren (sonst zeigt das Backend `&amp;` statt
-  `&`), und bereits gespeicherte Texte (`string`- und `text`-Felder aller `tl_cb_*`-Tabellen)
-  müssen einmalig per Migration dekodiert werden. Solange Contao 5.7 unterstützt wird,
-  braucht es dafür eine Weiche nach Contao-Version.
+  übernimmt das Escaping bei der Ausgabe. Die Weiche ist `Util\InputEncoding` (`encode()`,
+  `decode()`, `isEnabled()`): unter Contao 5 kodiert und dekodiert sie wie bisher, unter
+  Contao 6 lässt sie Texte unverändert. Sie erkennt Contao 6 an der Klasse
+  `Version600\OutputEncodingMigration` (der Versionsstring ist bei Entwicklungszweigen nicht
+  verlässlich). Kein Code ruft `StringUtil::specialchars()` oder `decodeEntities()` für
+  Datenbankwerte direkt auf, immer über diese Klasse (`MasterDataService`, Registrierung,
+  E-Mails, Controller); Tests übergeben `new InputEncoding(true|false)`.
+  Eine eigene Migration braucht es nicht: Contao 5.7 merkt sich beim `contao:migrate` alle
+  Textfelder aller DCA-Tabellen (`prepare_for_output_encoding`, auch `tl_cb_*`), Contao 6
+  dekodiert sie beim ersten `contao:migrate` (`OutputEncodingMigration`; gültiges JSON wie
+  `layout` und `seating` bleibt unberührt). Voraussetzung: Vor dem Umstieg lief
+  `contao:migrate` unter 5.7.
 - Rechtliche Texte nachführen (ausdrücklicher Wunsch von Marko, sehr wichtig): Bei jeder
   Änderung prüfen, ob sie Impressum, Nutzungsbedingungen oder Datenschutzerklärung berührt
   (`contao/templates/twig/legal/`), und die Texte im selben Zug anpassen. Auslöser sind

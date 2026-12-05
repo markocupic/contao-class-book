@@ -22,6 +22,7 @@ use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
 use Markocupic\ContaoClassBook\Controller\ContentElement\ClassBookController;
 use Markocupic\ContaoClassBook\Service\Mail\LogoEmbedder;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
@@ -63,6 +64,7 @@ final class ReminderMailer implements ReminderMailerInterface
         private readonly ContentUrlGenerator $urlGenerator,
         private readonly Environment $twig,
         private readonly LogoEmbedder $logoEmbedder,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -90,7 +92,7 @@ final class ReminderMailer implements ReminderMailerInterface
             $when = $this->trans('wholeDay', $locale);
         }
 
-        $firstname = trim(StringUtil::decodeEntities((string) $member['firstname']));
+        $firstname = trim($this->inputEncoding->decode((string) $member['firstname']));
         $page = $this->getPage();
         $domain = $page instanceof PageModel ? trim((string) $page->domain) : '';
 

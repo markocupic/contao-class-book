@@ -19,7 +19,6 @@ use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController
 use Contao\CoreBundle\DependencyInjection\Attribute\AsContentElement;
 use Contao\CoreBundle\Twig\FragmentTemplate;
 use Contao\FrontendUser;
-use Contao\StringUtil;
 use Contao\System;
 use Markocupic\ContaoClassBook\Controller\Api\AccountController;
 use Markocupic\ContaoClassBook\Controller\Api\EntryController;
@@ -35,6 +34,7 @@ use Markocupic\ContaoClassBook\Service\EmailChange\EmailChangeService;
 use Markocupic\ContaoClassBook\Service\Registration\LegalInfo;
 use Markocupic\ContaoClassBook\Service\Registration\RegistrationService;
 use Markocupic\ContaoClassBook\Service\Registration\RegistrationValidator;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Scheb\TwoFactorBundle\Security\Authentication\Exception\InvalidTwoFactorCodeException;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvent;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Event\TwoFactorAuthenticationEvents;
@@ -98,6 +98,7 @@ class ClassBookController extends AbstractContentElementController
         // The limiter of the core for password resets: three attempts in 15 minutes
         #[Autowire(service: 'contao.rate_limit.member_password_factory')]
         private readonly RateLimiterFactory $rateLimiterFactory,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -181,9 +182,9 @@ class ClassBookController extends AbstractContentElementController
             'labels' => $GLOBALS['TL_LANG']['MSC']['classBook'] ?? [],
             'member' => [
                 // Contao stores the values HTML encoded, Vue encodes them again
-                'firstname' => StringUtil::decodeEntities((string) $user->firstname),
-                'lastname' => StringUtil::decodeEntities((string) $user->lastname),
-                'username' => StringUtil::decodeEntities((string) $user->username),
+                'firstname' => $this->inputEncoding->decode((string) $user->firstname),
+                'lastname' => $this->inputEncoding->decode((string) $user->lastname),
+                'username' => $this->inputEncoding->decode((string) $user->username),
                 'email' => (string) $user->email,
             ],
         ]);
@@ -274,9 +275,9 @@ class ClassBookController extends AbstractContentElementController
             'data' => [
                 'host' => $request->getHost(),
                 // Contao stores the values HTML encoded, Twig encodes them again
-                'operator' => trim(StringUtil::decodeEntities((string) $model->cbOperator)),
+                'operator' => trim($this->inputEncoding->decode((string) $model->cbOperator)),
                 'email' => trim((string) $model->cbOperatorEmail),
-                'hosting' => trim(StringUtil::decodeEntities((string) $model->cbHosting)),
+                'hosting' => trim($this->inputEncoding->decode((string) $model->cbHosting)),
                 'version' => LegalInfo::getVersionDate(),
             ],
         ];

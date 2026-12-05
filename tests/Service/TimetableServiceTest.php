@@ -19,6 +19,7 @@ use Markocupic\ContaoClassBook\Service\MasterData\MasterDataValidator;
 use Markocupic\ContaoClassBook\Service\TimetableService;
 use Markocupic\ContaoClassBook\Tests\DatabaseFactory;
 use Markocupic\ContaoClassBook\Tests\FixedClock;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use PHPUnit\Framework\TestCase;
 
 class TimetableServiceTest extends TestCase
@@ -31,7 +32,7 @@ class TimetableServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->masterData = new MasterDataService(DatabaseFactory::create(), new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')));
+        $this->masterData = new MasterDataService(DatabaseFactory::create(), new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')), new InputEncoding(true));
         $this->timetable = new TimetableService($this->masterData);
 
         // School year 2026/27 with the class 2a, two periods and two subjects

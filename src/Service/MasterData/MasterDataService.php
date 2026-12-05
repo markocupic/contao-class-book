@@ -14,11 +14,11 @@ declare(strict_types=1);
 
 namespace Markocupic\ContaoClassBook\Service\MasterData;
 
-use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
 use Markocupic\ContaoClassBook\Exception\RecordInUseException;
 use Markocupic\ContaoClassBook\Exception\RecordNotFoundException;
 use Markocupic\ContaoClassBook\Exception\ValidationException;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -34,6 +34,7 @@ final class MasterDataService
         private readonly Connection $connection,
         private readonly MasterDataValidator $validator,
         private readonly ClockInterface $clock,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -123,7 +124,7 @@ final class MasterDataService
                     'references' => $references[$name][$record['id']] ?? [],
                     'integer', 'reference' => (int) $row[$name],
                     'boolean' => (bool) $row[$name],
-                    'string', 'text' => StringUtil::decodeEntities((string) $row[$name]),
+                    'string', 'text' => $this->inputEncoding->decode((string) $row[$name]),
                     default => (string) $row[$name],
                 };
             }
@@ -192,7 +193,7 @@ final class MasterDataService
             }
 
             // Contao stores strings HTML encoded
-            $row[$name] = \in_array($config['type'], ['string', 'text'], true) ? StringUtil::specialchars($values[$name]) : $values[$name];
+            $row[$name] = \in_array($config['type'], ['string', 'text'], true) ? $this->inputEncoding->encode($values[$name]) : $values[$name];
         }
 
         // The record and its links are written together or not at all

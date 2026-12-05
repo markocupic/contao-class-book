@@ -19,9 +19,9 @@ use Contao\CoreBundle\OptIn\OptInInterface;
 use Contao\CoreBundle\OptIn\OptInTokenInterface;
 use Contao\FrontendUser;
 use Contao\OptInModel;
-use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
 use Markocupic\ContaoClassBook\Service\UsernameService;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactoryInterface;
 
@@ -45,6 +45,7 @@ final class RegistrationService
         private readonly RegistrationMailer $mailer,
         private readonly UsernameService $usernameService,
         private readonly ContaoFramework $framework,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -81,8 +82,8 @@ final class RegistrationService
             'tstamp' => $time,
             'dateAdded' => $time,
             // Contao 5 stores texts HTML encoded
-            'firstname' => StringUtil::specialchars($data['firstname']),
-            'lastname' => StringUtil::specialchars($data['lastname']),
+            'firstname' => $this->inputEncoding->encode($data['firstname']),
+            'lastname' => $this->inputEncoding->encode($data['lastname']),
             'email' => $data['email'],
             // The member can change the name in the app and log in with the e-mail address as well
             'username' => $this->usernameService->generate(),
@@ -144,7 +145,7 @@ final class RegistrationService
         $link = $url.(str_contains($url, '?') ? '&' : '?').self::TOKEN_PARAMETER.'='.$token->getIdentifier();
 
         // The name of the first registration, see register()
-        $firstname = trim(StringUtil::decodeEntities((string) $this->connection->fetchOne('SELECT firstname FROM tl_member WHERE id = ?', [$memberId])));
+        $firstname = trim($this->inputEncoding->decode((string) $this->connection->fetchOne('SELECT firstname FROM tl_member WHERE id = ?', [$memberId])));
 
         // The e-mail has an HTML version, which the opt-in token of Contao cannot send itself
         $sent = $this->mailer->send($email, $firstname, (string) parse_url($url, PHP_URL_HOST), $link, $locale);

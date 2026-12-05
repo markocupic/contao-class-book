@@ -23,6 +23,7 @@ use Markocupic\ContaoClassBook\Service\Reminder\ReminderMailerInterface;
 use Markocupic\ContaoClassBook\Service\Reminder\ReminderService;
 use Markocupic\ContaoClassBook\Tests\DatabaseFactory;
 use Markocupic\ContaoClassBook\Tests\FixedClock;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use PHPUnit\Framework\TestCase;
 
 class ReminderServiceTest extends TestCase
@@ -49,7 +50,7 @@ class ReminderServiceTest extends TestCase
         $this->connection = DatabaseFactory::create();
         $this->clock = new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00'));
 
-        $masterData = new MasterDataService($this->connection, new MasterDataValidator(), $this->clock);
+        $masterData = new MasterDataService($this->connection, new MasterDataValidator(), $this->clock, new InputEncoding(true));
 
         $this->entries = new EntryService($masterData);
 
@@ -67,7 +68,7 @@ class ReminderServiceTest extends TestCase
             }
         };
 
-        $this->reminders = new ReminderService($this->connection, $this->clock, $mailer);
+        $this->reminders = new ReminderService($this->connection, $this->clock, $mailer, new InputEncoding(true));
 
         $masterData->save(self::MEMBER, 'period', null, ['number' => 3, 'startTime' => '09:00', 'endTime' => '09:45']);
     }

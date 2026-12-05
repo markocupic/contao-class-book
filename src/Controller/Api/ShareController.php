@@ -15,11 +15,11 @@ declare(strict_types=1);
 namespace Markocupic\ContaoClassBook\Controller\Api;
 
 use Contao\FrontendUser;
-use Contao\StringUtil;
 use Markocupic\ContaoClassBook\Security\AccessTokenManager;
 use Markocupic\ContaoClassBook\Security\ApiAuthenticator;
 use Markocupic\ContaoClassBook\Security\PasswordChecker;
 use Markocupic\ContaoClassBook\Service\ShareService;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -44,6 +44,7 @@ final class ShareController extends AbstractApiController
         private readonly AccessTokenManager $tokenManager,
         private readonly ShareService $shares,
         private readonly PasswordChecker $passwordChecker,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -88,7 +89,7 @@ final class ShareController extends AbstractApiController
                 static fn (array $share): array => [
                     'id' => $share['id'],
                     'owner' => $share['owner'],
-                    'name' => trim(StringUtil::decodeEntities($share['firstname'].' '.$share['lastname'])),
+                    'name' => trim($this->inputEncoding->decode($share['firstname'].' '.$share['lastname'])),
                     'access' => $share['access'],
                 ],
                 $this->shares->getReceived($memberId),

@@ -23,6 +23,7 @@ use Markocupic\ContaoClassBook\Service\MasterData\MasterDataValidator;
 use Markocupic\ContaoClassBook\Service\SchoolYearService;
 use Markocupic\ContaoClassBook\Tests\DatabaseFactory;
 use Markocupic\ContaoClassBook\Tests\FixedClock;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use PHPUnit\Framework\TestCase;
 
 class SchoolYearServiceTest extends TestCase
@@ -47,7 +48,7 @@ class SchoolYearServiceTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = DatabaseFactory::create();
-        $this->masterData = new MasterDataService($this->connection, new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-12-05 15:00:00')));
+        $this->masterData = new MasterDataService($this->connection, new MasterDataValidator(), new FixedClock(new \DateTimeImmutable('2026-12-05 15:00:00')), new InputEncoding(true));
         $this->entries = new EntryService($this->masterData);
 
         // Today is in the school year 2026/27

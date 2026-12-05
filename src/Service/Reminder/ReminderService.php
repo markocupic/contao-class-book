@@ -14,10 +14,10 @@ declare(strict_types=1);
 
 namespace Markocupic\ContaoClassBook\Service\Reminder;
 
-use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
 use Markocupic\ContaoClassBook\Service\EntryService;
 use Markocupic\ContaoClassBook\Service\MasterData\ResourceDefinitions;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -38,6 +38,7 @@ final class ReminderService
         private readonly Connection $connection,
         private readonly ClockInterface $clock,
         private readonly ReminderMailerInterface $mailer,
+        private readonly InputEncoding $inputEncoding,
     ) {
     }
 
@@ -77,8 +78,8 @@ final class ReminderService
                     'id' => (int) $row['id'],
                     'member' => (int) $row['member'],
                     'type' => (string) $row['type'],
-                    'content' => StringUtil::decodeEntities((string) $row['content']),
-                    'location' => StringUtil::decodeEntities((string) $row['location']),
+                    'content' => $this->inputEncoding->decode((string) $row['content']),
+                    'location' => $this->inputEncoding->decode((string) $row['location']),
                     'entryDate' => (string) $row['entryDate'],
                     'entryTime' => (string) $row['entryTime'],
                     'period' => (int) $row['period'],

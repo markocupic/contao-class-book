@@ -22,6 +22,7 @@ use Markocupic\ContaoClassBook\Service\MasterData\MasterDataService;
 use Markocupic\ContaoClassBook\Service\MasterData\MasterDataValidator;
 use Markocupic\ContaoClassBook\Tests\DatabaseFactory;
 use Markocupic\ContaoClassBook\Tests\FixedClock;
+use Markocupic\ContaoClassBook\Util\InputEncoding;
 use PHPUnit\Framework\TestCase;
 
 class MasterDataServiceTest extends TestCase
@@ -42,6 +43,7 @@ class MasterDataServiceTest extends TestCase
             $this->connection,
             new MasterDataValidator(),
             new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')),
+            new InputEncoding(true),
         );
     }
 
@@ -68,6 +70,22 @@ class MasterDataServiceTest extends TestCase
 
         $this->assertSame('Medien &amp; &lt;b&gt;Informatik&lt;/b&gt;', $this->connection->fetchOne('SELECT title FROM tl_cb_subject'));
         $this->assertSame('Medien & <b>Informatik</b>', $this->service->getList(self::MEMBER, 'subject')[0]['title']);
+    }
+
+    public function testStoresStringsRawWithoutInputEncoding(): void
+    {
+        // Contao 6 no longer encodes the input
+        $service = new MasterDataService(
+            $this->connection,
+            new MasterDataValidator(),
+            new FixedClock(new \DateTimeImmutable('2026-11-20 08:00:00')),
+            new InputEncoding(false),
+        );
+
+        $service->save(self::MEMBER, 'subject', null, ['title' => 'Medien & <b>Informatik</b> &amp;', 'shortTitle' => 'M&I', 'color' => '#475569']);
+
+        $this->assertSame('Medien & <b>Informatik</b> &amp;', $this->connection->fetchOne('SELECT title FROM tl_cb_subject'));
+        $this->assertSame('Medien & <b>Informatik</b> &amp;', $service->getList(self::MEMBER, 'subject')[0]['title']);
     }
 
     public function testReturnsTheRecordsOfTheMemberInTheDefinedOrder(): void
