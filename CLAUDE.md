@@ -438,6 +438,18 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Fusszeile des Themes werden nicht versteckt, das ist Sache des Seitenlayouts.
 - Die App malt ihren eigenen Hintergrund. Der Hintergrund der umgebenden Seite gehört dem
   Theme der Website und wird nicht verändert.
+- Content Security Policy (Stand 5.12.2026, auf classbook.ch nicht eingeschaltet): Die App
+  braucht `script-src 'unsafe-eval'`, weil Vue das Template aus dem Twig-Template im Browser
+  kompiliert. Das bleibt so (Entscheid von Marko): Ein beim Build kompiliertes Template wäre
+  nicht mehr über Contao (`templates/content_element/`) anpassbar. Sonst ist die App streng
+  verträglich: Scripts als Dateien vom eigenen Server, das Inline-Script im Standalone-Modus
+  mit `csp_nonce('script-src')`, kein `style`-Attribut im Template (Vue setzt Stile über
+  JavaScript), Schrift und Icons im Bundle, API auf derselben Domain. `printSeating()` setzt
+  das Seitenformat über ein konstruiertes Stylesheet (`adoptedStyleSheets`), nicht über ein
+  `<style>`-Element; nur ältere Browser fallen darauf zurück. Neue Inline-Scripts brauchen
+  den Nonce, neue Inline-Styles sind zu vermeiden. Ins Vue-Template dürfen über Twig keine
+  Eingaben von Nutzern gelangen (Vue würde Ausdrücke darin ausführen); Inhalte kommen als
+  Daten über die API.
 - Sichtprüfung ohne Contao: gerendertes Template + Mock für `fetch` in einer statischen
   HTML-Datei, Screenshot mit `google-chrome --headless=new --screenshot`.
 

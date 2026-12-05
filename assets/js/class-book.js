@@ -2022,16 +2022,34 @@
                  */
                 printSeating() {
                     const root = document.documentElement;
-                    const style = document.createElement('style');
+                    const rule = '@page { size: A4 portrait; margin: 12mm; }';
+                    let remove;
 
-                    // The page format cannot be set for a part of a style sheet, so it is added for this print only
-                    style.textContent = '@page { size: A4 portrait; margin: 12mm; }';
-                    document.head.appendChild(style);
+                    // The page format cannot be set for a part of a style sheet, so it is added for
+                    // this print only. A constructed style sheet is not an inline style: it also
+                    // works with a Content Security Policy that forbids them.
+                    try {
+                        const sheet = new CSSStyleSheet();
+
+                        sheet.replaceSync(rule);
+                        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+                        remove = () => {
+                            document.adoptedStyleSheets = document.adoptedStyleSheets.filter((item) => item !== sheet);
+                        };
+                    } catch (error) {
+                        // Older browsers: a style element (needs style-src 'unsafe-inline' with a CSP)
+                        const style = document.createElement('style');
+
+                        style.textContent = rule;
+                        document.head.appendChild(style);
+                        remove = () => style.remove();
+                    }
+
                     root.classList.add('cb-print-seating');
 
                     window.addEventListener('afterprint', () => {
                         root.classList.remove('cb-print-seating');
-                        style.remove();
+                        remove();
                     }, {once: true});
 
                     window.print();
