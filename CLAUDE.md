@@ -373,7 +373,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   `npm run build`. Keine handgezeichneten SVGs mehr im Template.
   Der Knopf «Eintrag hinzufügen» in den Zellen (`.cb-add`) ist das Icon `add`
   (`solid/circle-plus`, Wunsch von Marko; gewünscht war die Duotone-Variante, die gibt es nur
-  in Font Awesome Pro): Scheibe in der Textfarbe, das Plus ist ausgespart.
+  in Font Awesome Pro): Scheibe in der Textfarbe, das Plus ist ausgespart. Ohne Hover ist
+  er sehr hell (`opacity: .16`, Wunsch von Marko), mit Hover blau.
 - Dialoge (Eintrag, Lektion des Stundenplans, Schülerin/Schüler, Liste der unerledigten Aufgaben) schliessen nur mit der Escape-Taste oder
   dem X-Knopf oben rechts (Wunsch von Marko): kein Schliessen durch Klick neben den Dialog,
   kein «Abbrechen»-Knopf. Speichern und Löschen schliessen den Dialog weiterhin. Beim Öffnen

@@ -1271,7 +1271,8 @@ $cb-bg-dark: #0e1116;
     // colour, the plus shows the cell behind it
     color: var(--cb-text);
     line-height: 1;
-    opacity: .45;
+    // Faint until the cell is hovered: the buttons are in every cell
+    opacity: .16;
     cursor: pointer;
 
     .cb-icon {
