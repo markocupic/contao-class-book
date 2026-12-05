@@ -386,7 +386,7 @@
                                                 </button>
                                             </li>
                                         </ul>
-                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, null)" :title="labels.addEntry" :aria-label="labels.addEntry">+</button>
+                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, null)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                                     </td>
                                 </tr>
                                 <tr v-for="row in weekGrid" :key="row.period.id" :class="{'cb-timetable__row--empty': row.empty}">
@@ -411,7 +411,7 @@
                                                 </button>
                                             </li>
                                         </ul>
-                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, row.period.id)" :title="labels.addEntry" :aria-label="labels.addEntry">+</button>
+                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, row.period.id)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -434,7 +434,7 @@
                         <div class="cb-slotcard cb-slotcard--day" :class="{'cb-drop': isDropSlot(day, 0)}" :data-cb-slot-date="day" data-cb-slot-period="0" @dragover="onDragOverSlot(day, 0, $event)" @drop.prevent="onDrop()">
                             <div class="cb-slotcard__head">
                                 <span class="cb-slotcard__time"><strong>[[ labels.wholeDay ]]</strong></span>
-                                <button type="button" class="cb-button cb-slotcard__add" @click="newEntry(day, null)" :title="labels.addEntry" :aria-label="labels.addEntry">+</button>
+                                <button type="button" class="cb-button cb-slotcard__add" @click="newEntry(day, null)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                             </div>
                             <ul class="cb-entries" v-if="dayData.wholeDay.entries.length">
                                 <li class="cb-entry" v-for="entry in dayData.wholeDay.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
@@ -463,7 +463,7 @@
                                     <strong>[[ slot.lesson.title ]]</strong>
                                     <span>[[ slot.lesson.details ]]</span>
                                 </span>
-                                <button type="button" class="cb-button cb-slotcard__add" @click="newEntry(day, slot.periodId)" :title="labels.addEntry" :aria-label="labels.addEntry">+</button>
+                                <button type="button" class="cb-button cb-slotcard__add" @click="newEntry(day, slot.periodId)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                             </div>
                             <ul class="cb-entries" v-if="slot.entries.length">
                                 <li class="cb-entry" v-for="entry in slot.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">

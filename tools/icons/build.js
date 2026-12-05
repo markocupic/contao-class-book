@@ -22,6 +22,7 @@ const ICONS = {
     'pin': 'solid/thumbtack',
     'location': 'solid/location-dot',
     'close': 'solid/xmark',
+    'add': 'solid/circle-plus',
     // Switch to a shared class book
     'switch': 'solid/right-left',
     // Main navigation on small screens (off-canvas)
