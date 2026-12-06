@@ -1078,7 +1078,7 @@ $cb-bg-dark: #0e1116;
     padding: .4375rem .625rem;
     border-radius: var(--cb-radius-sm);
     background: var(--cb-surface-2);
-    font-size: calc(.875 * var(--cb-rem));
+    font-size: calc(.75 * var(--cb-rem));
     line-height: 1.35;
 
     // The type of the entry: a dot, tasks have a checkbox instead
@@ -1087,7 +1087,7 @@ $cb-bg-dark: #0e1116;
         flex: none;
         width: .5rem;
         height: .5rem;
-        margin-top: .375rem;
+        margin-top: .25rem;
         border-radius: 50%;
         background: var(--cb-dot-note);
     }
@@ -1142,7 +1142,7 @@ $cb-bg-dark: #0e1116;
         flex: none;
         width: 1rem;
         height: 1rem;
-        margin: .0625rem 0 0;
+        margin: 0;
         accent-color: var(--cb-accent);
     }
 
@@ -1374,7 +1374,7 @@ $cb-bg-dark: #0e1116;
     padding: .3125rem .5rem;
     border-radius: var(--cb-radius-sm);
     background: var(--cb-surface-2);
-    font-size: calc(.8125 * var(--cb-rem));
+    font-size: calc(.75 * var(--cb-rem));
     line-height: 1.35;
     overflow-wrap: anywhere;
 

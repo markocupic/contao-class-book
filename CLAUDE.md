@@ -337,7 +337,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   ruhig, helle Flächen, Schrift Plus Jakarta Sans, feine Linien, die Spalte von heute leicht hinterlegt.
   Eine Lektion trägt die Fachfarbe nur als Streifen am linken Rand, ohne farbige Fläche
   (Wunsch von Marko: sonst wird die Tabelle zu bunt). Die Art eines Eintrags zeigt ein Punkt,
-  Aufgaben haben stattdessen die Checkbox.
+  Aufgaben haben stattdessen die Checkbox. Der Text der Einträge ist in der Wochenansicht
+  klein (`.cb-entry`: 0.75 × `--cb-rem`, Wunsch von Marko, vorher 0.875); in der Tagesansicht
+  bleibt er bei 0.9375.
 - Layout der Variante B (Wunsch von Marko, 5.12.2026; ersetzt das Raster mit feinen Linien):
   Im Wochenraster und im Stundenplan-Editor ist jede Zelle eine eigene Karte mit Abstand
   (`.cb-timetable`: `border-collapse: separate`, `border-spacing: .5rem`, Zellen mit
