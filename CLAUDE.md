@@ -741,6 +741,10 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   - `ApiAuthenticator` ist getestet (`ApiAuthenticatorTest`, läuft nur mit Contao, also in der
     CI). Für `ShareController` und `PasswordChecker` gibt es keine
     automatischen Tests (brauchen Contao/Symfony Security).
+  - Fehler vom 5.12. bis 12.12.2026: `ShareController::getList()` verwendete `$this` in einer
+    `static fn`. PHP merkt das erst, wenn die Closure läuft, also nur bei Mitgliedern mit einer
+    erhaltenen Freigabe: Bei ihnen antwortete `share/list` und `share/save` mit 500, der
+    Eintrag zum Wechseln fehlte. `StaticClosureTest` prüft seither den ganzen Code darauf.
 - Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Profileinstellungen ein Bild
   hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
   Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`; `alt` ist «Profilbild von

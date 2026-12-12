@@ -83,13 +83,16 @@ final class ShareController extends AbstractApiController
      */
     private function getList(int $memberId): array
     {
+        // A static closure has no $this: the encoding is passed in
+        $encoding = $this->inputEncoding;
+
         return [
             'granted' => $this->shares->getGranted($memberId),
             'received' => array_map(
                 static fn (array $share): array => [
                     'id' => $share['id'],
                     'owner' => $share['owner'],
-                    'name' => trim($this->inputEncoding->decode($share['firstname'].' '.$share['lastname'])),
+                    'name' => trim($encoding->decode($share['firstname'].' '.$share['lastname'])),
                     'access' => $share['access'],
                 ],
                 $this->shares->getReceived($memberId),
