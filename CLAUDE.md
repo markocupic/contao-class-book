@@ -339,8 +339,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   `help`, in der Seitenleiste unter «Hilfe» (`labels.navHelp`, `viewHelp`, Icon `help`). Sie
   zeigt, was in welcher Reihenfolge anzulegen ist (`HELP_STEPS`: Schuljahr, Ferien,
   Lektionsraster, Fächer, Klassenräume, Klassen und Lerngruppen, Schülerinnen und Schüler,
-  Stundenplan; Ferien, Klassenräume und Schülerinnen und Schüler sind als freiwillig
-  markiert), mit einem Knopf «Öffnen» zum passenden Bereich der Einstellungen
+  Stundenplan; Ferien, Klassenräume und Schülerinnen und Schüler sind als «Optional»
+  markiert, Wort von Marko, vorher «Freiwillig», auch in den Hinweisen der Formularfelder), mit einem Knopf «Öffnen» zum passenden Bereich der Einstellungen
   (`openHelpStep()`), danach «Loslegen» und «Gut zu wissen». Ein Schritt mit erfassten
   Datensätzen hat einen Haken und «Erfasst (Anzahl)» (`helpSteps`, aus den Stammdaten). Alle
   Texte in `MSC.classBook.help`. Ohne Lektionsraster verlinkt der Hinweis in Wochen- und
