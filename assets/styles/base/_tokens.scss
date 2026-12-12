@@ -1,0 +1,133 @@
+// Design tokens: every colour and size is a custom property of .cb-app
+
+@use '../abstracts/variables' as *;
+
+.cb-app {
+    --cb-bg: #{$cb-bg-light};
+    --cb-surface: #fff;
+    --cb-surface-2: #f1f4fa;
+    --cb-text: #14181d;
+    --cb-muted: #525b67;
+    --cb-line: #d5dbea;
+    --cb-accent: #1d4ed8;
+    // The blue of the logo, the same in both themes
+    --cb-brand: #2563eb;
+    --cb-accent-hover: #1a3fae;
+    --cb-accent-soft: #dbe6ff;
+    --cb-on-accent: #fff;
+    // Filled buttons. In the dark theme they keep a full colour with white text (wish of
+    // Marko), while --cb-accent is lighter there because it is also the colour of text
+    --cb-primary: #1d4ed8;
+    --cb-primary-hover: #1a3fae;
+    --cb-on-primary: #fff;
+    // A button that is switched on: the active tab of the main navigation and "Sa/So".
+    // Soft in the light theme, the full blue in the dark theme (wish of Marko)
+    --cb-active: var(--cb-accent-soft);
+    --cb-on-active: var(--cb-accent);
+    --cb-active-line: var(--cb-accent);
+    --cb-error: #b91c1c;
+    --cb-delete: #dc2626;
+    --cb-delete-hover: #b91c1c;
+    --cb-error-soft: #fde3e1;
+    --cb-notice: #ffeeb0;
+    --cb-notice-line: #d9aa1f;
+    --cb-notice-text: #523d00;
+    --cb-backdrop: rgb(16 19 23 / 50%);
+    --cb-shadow: 0 12px 40px rgb(16 19 23 / 22%);
+    // The soft shadow of a card (a cell of the timetable, a period of the day view)
+    --cb-card-shadow: 0 1px 2px rgb(30 41 80 / 6%);
+
+    // Entry types
+    --cb-dot-remark: #15803d;
+    --cb-dot-note: #475569;
+    --cb-dot-appointment: #1d4ed8;
+    --cb-dot-meeting: #0f766e;
+    --cb-dot-exam: #dc2626;
+    --cb-dot-parent-meeting: #c2410c;
+    --cb-dot-birthday: #9333ea;
+    --cb-important: #fcdad7;
+
+    // The stripe of a lesson has the colour of its subject, lightened in the dark theme
+    --cb-stripe-lighten: 0%;
+
+    // Fluid sizes: they grow with the width of the screen between a minimum and a maximum.
+    // --cb-rem replaces 1rem in every font size (15px on a phone, 17px on a large screen).
+    --cb-rem: clamp(.9375rem, .904rem + .1333vw, 1.0625rem);
+    // The margin of the app at the sides, at the top and at the bottom
+    // The width of the docked side bar
+    --cb-side-docked-width: 17rem;
+    --cb-pad: clamp(.75rem, .3rem + 2vw, 2.5rem);
+    --cb-pad-top: clamp(1rem, .6rem + 1.5vw, 2rem);
+    --cb-pad-bottom: clamp(1.5rem, 1rem + 2vw, 3rem);
+    // The distance between the blocks of a view
+    --cb-gap: clamp(.75rem, .55rem + .75vw, 1.5rem);
+    // The inner margin of forms, dialogs and other cards
+    --cb-card: clamp(.75rem, .5rem + .8vw, 1.5rem);
+
+    --cb-radius: 14px;
+    --cb-radius-sm: 10px;
+    --cb-radius-lg: 16px;
+
+    box-sizing: border-box;
+    padding: var(--cb-pad-top) var(--cb-pad) var(--cb-pad-bottom);
+    border-radius: var(--cb-radius-lg);
+    background: var(--cb-bg);
+    color: var(--cb-text);
+    color-scheme: light;
+    font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: calc(.9375 * var(--cb-rem));
+    line-height: 1.4;
+
+    &[data-theme="dark"] {
+        --cb-bg: #{$cb-bg-dark};
+        --cb-surface: #171b21;
+        --cb-surface-2: #232a33;
+        --cb-text: #eef1f5;
+        --cb-muted: #a3acb8;
+        --cb-line: #2d343e;
+        --cb-accent: #7aa2ff;
+        --cb-accent-hover: #a3bfff;
+        --cb-accent-soft: #1b2b52;
+        --cb-on-accent: #0b1020;
+        --cb-primary: #2563eb;
+        --cb-primary-hover: #3b82f6;
+        --cb-on-primary: #fff;
+        --cb-active: var(--cb-primary);
+        --cb-on-active: #fff;
+        --cb-active-line: var(--cb-primary);
+        --cb-error: #ff8a7a;
+        --cb-delete: #dc2626;
+        --cb-delete-hover: #ef4444;
+        --cb-error-soft: #45140f;
+        --cb-notice: #463606;
+        --cb-notice-line: #8a6d12;
+        --cb-notice-text: #ffe28a;
+        --cb-backdrop: rgb(0 0 0 / 65%);
+        --cb-shadow: 0 12px 40px rgb(0 0 0 / 60%);
+        --cb-card-shadow: none;
+        --cb-dot-remark: #4ade80;
+        --cb-dot-note: #a3acb8;
+        --cb-dot-appointment: #7aa2ff;
+        --cb-dot-meeting: #2dd4bf;
+        --cb-dot-exam: #ff8a7a;
+        --cb-dot-parent-meeting: #fb923c;
+        --cb-dot-birthday: #c084fc;
+        // A full red with white text, not a dark tint (wish of Marko)
+        --cb-important: #b91c1c;
+        --cb-stripe-lighten: 35%;
+
+        color-scheme: dark;
+    }
+
+    &[v-cloak] {
+        display: none;
+    }
+
+    // Do not inherit the form styles of the surrounding theme
+    button,
+    input,
+    select,
+    textarea {
+        font-family: inherit;
+    }
+}

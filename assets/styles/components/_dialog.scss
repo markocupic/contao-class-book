@@ -1,0 +1,137 @@
+// Dialogs and their overlay
+
+.cb-overlay {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 5vh 1rem;
+    overflow-y: auto;
+    background: var(--cb-backdrop);
+    inset: 0;
+
+    // The question before something is deleted: above the other dialogs, in the middle
+    &--confirm {
+        z-index: 1010;
+        align-items: center;
+    }
+}
+
+.cb-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: .875rem;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 44rem;
+    padding: var(--cb-card);
+    border: 1px solid var(--cb-line);
+    border-radius: var(--cb-radius-lg);
+    background: var(--cb-surface);
+    color: var(--cb-text);
+    box-shadow: var(--cb-shadow);
+
+    // The close button in the top right corner. Apart from the escape key it is the only way to close the dialog
+    position: relative;
+
+    // The line below the title, e.g. the day and the period of a lesson
+    &__lead {
+        margin: -.5rem 0 0;
+        color: var(--cb-muted);
+
+        .cb-field__error {
+            display: block;
+        }
+    }
+
+    &__close {
+        position: absolute;
+        top: calc(var(--cb-card) - .5rem);
+        right: calc(var(--cb-card) - .5rem);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: var(--cb-radius);
+        background: none;
+        color: var(--cb-muted);
+        font-size: calc(1.125 * var(--cb-rem));
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cb-surface-2);
+            color: var(--cb-text);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 1px;
+        }
+    }
+
+    &__title {
+        margin: 0;
+        // Room for the close button
+        padding-right: 2.5rem;
+        font-size: calc(1.125 * var(--cb-rem));
+        font-weight: 700;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+        align-items: start;
+        gap: .875rem 1rem;
+    }
+}
+
+.cb-dialog--confirm {
+    max-width: 26rem;
+
+    .cb-dialog__lead {
+        margin: 0 0 1.25rem;
+        overflow-wrap: anywhere;
+    }
+
+    .cb-dialog__confirm-actions {
+        justify-content: flex-end;
+    }
+
+    // With a list of what is deleted the question is followed by more text
+    .cb-dialog__lead:has(+ .cb-confirm__list),
+    .cb-dialog__lead:has(+ .cb-confirm__note),
+    .cb-dialog__lead:has(+ .cb-message) {
+        margin-bottom: .75rem;
+        font-weight: 600;
+    }
+
+    .cb-message {
+        margin: 0 0 1.25rem;
+    }
+}
+
+.cb-confirm {
+    &__list {
+        margin: 0 0 .75rem;
+        padding-left: 1.25rem;
+    }
+
+    &__note {
+        margin: 0 0 1.25rem;
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+    }
+}
+
+// The form of a list as a dialog: one field per line, as wide as every other dialog
+.cb-dialog--form {
+    margin: 0;
+
+    .cb-form__actions {
+        margin-top: .25rem;
+    }
+}

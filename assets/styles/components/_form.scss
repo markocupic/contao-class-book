@@ -1,0 +1,193 @@
+// Forms and their fields
+
+.cb-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: .875rem 1rem;
+    padding: var(--cb-card);
+    border: 1px solid var(--cb-line);
+    border-radius: 12px;
+    background: var(--cb-surface);
+
+    &__title {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    &__delete {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        margin-left: auto;
+    }
+}
+
+.cb-field {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+
+    label {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+        font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 2.5rem;
+        padding: .4375rem .625rem;
+        border: 1px solid var(--cb-line);
+        border-radius: 8px;
+        background: var(--cb-surface);
+        color: var(--cb-text);
+        font-size: inherit;
+        line-height: 1.4;
+
+        &:focus-visible {
+            border-color: var(--cb-accent);
+            outline: 2px solid var(--cb-accent);
+            outline-offset: -1px;
+        }
+    }
+
+    input[type="color"] {
+        padding: .1875rem;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    &--inline {
+        flex-direction: row;
+        align-items: center;
+        gap: .625rem;
+        margin-bottom: .5rem;
+
+        select {
+            width: auto;
+            min-width: 10rem;
+        }
+    }
+
+    &--error input,
+    &--error select,
+    &--error textarea {
+        border-color: var(--cb-error);
+        background: var(--cb-error-soft);
+    }
+
+    &__error {
+        color: var(--cb-error);
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+
+    &__hint {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+}
+
+// The palette gets a row of its own in a form
+.cb-field:has(> .cb-swatches) {
+    grid-column: 1 / -1;
+}
+
+// Choose one colour of the palette
+.cb-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+
+    &__item {
+        position: relative;
+        display: block;
+        cursor: pointer;
+    }
+
+    input {
+        position: absolute;
+        width: 100%;
+        min-height: 0;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    span {
+        display: block;
+        width: 2rem;
+        height: 2rem;
+        border: 2px solid var(--cb-surface);
+        border-radius: 8px;
+        background: var(--cb-lesson-color);
+        box-shadow: 0 0 0 1px var(--cb-line);
+    }
+
+    input:checked + span {
+        box-shadow: 0 0 0 2px var(--cb-text);
+    }
+
+    input:focus-visible + span {
+        box-shadow: 0 0 0 2px var(--cb-accent);
+    }
+}
+
+.cb-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1rem;
+    min-height: 2.5rem;
+
+    label {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        color: var(--cb-text);
+        font-size: inherit;
+        font-weight: 400;
+    }
+
+    input {
+        width: 1rem;
+        min-height: 0;
+        height: 1rem;
+        padding: 0;
+        accent-color: var(--cb-accent);
+    }
+}
+
+// A checkbox with its text. The box sits at the first line of the text (wish of Marko),
+// a single line is as high as an input.
+.cb-check {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: .5rem;
+    min-height: 2.5rem;
+    padding: .5rem 0;
+    line-height: 1.5;
+
+    input {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        margin: .25rem 0 0;
+        accent-color: var(--cb-accent);
+    }
+}

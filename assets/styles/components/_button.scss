@@ -1,0 +1,110 @@
+// Buttons
+
+.cb-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 .875rem;
+    border: 1px solid var(--cb-line);
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    color: var(--cb-text);
+    font-size: inherit;
+    font-weight: 500;
+    line-height: 1.25;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        background: var(--cb-surface-2);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--cb-accent);
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        cursor: default;
+        opacity: .6;
+    }
+
+    &--primary {
+        border-color: var(--cb-primary);
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
+        font-weight: 600;
+
+        &:hover:not(:disabled) {
+            border-color: var(--cb-primary-hover);
+            background: var(--cb-primary-hover);
+        }
+    }
+
+    // Buttons that delete: red with white text or icon, in both themes (wish of Marko).
+    // "delete" is the icon button in lists and dialogs, "danger-solid" the button with
+    // text in the dialog that asks first
+    &--delete,
+    &--danger-solid {
+        border-color: var(--cb-delete);
+        background: var(--cb-delete);
+        color: #fff;
+
+        &:hover:not(:disabled) {
+            border-color: var(--cb-delete-hover);
+            background: var(--cb-delete-hover);
+            color: #fff;
+        }
+    }
+
+    &--danger-solid {
+        font-weight: 600;
+    }
+
+    // Only an icon, e.g. edit and delete (wish of Marko). The name is in title and aria-label.
+    &--icon {
+        width: 2.5rem;
+        min-width: 2.5rem;
+        padding: 0;
+    }
+}
+
+// A link that looks like a button (log out, cancel)
+a.cb-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+
+// The round-cornered icon buttons of the header: menu and user menu
+.cb-theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: .5rem;
+    padding: 0;
+    border: 1px solid var(--cb-line);
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    color: var(--cb-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--cb-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--cb-accent);
+        outline-offset: 1px;
+    }
+}
+
+// The button that opens the side bar is the first element of the header
+.cb-theme.cb-nav-toggle {
+    margin-left: 0;
+}

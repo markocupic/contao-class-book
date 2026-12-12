@@ -1,0 +1,320 @@
+// Timetable grid (week view and timetable editor)
+
+.cb-scroll {
+    // The cells are cards with a gap between them (wish of Marko, variant B of the canvas
+    // «ClassBook – 3 Schriftvarianten»): no frame, the gap also surrounds the table
+    margin: 0 -.5rem var(--cb-gap);
+    overflow-x: auto;
+}
+
+.cb-timetable {
+    // A slot is at least 180 px wide (wish of Marko: far too narrow on phones). With a fixed
+    // table layout a minimum width of the cells has no effect, so the table gets one: the
+    // column of the periods (6rem and its padding), the slots (--cb-days is set by the
+    // template) and the gaps.
+    // Narrower screens scroll sideways
+    --cb-slot-min: 11.25rem;
+
+    width: 100%;
+    min-width: calc(7.5rem + var(--cb-days, 5) * (var(--cb-slot-min) + .5rem) + 1.125rem);
+    border-collapse: separate;
+    border-spacing: .5rem;
+    table-layout: fixed;
+    transition: opacity .15s;
+
+    &--loading {
+        opacity: .5;
+    }
+
+    th,
+    td {
+        padding: .375rem;
+        vertical-align: top;
+    }
+
+    thead th {
+        padding: .25rem .75rem 0;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    // The weekdays stay at the top of the window while the page is scrolled down (wish of
+    // Marko). The script sets --cb-head-shift, see updateStickyHead(). They cover what
+    // scrolls below them, including the gaps between the cells
+    &--stuck thead th {
+        position: relative;
+        z-index: 3;
+        padding-bottom: .375rem;
+        background: var(--cb-bg);
+        box-shadow: 0 0 0 .5rem var(--cb-bg), 0 1px 0 .5rem var(--cb-line);
+        transform: translateY(var(--cb-head-shift, 0));
+    }
+
+    &__period {
+        width: 6rem;
+        font-weight: 400;
+        text-align: left;
+
+        strong,
+        span {
+            display: block;
+        }
+
+        span {
+            margin-top: .25rem;
+            color: var(--cb-muted);
+            font-size: calc(.75 * var(--cb-rem));
+            font-weight: 500;
+            white-space: nowrap;
+        }
+    }
+
+    tbody &__period {
+        padding: .75rem .5rem .75rem .25rem;
+    }
+
+    // The number of the period stands in a circle
+    tbody tr:not(#{&}__dayrow) &__period strong {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 50%;
+        background: var(--cb-accent-soft);
+        color: var(--cb-accent);
+        font-size: calc(.9375 * var(--cb-rem));
+        font-weight: 800;
+    }
+
+    &__dayrow &__period strong {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+        font-weight: 700;
+    }
+
+    // A cell is a card. In a table cell the height is a minimum: the cell grows with its
+    // content. Rows with content get some room, rows without any content are very low
+    td {
+        position: relative;
+        height: 5rem;
+        padding: .625rem .625rem 1.75rem;
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface);
+        box-shadow: var(--cb-card-shadow);
+    }
+
+    &__dayrow td {
+        height: 3.25rem;
+    }
+
+    // A fine line sets the row of the whole day apart from the periods
+    &__divider td {
+        height: auto;
+        padding: .25rem 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+
+        &::before {
+            content: "";
+            display: block;
+            height: 2px;
+            border-radius: 2px;
+            background: var(--cb-line);
+        }
+    }
+
+    &__row--empty {
+        td {
+            height: 1.75rem;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-radius: var(--cb-radius-sm);
+        }
+
+        // Number and time on one line
+        .cb-timetable__period {
+            padding-top: .125rem;
+            padding-bottom: .125rem;
+            white-space: nowrap;
+
+            strong,
+            span {
+                display: inline;
+            }
+
+            span {
+                margin-top: 0;
+            }
+        }
+
+        // The circle is smaller here
+        tbody tr:not(.cb-timetable__dayrow)#{&} .cb-timetable__period strong {
+            display: inline-flex;
+            width: 1.5rem;
+            height: 1.5rem;
+            margin-right: .375rem;
+            font-size: calc(.8125 * var(--cb-rem));
+        }
+    }
+
+    // Today: only the weekday in the head is blue (wish of Marko). No line, no tinted
+    // cells: the cards of the day look like all the others.
+    thead th#{&}__today {
+        color: var(--cb-accent);
+
+        .cb-day__date {
+            color: inherit;
+        }
+    }
+
+    td#{&}__holiday {
+        background: repeating-linear-gradient(135deg, var(--cb-surface-2), var(--cb-surface-2) 6px, var(--cb-surface) 6px, var(--cb-surface) 12px);
+    }
+
+    // The editor of the timetable keeps compact rows, the height comes from the slot button
+    &--edit td {
+        height: auto;
+        padding: 0;
+        overflow: hidden;
+    }
+}
+
+.cb-day {
+    &__link {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 .5rem;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover .cb-day__name {
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 2px;
+        }
+    }
+
+    &__name {
+        overflow: hidden;
+        font-size: calc(1.0625 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: -.01em;
+        text-overflow: ellipsis;
+    }
+
+    &__date,
+    &__holiday {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+        font-weight: 400;
+    }
+
+    &__holiday {
+        display: block;
+    }
+}
+
+// A lesson: only a stripe on the left has the colour of its subject, so the grid stays calm
+.cb-lesson {
+    display: block;
+    box-sizing: border-box;
+    padding: .125rem .5rem .125rem .5rem;
+    border-left: 4px solid var(--cb-lesson-color);
+    border-left-color: color-mix(in srgb, var(--cb-lesson-color), #fff var(--cb-stripe-lighten));
+    border-radius: 2px;
+    color: var(--cb-text);
+    font-size: calc(.9375 * var(--cb-rem));
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+    text-align: left;
+
+    strong,
+    span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    span {
+        font-weight: 400;
+    }
+}
+
+// A colour in a list: shown like a lesson of that colour
+.cb-lesson--sample {
+    display: inline-block;
+    min-width: 5rem;
+}
+
+// A cell of the timetable editor
+.cb-slot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 2.75rem;
+    padding: .375rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &--active {
+        background: var(--cb-accent-soft);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--cb-accent);
+        outline-offset: -2px;
+    }
+
+    &__add {
+        color: var(--cb-muted);
+        font-size: calc(1.25 * var(--cb-rem));
+        opacity: 0;
+    }
+
+    &:hover &__add,
+    &:focus-visible &__add,
+    &--active &__add {
+        opacity: 1;
+    }
+}
+
+// What marks a period of the timetable grid (e.g. "lunch"): a small label below its time
+.cb-period-detail {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: .25rem;
+    padding: .0625rem .4375rem;
+    border-radius: var(--cb-radius-sm);
+    background: var(--cb-accent-soft);
+    color: var(--cb-accent);
+    font-size: calc(.6875 * var(--cb-rem));
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+// In a row without content number and time stand on one line: the label keeps its own
+// line below them and may wrap, the column is narrow
+.cb-timetable__row--empty .cb-period-detail {
+    margin-top: .125rem;
+}

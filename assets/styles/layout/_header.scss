@@ -1,0 +1,139 @@
+// Header of the app with the user menu
+
+.cb-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem 1rem;
+    // The header stands apart from the view below it: a line and more room (wish of Marko)
+    margin-bottom: calc(1.5 * var(--cb-gap));
+    padding-bottom: var(--cb-gap);
+    border-bottom: 1px solid var(--cb-line);
+
+    // The user menu sits at the right
+    .cb-user {
+        margin-left: auto;
+    }
+
+    &__brand {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: .75rem;
+        min-width: 0;
+
+        .cb-logo {
+            width: 2.75rem;
+            height: 2.75rem;
+        }
+    }
+
+    &__title {
+        display: flex;
+        flex-direction: column;
+        font-size: calc(1.375 * var(--cb-rem));
+        font-weight: 800;
+        letter-spacing: -.03em;
+        line-height: 1.25;
+    }
+
+    &__member {
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+        font-weight: 400;
+        letter-spacing: 0;
+    }
+}
+
+// User menu in the header: security settings and log out
+.cb-user {
+    position: relative;
+
+    // The button of the user menu has the blue of the logo (wish of Marko)
+    > .cb-theme {
+        border-color: var(--cb-brand);
+        background: var(--cb-brand);
+        color: #fff;
+
+        &:hover {
+            border-color: color-mix(in srgb, var(--cb-brand) 88%, #000);
+            background: color-mix(in srgb, var(--cb-brand) 88%, #000);
+            color: #fff;
+        }
+    }
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + .375rem);
+        right: 0;
+        z-index: 20;
+        min-width: 13rem;
+        max-width: calc(100vw - 2rem);
+        padding: .375rem;
+        border: 1px solid var(--cb-line);
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface);
+        box-shadow: var(--cb-shadow);
+    }
+
+    &__name {
+        margin: 0 0 .25rem;
+        padding: .5rem .625rem;
+        border-bottom: 1px solid var(--cb-line);
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+        white-space: nowrap;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: .625rem;
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 2.5rem;
+        padding: 0 .625rem;
+        border: 0;
+        border-radius: var(--cb-radius-sm);
+        background: none;
+        color: var(--cb-text);
+        font: inherit;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+
+        .cb-icon {
+            color: var(--cb-muted);
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: var(--cb-surface-2);
+            outline: none;
+        }
+    }
+}
+
+.cb-user > .cb-theme--avatar {
+    overflow: hidden;
+    border-color: var(--cb-line);
+    border-radius: 50%;
+    background: var(--cb-surface-2);
+
+    &:hover {
+        border-color: var(--cb-accent);
+        background: var(--cb-surface-2);
+    }
+}
+
+// The bar that tells whose class book the app shows
+.cb-guestbar {
+    margin-bottom: var(--cb-gap);
+
+    &__text {
+        display: inline-flex;
+        flex: 1 1 12rem;
+        align-items: center;
+        gap: .5rem;
+        font-weight: 600;
+    }
+}

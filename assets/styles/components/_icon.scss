@@ -1,0 +1,22 @@
+// Icons and the logo
+
+// An icon of the icon set (Font Awesome Free, see class-book-icons.js)
+.cb-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex: none;
+    vertical-align: -.125em;
+}
+
+.cb-theme .cb-icon {
+    font-size: calc(1.0625 * var(--cb-rem));
+}
+
+// The logo, sized by its context
+.cb-logo {
+    display: block;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+}

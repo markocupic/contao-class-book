@@ -1,0 +1,173 @@
+// Profile settings and sharing
+
+// Settings: security. One card per subject (user name, two-factor authentication, delete
+// the account), side by side where there is room (wish of Marko).
+.cb-security {
+    // Columns instead of a grid: the cards differ a lot in height, and in a grid a tall
+    // card would push the whole next row down and leave a gap under the short ones
+    &__grid {
+        columns: 21rem 3;
+        column-gap: var(--cb-gap);
+        max-width: 100rem;
+    }
+
+    &__card {
+        break-inside: avoid;
+        margin-bottom: var(--cb-gap);
+        padding: var(--cb-card);
+        border: 1px solid var(--cb-line);
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface);
+
+        > :last-child,
+        > div > :last-child {
+            margin-bottom: 0;
+        }
+
+        // Deleting the account
+        &--danger {
+            border-color: color-mix(in srgb, var(--cb-error) 45%, var(--cb-line));
+
+            .cb-security__title {
+                color: var(--cb-error);
+            }
+        }
+    }
+
+    &__title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem .75rem;
+        margin: 0 0 .75rem;
+        font-size: calc(1.0625 * var(--cb-rem));
+        font-weight: 700;
+    }
+
+    &__state {
+        display: inline-block;
+        padding: .25rem .75rem;
+        border-radius: 999px;
+        background: var(--cb-surface-2);
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+        font-weight: 600;
+
+        &--on {
+            background: color-mix(in srgb, var(--cb-dot-remark) 16%, transparent);
+            color: var(--cb-dot-remark);
+        }
+    }
+
+    &__text {
+        margin: 0 0 1rem;
+        color: var(--cb-muted);
+    }
+
+    // A value in a text, e.g. the e-mail address
+    &__value {
+        color: var(--cb-text);
+        overflow-wrap: anywhere;
+    }
+
+    &__username .cb-form__actions {
+        align-items: center;
+        margin-top: .75rem;
+    }
+
+    &__saved {
+        color: var(--cb-dot-remark);
+        font-size: calc(.875 * var(--cb-rem));
+        font-weight: 600;
+    }
+
+    // A part of a card, separated by a line
+    &__part {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--cb-line);
+
+        > p:first-child {
+            margin: 0 0 .5rem;
+        }
+
+        > :last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    &__card .cb-form__actions {
+        margin-top: .75rem;
+    }
+
+    &__card .cb-field + .cb-field {
+        margin-top: .75rem;
+    }
+
+    &__card .cb-notice {
+        margin-bottom: .75rem;
+    }
+
+    &__card .cb-field__hint {
+        margin: .75rem 0 0;
+    }
+
+    // The QR code is always dark on white, so that it can be scanned in the dark theme too
+    &__qr {
+        display: block;
+        margin: .5rem 0 1rem;
+        padding: .5rem;
+        border-radius: var(--cb-radius-sm);
+        background: #fff;
+    }
+
+    &__secret {
+        display: block;
+        font-size: calc(.8125 * var(--cb-rem));
+        overflow-wrap: anywhere;
+    }
+
+    &__codes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+        gap: .375rem .75rem;
+        margin: 0 0 1rem;
+        padding: 0;
+        list-style: none;
+
+        code {
+            font-size: calc(.9375 * var(--cb-rem));
+        }
+    }
+}
+
+// Shared class books (settings, security): who the class book is shared with
+.cb-shares {
+    display: grid;
+    gap: .5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    &__name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .cb-security__state {
+        margin-left: 0;
+        white-space: nowrap;
+    }
+
+    .cb-security__part > & {
+        margin-bottom: 0;
+    }
+}

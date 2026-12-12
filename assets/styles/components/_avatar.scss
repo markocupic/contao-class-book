@@ -1,0 +1,109 @@
+// Profile picture and its uploader
+
+// The picture of the member (avatar) replaces the user icon
+.cb-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+// Upload of the picture: a drop zone with the current picture, a button to choose a file
+// and one to delete the picture
+.cb-uploader {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 2px dashed var(--cb-line);
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface-2);
+    transition: border-color .15s, background-color .15s;
+
+    // A file is dragged over the zone
+    &--over {
+        border-color: var(--cb-accent);
+        background: var(--cb-accent-soft);
+    }
+
+    &--busy &__preview {
+        opacity: .5;
+    }
+
+    &__preview {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 5.5rem;
+        height: 5.5rem;
+        overflow: hidden;
+        border: 3px solid var(--cb-surface);
+        border-radius: 50%;
+        background: var(--cb-surface);
+        box-shadow: 0 0 0 1px var(--cb-line), var(--cb-card-shadow);
+        color: var(--cb-muted);
+        font-size: calc(2.25 * var(--cb-rem));
+        transition: opacity .15s;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+        min-width: 0;
+    }
+
+    &__title {
+        font-weight: 700;
+    }
+
+    &__hint {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+        line-height: 1.4;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: .5rem;
+    }
+
+    // The button is a label, the file field lies invisibly over it
+    &__choose {
+        position: relative;
+        gap: .5rem;
+        cursor: pointer;
+
+        input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        &:focus-within {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 2px;
+        }
+    }
+
+    + .cb-field__error,
+    + .cb-security__saved {
+        display: block;
+        margin: .625rem 0 0;
+    }
+}

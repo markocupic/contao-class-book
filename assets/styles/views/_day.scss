@@ -1,0 +1,132 @@
+// Day view
+
+.cb-daylist {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem 1.5rem;
+    align-items: start;
+    transition: opacity .15s;
+
+    &__side,
+    &__periods {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+        min-width: 0;
+    }
+
+    &__holiday {
+        margin: 0;
+        padding: .625rem .875rem;
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface-2);
+        font-weight: 600;
+    }
+
+    .cb-birthday {
+        margin: 0;
+    }
+
+    .cb-birthday,
+    .cb-entry {
+        padding: .5rem .625rem;
+        font-size: calc(.9375 * var(--cb-rem));
+    }
+
+    .cb-birthday::before,
+    .cb-entry::before {
+        margin-top: .4375rem;
+    }
+
+    .cb-entries {
+        margin-top: .5rem;
+    }
+
+    .cb-lesson span {
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+
+    @media (min-width: 62rem) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+        &__periods {
+            grid-row: 1;
+            grid-column: 1;
+        }
+
+        &__side {
+            position: sticky;
+            top: 1rem;
+            grid-row: 1;
+            grid-column: 2;
+        }
+
+        .cb-slotcard--day {
+            min-height: 18rem;
+        }
+    }
+}
+
+.cb-slotcard {
+    padding: .75rem;
+    border: 1px solid transparent;
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    box-shadow: var(--cb-card-shadow);
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    &__time {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: .625rem;
+        min-width: 8rem;
+
+        span {
+            display: block;
+            color: var(--cb-muted);
+            font-size: calc(.75 * var(--cb-rem));
+            font-weight: 500;
+        }
+    }
+
+    // The number of the period in a circle, as in the week view (not "Ganzer Tag")
+    &:not(#{&}--day) &__time strong {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 50%;
+        background: var(--cb-accent-soft);
+        color: var(--cb-accent);
+        font-weight: 800;
+    }
+
+    .cb-lesson {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__add {
+        flex: none;
+        margin-left: auto;
+        color: var(--cb-muted);
+    }
+
+    // A period without a lesson and without entries
+    &--empty {
+        padding-top: .25rem;
+        padding-bottom: .25rem;
+        border: 1px dashed var(--cb-line);
+        background: transparent;
+        box-shadow: none;
+        color: var(--cb-muted);
+    }
+}

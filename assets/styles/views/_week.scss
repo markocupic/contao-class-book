@@ -1,0 +1,224 @@
+// Week view: navigation and important dates
+
+// Navigation on the left, the box with the important dates on the right
+.cb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--cb-gap) 1.5rem;
+    margin-bottom: var(--cb-gap);
+
+    &__main {
+        display: flex;
+        flex: 1 1 22rem;
+        flex-direction: column;
+        gap: .875rem;
+        min-width: 0;
+    }
+}
+
+// Very wide screens: the important dates stand to the right of the timetable,
+// over the full height of the view, and stay in view while the page is scrolled
+@media (min-width: 2000px) {
+    .cb-view--important {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+        column-gap: calc(var(--cb-gap) * 1.5);
+        align-items: start;
+
+        // Everything goes to the first column, the box to the second one
+        > * {
+            grid-column: 1;
+        }
+
+        > .cb-top {
+            display: contents;
+        }
+
+        .cb-top__main {
+            grid-column: 1;
+            margin-bottom: var(--cb-gap);
+        }
+
+        .cb-important {
+            position: sticky;
+            top: var(--cb-pad-top);
+            grid-column: 2;
+            grid-row: 1 / span 12;
+        }
+    }
+}
+
+.cb-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+
+    .cb-button {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    // The arrows can be held to run through the weeks or days
+    &__step {
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    // The label runs ahead of the data while an arrow is held
+    &__label--running {
+        color: var(--cb-accent);
+    }
+
+    // Jump to a date
+    &__date {
+        box-sizing: border-box;
+        min-height: 2.75rem;
+        padding: 0 .625rem;
+        border: 1px solid var(--cb-line);
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface);
+        color: var(--cb-text);
+        font-size: inherit;
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 1px;
+        }
+    }
+
+    // Show or hide Saturday and Sunday
+    &__weekend {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+
+        &--on {
+            border-color: var(--cb-active-line);
+            background: var(--cb-active);
+            color: var(--cb-on-active);
+        }
+    }
+
+    // The number of entries on the hidden weekend
+    &__count {
+        min-width: 1.25rem;
+        padding: 0 .3125rem;
+        border-radius: 999px;
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
+        font-size: calc(.75 * var(--cb-rem));
+        font-weight: 600;
+        line-height: 1.25rem;
+        text-align: center;
+    }
+
+    &__label {
+        // Always on a line of its own, below the buttons (wish of Marko)
+        flex: 0 0 100%;
+        margin-top: .375rem;
+        font-size: calc(1.375 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: -.02em;
+        line-height: 1.2;
+    }
+}
+
+.cb-important {
+    flex: 0 1 22.5rem;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: .875rem 1rem;
+    border: 1px solid var(--cb-line);
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    font-size: calc(.875 * var(--cb-rem));
+
+    &__title {
+        display: block;
+        margin-bottom: .375rem;
+        color: var(--cb-accent);
+        font-size: calc(.8125 * var(--cb-rem));
+        font-weight: 700;
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        gap: .625rem;
+        padding: .375rem 0;
+        border-top: 1px solid var(--cb-line);
+
+        &:first-child {
+            border-top: 0;
+        }
+    }
+
+    &__when {
+        flex: none;
+        color: var(--cb-muted);
+    }
+
+    &__today &__when {
+        color: var(--cb-accent);
+        font-weight: 600;
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    button#{&}__text {
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 1px;
+        }
+    }
+}
+
+.cb-birthday {
+    display: flex;
+    align-items: flex-start;
+    gap: .375rem;
+    margin: 0 0 .25rem;
+    padding: .3125rem .5rem;
+    border-radius: var(--cb-radius-sm);
+    background: var(--cb-surface-2);
+    font-size: calc(.75 * var(--cb-rem));
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+
+    &::before {
+        content: '';
+        flex: none;
+        width: .5rem;
+        height: .5rem;
+        margin-top: .3125rem;
+        border-radius: 50%;
+        background: var(--cb-dot-birthday);
+    }
+}

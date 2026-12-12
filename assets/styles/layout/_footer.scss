@@ -1,0 +1,46 @@
+// Footer and legal links
+
+// Footer of the app: the logo, the name and the legal links
+.cb-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem 1.5rem;
+    margin-top: calc(2 * var(--cb-gap));
+    color: var(--cb-muted);
+    font-size: calc(.875 * var(--cb-rem));
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        font-weight: 600;
+    }
+
+    .cb-logo {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+
+// Imprint, terms of use, privacy policy: the links
+.cb-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem 1rem;
+    font-size: calc(.8125 * var(--cb-rem));
+
+    a {
+        padding: .375rem 0;
+        color: var(--cb-muted);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--cb-accent);
+            text-decoration: underline;
+        }
+    }
+}

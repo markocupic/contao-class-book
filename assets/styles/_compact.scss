@@ -1,0 +1,44 @@
+// Small screens: compact controls. Has to stay the last partial
+
+// Small screens (wish of Marko): buttons and form fields are more compact, with less
+// padding, less space between them and a smaller font
+@media (max-width: 47.99rem) {
+    .cb-button {
+        min-width: 2.125rem;
+        min-height: 2.125rem;
+        padding: 0 .625rem;
+        border-radius: var(--cb-radius-sm);
+        font-size: calc(.875 * var(--cb-rem));
+    }
+
+    .cb-nav {
+        gap: .375rem;
+
+        .cb-button {
+            min-width: 2.125rem;
+            min-height: 2.125rem;
+        }
+
+        &__date {
+            min-height: 2.125rem;
+            padding: 0 .5rem;
+            border-radius: var(--cb-radius-sm);
+            font-size: calc(.875 * var(--cb-rem));
+        }
+
+        &__label {
+            margin-top: .25rem;
+            font-size: calc(1.125 * var(--cb-rem));
+        }
+    }
+
+    .cb-field {
+        input,
+        select,
+        textarea {
+            min-height: 2.125rem;
+            padding: .3125rem .5rem;
+            font-size: calc(.875 * var(--cb-rem));
+        }
+    }
+}

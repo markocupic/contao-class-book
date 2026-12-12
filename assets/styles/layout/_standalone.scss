@@ -1,0 +1,62 @@
+// Standalone: the app fills the page
+
+@use '../abstracts/variables' as *;
+
+// Set by the content element (checkbox "Standalone"): the class and the theme are
+// put on the html element before the page is painted (see the template).
+html.cb-standalone {
+    background: $cb-bg-light;
+    color-scheme: light;
+
+    &[data-cb-theme="dark"] {
+        background: $cb-bg-dark;
+        color-scheme: dark;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+    }
+}
+
+.cb-app--standalone {
+    min-height: 100vh;
+    min-height: 100dvh;
+    border-radius: 0;
+}
+
+// The footer stands at the bottom of the window when a view has little content (wish of
+// Marko). The login and the legal pages have their own layout
+.cb-app--standalone:not(.cb-login) {
+    display: flex;
+    flex-direction: column;
+
+    &[v-cloak] {
+        display: none;
+    }
+
+    > * {
+        flex: none;
+        min-width: 0;
+    }
+
+    > .cb-footer {
+        margin-top: auto;
+        padding-top: calc(2 * var(--cb-gap));
+    }
+}
+
+@media print {
+    html.cb-standalone,
+    html.cb-standalone[data-cb-theme="dark"] {
+        background: #fff;
+        color-scheme: light;
+    }
+
+    .cb-app--standalone {
+        min-height: 0;
+    }
+}

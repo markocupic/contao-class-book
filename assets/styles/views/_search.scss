@@ -1,0 +1,134 @@
+// Search dialog and list of open tasks
+
+// The search dialog: the form on top, the results as a list of buttons
+.cb-search {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+        gap: .75rem;
+
+        @media (max-width: 36rem) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__hint {
+        margin: .75rem 0;
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+    }
+
+    li + li {
+        margin-top: .375rem;
+    }
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: .25rem;
+        width: 100%;
+        padding: .625rem .75rem;
+        border: 0;
+        border-radius: var(--cb-radius-sm);
+        background: var(--cb-surface-2);
+        color: var(--cb-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cb-accent-soft);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 1px;
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .125rem .75rem;
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+
+    &__date {
+        color: var(--cb-text);
+        font-weight: 700;
+    }
+
+    // The short title of the subject with its stripe, as in the timetable
+    &__lesson {
+        padding-left: .375rem;
+        border-left: 4px solid var(--cb-lesson-color);
+        border-left-color: color-mix(in srgb, var(--cb-lesson-color), #fff var(--cb-stripe-lighten));
+        border-radius: 2px;
+        color: var(--cb-text);
+        font-weight: 800;
+    }
+
+    &__text {
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+
+        &--done {
+            color: var(--cb-muted);
+            text-decoration: line-through;
+        }
+    }
+
+    &__location {
+        color: var(--cb-muted);
+        font-size: calc(.8125 * var(--cb-rem));
+    }
+}
+
+.cb-open {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: .625rem;
+        padding: .625rem 0;
+        border-top: 1px solid var(--cb-line);
+
+        &:first-child {
+            border-top: 0;
+        }
+    }
+
+    input {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        margin-top: .1875rem;
+        accent-color: var(--cb-accent);
+    }
+
+    &__date {
+        flex: none;
+        color: var(--cb-muted);
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .cb-button {
+        flex: none;
+        min-height: 2rem;
+    }
+}
