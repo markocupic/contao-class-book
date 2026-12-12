@@ -490,6 +490,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Hintergrund, färbt die Seite wie die App (hell/dunkel, `$cb-bg-light`/`$cb-bg-dark`) und
   lässt die App die ganze Höhe füllen (`.cb-app--standalone`, keine runden Ecken). Kopf- und
   Fusszeile des Themes werden nicht versteckt, das ist Sache des Seitenlayouts.
+- Footer (Wunsch von Marko): Im Standalone-Modus steht er bei wenig Inhalt am unteren
+  Fensterrand (`.cb-app--standalone:not(.cb-login)` ist eine Flex-Spalte, `.cb-footer` hat
+  `margin-top: auto`), bei viel Inhalt wie bisher nach dem Inhalt.
 - Die App malt ihren eigenen Hintergrund. Der Hintergrund der umgebenden Seite gehört dem
   Theme der Website und wird nicht verändert.
 - Content Security Policy (Stand 5.12.2026, auf classbook.ch nicht eingeschaltet): Die App
