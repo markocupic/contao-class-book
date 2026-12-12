@@ -272,7 +272,7 @@
                 {# The member and what belongs to the account: shared class books, design, log out #}
                 <div class="cb-side__user">
                     <p class="cb-side__member">
-                        <span class="cb-side__avatar"><img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" alt=""><cb-icon name="user" v-else></cb-icon></span>
+                        <span class="cb-side__avatar"><img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" :alt="avatarAlt"><cb-icon name="user" v-else></cb-icon></span>
                         <span class="cb-side__name"><strong>[[ config.member.firstname ]] [[ config.member.lastname ]]</strong><span>[[ config.member.email ]]</span></span>
                     </p>
                     <button type="button" class="cb-side__item" v-if="guest" @click="switchBook(0)"><span class="cb-side__icon"><cb-icon name="switch"></cb-icon></span><span class="cb-side__text">[[ labels.shareOwn ]]</span></button>
@@ -299,7 +299,7 @@
                 {# User menu: security settings, light or dark design and log out #}
                 <div class="cb-user">
                     <button type="button" class="cb-theme" :class="{'cb-theme--avatar': avatarUrl}" @click="userMenu = !userMenu" :title="labels.userMenu" :aria-label="labels.userMenu" aria-haspopup="true" :aria-expanded="userMenu ? 'true' : 'false'">
-                        <img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" alt="">
+                        <img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" :alt="avatarAlt">
                         <cb-icon name="user" v-else></cb-icon>
                     </button>
                     <div class="cb-user__menu" v-if="userMenu">
@@ -684,7 +684,7 @@
                             <p class="cb-security__text">[[ labels.avatarExplain ]]</p>
                             <div class="cb-uploader" :class="{'cb-uploader--over': avatar.over, 'cb-uploader--busy': avatar.busy}" @dragenter.prevent="avatar.over = true" @dragover.prevent="avatar.over = true" @dragleave="avatar.over = false" @drop.prevent="onAvatarDrop($event)">
                                 <span class="cb-uploader__preview">
-                                    <img v-if="avatarUrl" :src="avatarUrl" alt="">
+                                    <img v-if="avatarUrl" :src="avatarUrl" :alt="avatarAlt">
                                     <cb-icon name="user" v-else></cb-icon>
                                 </span>
                                 <span class="cb-uploader__body">

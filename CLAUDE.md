@@ -685,7 +685,8 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     automatischen Tests (brauchen Contao/Symfony Security).
 - Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Profileinstellungen ein Bild
   hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
-  Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`). Nur die Person selbst sieht
+  Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`; `alt` ist «Profilbild von
+  <Name>», `avatarAlt`, Wunsch von Marko). Nur die Person selbst sieht
   es, auch in einem geteilten ClassBook bleibt es das eigene.
   - Ordner: `tl_content.cbAvatarFolder` (Ordner-Picker am Inhaltselement, binäre UUID;
     `AvatarService::getFolder()` liest den Pfad über `tl_files`, `%contao.upload_path%` wird

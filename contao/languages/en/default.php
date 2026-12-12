@@ -423,3 +423,4 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['errors']['avatarTooLarge'] = 'The pictu
 $GLOBALS['TL_LANG']['MSC']['classBook']['navTeaching'] = 'Teaching';
 $GLOBALS['TL_LANG']['MSC']['classBook']['navTools'] = 'Tools';
 $GLOBALS['TL_LANG']['MSC']['classBook']['navManage'] = 'Administration';
+$GLOBALS['TL_LANG']['MSC']['classBook']['avatarAlt'] = 'Profile picture of %s';

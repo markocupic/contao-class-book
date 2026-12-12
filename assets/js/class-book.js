@@ -822,6 +822,11 @@
                     return (this.config.avatar && this.config.avatar.url) || null;
                 },
 
+                // The alternative text of the picture, e.g. "Profile picture of Marko Cupic"
+                avatarAlt() {
+                    return this.labels.avatarAlt.replace('%s', (this.config.member.firstname + ' ' + this.config.member.lastname).trim());
+                },
+
                 avatarError() {
                     return this.labels.errors[this.avatar.error] || this.labels.errors.invalid;
                 },
