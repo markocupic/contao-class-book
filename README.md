@@ -56,7 +56,7 @@ composer cs-fixer
 2. In einem Artikel das Inhaltselement «ClassBook» anlegen (Kategorie «Verschiedenes»).
 3. Die Seite nicht schützen: Ohne Anmeldung zeigt das Element sein eigenes Login-Formular
    (mit Zwei-Faktor-Code, falls aktiviert). Die Zwei-Faktor-Authentifizierung richtet man in
-   ClassBook unter Einstellungen → Sicherheit ein.
+   ClassBook unter Einstellungen → Profileinstellungen ein.
 4. Optional «Registrierung erlauben» am Inhaltselement einschalten: Lehrpersonen registrieren
    sich selbst und aktivieren ihr Konto über einen Link per E-Mail. «Erlaubte E-Mail-Domains»
    schränkt die Registrierung ein (z. B. `schule-ettiswil.ch, schule-grosswangen.ch`), leer
@@ -67,7 +67,7 @@ composer cs-fixer
    Templates unter `contao/templates/twig/legal/` und lassen sich in der Installation
    überschreiben. Sie sind ein Entwurf für die Schweiz und ersetzen keine Rechtsberatung.
 6. Optional «Ordner für Profilbilder» am Inhaltselement wählen: Dann können Lehrpersonen unter
-   Einstellungen → Sicherheit ein Profilbild hochladen, das anstelle des Benutzersymbols
+   Einstellungen → Profileinstellungen ein Profilbild hochladen, das anstelle des Benutzersymbols
    erscheint. Es liegt in diesem Ordner als `user_<ID>.<Endung>`. Der Ordner sollte **nicht
    öffentlich** sein: Die App liefert das Bild selbst aus, und die Dateinamen lassen sich erraten.
 

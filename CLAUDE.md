@@ -442,7 +442,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   - Ein Punkt (`.cb-side__item`) ist eine Pille mit Icon in einem Kreis; der aktive ist blau
     hinterlegt (`--cb-active`), sein Icon steht in einem gefüllten Kreis (`--cb-primary`).
   - Zweite Ebene direkt unter dem Elternpunkt: Die Bereiche der Einstellungen (Schuljahre …
-    Stundenplan, Sicherheit) stehen eingerückt an einer Linie unter «Einstellungen»
+    Stundenplan, Profileinstellungen) stehen eingerückt an einer Linie unter «Einstellungen»
     (`.cb-side__sub`, `.cb-side__subitem`), sobald die Einstellungen offen sind (`view ===
     'settings'` und `master` geladen); der Pfeil (`chevron`) dreht sich. Ein weiterer Klick auf
     «Einstellungen» klappt die zweite Ebene ein und wieder aus (`settingsOpen`,
@@ -468,7 +468,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Kopfzeile der App (`.cb-header`, nur solange die Seitenleiste nicht angedockt ist): hebt
   sich vom Inhalt ab, mit feiner Linie darunter (`--cb-line`) und 1.5 × `--cb-gap` Abstand zur
   Ansicht.
-- Einstellungen → Sicherheit (Wunsch von Marko): je eine Karte für Benutzername,
+- Einstellungen → Profileinstellungen (hiess bis 12.12.2026 «Sicherheit», von Marko umbenannt;
+  im Code weiterhin `security`: Label `MSC.classBook.security`, `resource === 'security'`,
+  `.cb-security__*`; Wunsch von Marko): je eine Karte für Benutzername,
   E-Mail-Adresse, Zwei-Faktor-Authentifizierung und «Konto löschen» (`.cb-security__card`, Titel in der
   Karte, Zustand der 2FA als Pille, Teile mit Linie getrennt: `.cb-security__part`). Die
   Karten stehen nebeneinander, wo Platz ist, sonst untereinander (`.cb-security__grid`:
@@ -476,7 +478,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   daneben eine hohe steht; die Karten füllen Spalte um Spalte); «Konto löschen» hat einen
   roten Rand, «ClassBook teilen» steht davor.
 - Benutzermenü oben rechts (User-Icon, Knopf im Blau des Logos `--cb-brand`, weisses Icon;
-  Wunsch von Marko): Name, «Sicherheit», «Dunkles Design» bzw. «Helles
+  Wunsch von Marko): Name, «Profileinstellungen», «Dunkles Design» bzw. «Helles
   Design» (Wunsch von Marko: der Knopf stand vorher eigenständig in der Kopfzeile), «Abmelden».
 - Schrift: Plus Jakarta Sans (Wahl von Marko am 5.12.2026 aus dem Canvas «ClassBook – 3
   Schriftvarianten», Variante B; vorher Inter). Sie wird mit dem Bundle ausgeliefert
@@ -610,14 +612,14 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   gibt es noch nicht.
 - Benutzername (Wunsch von Marko): Die Registrierung vergibt einen generierten Namen
   `cbuser_<3 Buchstaben>_<3 Ziffern>` (`UsernameService::generate()`, eindeutig); anmelden kann
-  man sich mit dem Namen oder der E-Mail-Adresse. Ändern in Einstellungen → Sicherheit, API
+  man sich mit dem Namen oder der E-Mail-Adresse. Ändern in Einstellungen → Profileinstellungen, API
   `/_class_book/api/account/username`. `UsernameService::validate()` wendet die Regeln des
   Feldes `tl_member.username` des Cores an: Pflicht, eindeutig, höchstens 64 Zeichen, keine
   Leerzeichen, `rgxp extnd` (keines der Zeichen `#&()/<=>`). Zusätzlich darf der Name nicht
   die E-Mail-Adresse eines anderen Mitglieds sein. Der Controller ändert den Namen am
   `FrontendUser` der Sitzung (`$user->save()`): Contao lädt das Mitglied bei jedem Request
   über den Benutzernamen neu, mit dem alten Namen wäre die Sitzung beendet.
-- E-Mail-Adresse ändern (Wunsch von Marko): Einstellungen → Sicherheit, Karte «E-Mail-Adresse».
+- E-Mail-Adresse ändern (Wunsch von Marko): Einstellungen → Profileinstellungen, Karte «E-Mail-Adresse».
   API `/_class_book/api/account/email` mit `email`, `password`, `path`. Ablauf:
   `EmailChangeValidator` prüft Format, Länge und die Domainrestriktion des Inhaltselements
   (`cbRegistrationDomains`, Element aus dem Zugangs-Token: `ApiAuthenticator::getElementId()`;
@@ -635,7 +637,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   Die Sitzung bleibt bestehen (Contao lädt das Mitglied über den Benutzernamen). Für Service,
   Mailer und Controller gibt es keine automatischen Tests (brauchen Contao), nur für den
   Validator.
-- Konto löschen (Wunsch von Marko): Einstellungen → Sicherheit, bestätigt mit dem Passwort.
+- Konto löschen (Wunsch von Marko): Einstellungen → Profileinstellungen, bestätigt mit dem Passwort.
   API `/_class_book/api/account/delete` (`AccountController`): prüft das Passwort (Rate-Limiter
   des Cores, 3 Versuche in 15 Minuten), `AccountService::delete()` löscht in einer Transaktion
   alle Zeilen des Mitglieds in allen `tl_cb_*`-Tabellen (Liste aus `ResourceDefinitions`, inkl.
@@ -665,12 +667,12 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   - API `/_class_book/api/share/{list|save|delete|switch}` (`ShareController`). `save` verlangt
     das Passwort (`PasswordChecker`, derselbe Rate-Limiter wie Konto löschen und E-Mail
     ändern); `switch` gibt ein Token für das ClassBook des Besitzers (oder das eigene) zurück.
-  - Frontend: Karte «ClassBook teilen» in Einstellungen → Sicherheit (`shares`, `share`,
+  - Frontend: Karte «ClassBook teilen» in Einstellungen → Profileinstellungen (`shares`, `share`,
     `saveShare()`, `deleteShare()`, Aufheben über den Löschdialog). Wechseln (`switchBook()`)
     schreibt `owner` in `cb-state` und lädt die Seite neu, damit nichts vom anderen ClassBook
     zurückbleibt; beim Start holt `enterBook()` das Token. Im fremden ClassBook: Leiste
     `.cb-guestbar` mit «Zurück zu meinem ClassBook», Name im Kopf ist der des Besitzers
-    (`bookName`), «Sicherheit» ist ausgeblendet. Bei «nur lesen» bleibt die Oberfläche gleich;
+    (`bookName`), «Profileinstellungen» ist ausgeblendet. Bei «nur lesen» bleibt die Oberfläche gleich;
     ein Schreibversuch zeigt 6 Sekunden den Hinweis `errorReadOnly` (`readOnlyDenied`).
     Besteht die Freigabe nicht mehr, landet man im eigenen ClassBook (`shareGone`).
   - Bewusst nicht gebaut: keine E-Mail an den Gast, keine Kennzeichnung, wer einen Eintrag
@@ -681,7 +683,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   - `ApiAuthenticator` ist getestet (`ApiAuthenticatorTest`, läuft nur mit Contao, also in der
     CI). Für `ShareController` und `PasswordChecker` gibt es keine
     automatischen Tests (brauchen Contao/Symfony Security).
-- Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Sicherheit ein Bild
+- Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Profileinstellungen ein Bild
   hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
   Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`). Nur die Person selbst sieht
   es, auch in einem geteilten ClassBook bleibt es das eigene.
@@ -742,7 +744,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
 - Angemeldet heisst überall: `FrontendUser` **und** `ROLE_MEMBER`. Nach dem Passwort, aber vor
   dem 2FA-Code liefert `getUser()` bereits das Mitglied, das Token hat aber noch keine Rollen.
   Element und `ApiAuthenticator` prüfen deshalb die Rolle, sonst liesse sich 2FA umgehen.
-- Zwei-Faktor-Authentifizierung einrichten: Einstellungen → Sicherheit. `TwoFactorService`
+- Zwei-Faktor-Authentifizierung einrichten: Einstellungen → Profileinstellungen. `TwoFactorService`
   nutzt die Dienste des Cores (`Authenticator`, `BackupCodeManager`, `TrustedDeviceManager`),
   dieselbe Logik wie das 2FA-Modul von Contao. API `/_class_book/api/two-factor/
   {status|setup|enable|disable|backup-codes}`; Änderungen verlangen `IS_AUTHENTICATED_FULLY`
