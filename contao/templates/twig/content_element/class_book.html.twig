@@ -357,7 +357,7 @@
                 {# Week view #}
                 <div v-if="week && view === 'week'">
                     <div class="cb-scroll">
-                        <table class="cb-timetable" :class="{'cb-timetable--loading': loading}">
+                        <table class="cb-timetable" :class="{'cb-timetable--loading': loading}" :style="{'--cb-days': weekDays.length}">
                             <thead>
                                 <tr>
                                     <th class="cb-timetable__period"></th>
@@ -851,7 +851,7 @@
                         <p class="cb-message">[[ labels.timetableHint ]]</p>
 
                         <div class="cb-scroll">
-                            <table class="cb-timetable cb-timetable--edit">
+                            <table class="cb-timetable cb-timetable--edit" :style="{'--cb-days': editorWeekdays.length}">
                                 <thead>
                                     <tr>
                                         <th class="cb-timetable__period"></th>

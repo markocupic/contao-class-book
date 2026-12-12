@@ -831,8 +831,15 @@ $cb-bg-dark: #0e1116;
 }
 
 .cb-timetable {
+    // A slot is at least 180 px wide (wish of Marko: far too narrow on phones). With a fixed
+    // table layout a minimum width of the cells has no effect, so the table gets one: the
+    // column of the periods (6rem and its padding), the slots (--cb-days is set by the
+    // template) and the gaps.
+    // Narrower screens scroll sideways
+    --cb-slot-min: 11.25rem;
+
     width: 100%;
-    min-width: 46rem;
+    min-width: calc(7.5rem + var(--cb-days, 5) * (var(--cb-slot-min) + .5rem) + 1.125rem);
     border-collapse: separate;
     border-spacing: .5rem;
     table-layout: fixed;
