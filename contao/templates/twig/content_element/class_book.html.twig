@@ -238,6 +238,12 @@
             The texts come from the language files (MSC.classBook) and are available as "labels".
         #}
         <div class="cb-app{{ standalone ? ' cb-app--standalone' }}" data-class-book="{{ app|json_encode }}" v-cloak>
+            {# For the keyboard: jump over the navigation to the view #}
+            <button type="button" class="cb-skip" @click="skipToContent()">[[ labels.skipToContent ]]</button>
+            {# Read out by screen readers: what a keyboard action has done #}
+            <p class="cb-sr" role="status" aria-live="polite">[[ announcement ]]</p>
+            <p class="cb-sr" id="cb-entry-hint">[[ labels.entryMoveHint ]]</p>
+
             {# Main navigation: a side bar. Docked on very large screens (standalone only), otherwise an off-canvas panel #}
             <div class="cb-nav-backdrop" v-if="navOpen" @click="navOpen = false"></div>
             <aside class="cb-side" id="cb-main-nav" :class="{'cb-side--open': navOpen}" @click="onNavClick($event)">
@@ -328,7 +334,7 @@
             <p class="cb-message cb-message--error" v-else-if="error" role="alert">[[ errorMessage ]]</p>
 
             {# Week view and day view #}
-            <section class="cb-view" v-if="view === 'week' || view === 'day'" :class="{'cb-view--important': week && importantItems.length > 0}">
+            <section class="cb-view" role="main" tabindex="-1" v-if="view === 'week' || view === 'day'" :class="{'cb-view--important': week && importantItems.length > 0}">
                 <div class="cb-top">
                     <div class="cb-top__main">
                         <p class="cb-notice" v-if="week && openCount > 0">
@@ -377,11 +383,11 @@
                 {# Week view #}
                 <div v-if="week && view === 'week'">
                     <div class="cb-scroll">
-                        <table class="cb-timetable" :class="{'cb-timetable--loading': loading}" :style="{'--cb-days': weekDays.length}">
+                        <table class="cb-timetable" :aria-label="labels.viewWeek" :class="{'cb-timetable--loading': loading}" :style="{'--cb-days': weekDays.length}">
                             <thead>
                                 <tr>
                                     <th class="cb-timetable__period"></th>
-                                    <th v-for="day in weekDays" :key="day.date" :class="{'cb-timetable__today': day.isToday}">
+                                    <th scope="col" v-for="day in weekDays" :key="day.date" :class="{'cb-timetable__today': day.isToday}" :aria-current="day.isToday ? 'date' : null">
                                         <button type="button" class="cb-day__link" @click="loadDay(day.date)" :title="labels.viewDay">
                                             <span class="cb-day__name">[[ formatWeekday(day.date) ]]</span>
                                             <span class="cb-day__date">[[ formatShortDate(day.date) ]]</span>
@@ -392,13 +398,13 @@
                             </thead>
                             <tbody>
                                 <tr class="cb-timetable__dayrow" :class="{'cb-timetable__row--empty': dayRowEmpty}">
-                                    <th class="cb-timetable__period"><strong>[[ labels.dayRow ]]</strong></th>
+                                    <th scope="row" class="cb-timetable__period"><strong>[[ labels.dayRow ]]</strong></th>
                                     <td v-for="cell in dayRow" :key="cell.day.date" :class="{'cb-timetable__today': cell.day.isToday, 'cb-timetable__holiday': cell.day.holiday, 'cb-drop': isDropSlot(cell.day.date, 0)}" :data-cb-slot-date="cell.day.date" data-cb-slot-period="0" @dragover="onDragOverSlot(cell.day.date, 0, $event)" @drop.prevent="onDrop()">
                                         <p class="cb-birthday" v-for="birthday in cell.birthdays" :key="birthday.student">[[ birthdayText(birthday) ]]</p>
                                         <ul class="cb-entries" v-if="cell.entries.length">
                                             <li class="cb-entry" v-for="entry in cell.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                                 <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
-                                                <span class="cb-entry__text" role="button" tabindex="0" @click="openEntry(entry)" @keydown.enter="openEntry(entry)" :title="labels.editEntry">
+                                                <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
                                                     <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
                                                     [[ entry.content ]]
                                                     <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
@@ -408,14 +414,14 @@
                                                 </button>
                                             </li>
                                         </ul>
-                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, null)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
+                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, null)" :title="labels.addEntry" :aria-label="addEntryLabel(cell.day.date, null)"><cb-icon name="add"></cb-icon></button>
                                     </td>
                                 </tr>
                                 <tr class="cb-timetable__divider" aria-hidden="true">
                                     <td :colspan="dayRow.length + 1"></td>
                                 </tr>
                                 <tr v-for="row in weekGrid" :key="row.period.id" :class="{'cb-timetable__row--empty': row.empty}">
-                                    <th class="cb-timetable__period">
+                                    <th scope="row" class="cb-timetable__period">
                                         <strong>[[ row.period.number ]]</strong>
                                         <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
                                     </th>
@@ -426,7 +432,7 @@
                                         <ul class="cb-entries" v-if="cell.entries.length">
                                             <li class="cb-entry" v-for="entry in cell.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                                 <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
-                                                <span class="cb-entry__text" role="button" tabindex="0" @click="openEntry(entry)" @keydown.enter="openEntry(entry)" :title="labels.editEntry">
+                                                <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
                                                     <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
                                                     [[ entry.content ]]
                                                     <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
@@ -436,7 +442,7 @@
                                                 </button>
                                             </li>
                                         </ul>
-                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, row.period.id)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
+                                        <button type="button" class="cb-add" @click="newEntry(cell.day.date, row.period.id)" :title="labels.addEntry" :aria-label="addEntryLabel(cell.day.date, row.period)"><cb-icon name="add"></cb-icon></button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -464,7 +470,7 @@
                             <ul class="cb-entries" v-if="dayData.wholeDay.entries.length">
                                 <li class="cb-entry" v-for="entry in dayData.wholeDay.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                     <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
-                                    <span class="cb-entry__text" role="button" tabindex="0" @click="openEntry(entry)" @keydown.enter="openEntry(entry)" :title="labels.editEntry">
+                                    <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
                                         <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
                                         [[ entry.content ]]
                                         <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
@@ -493,7 +499,7 @@
                             <ul class="cb-entries" v-if="slot.entries.length">
                                 <li class="cb-entry" v-for="entry in slot.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                     <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
-                                    <span class="cb-entry__text" role="button" tabindex="0" @click="openEntry(entry)" @keydown.enter="openEntry(entry)" :title="labels.editEntry">
+                                    <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
                                         <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
                                         [[ entry.content ]]
                                         <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
@@ -511,7 +517,7 @@
             </section>
 
             {# Random groups of a class or learning group. Nothing is saved, absent students are only deselected. #}
-            <section class="cb-view" v-if="view === 'groups'">
+            <section class="cb-view" role="main" tabindex="-1" v-if="view === 'groups'">
                 <p class="cb-message" v-if="loading && !master">[[ labels.loading ]]</p>
 
                 <div class="cb-groups" v-if="master">
@@ -584,7 +590,7 @@
             </section>
 
             {# Seating plan of a class or learning group in its classroom #}
-            <section class="cb-view" v-if="view === 'seating'">
+            <section class="cb-view" role="main" tabindex="-1" v-if="view === 'seating'">
                 <p class="cb-message" v-if="loading && !master">[[ labels.loading ]]</p>
 
                 <div class="cb-seating" v-if="master">
@@ -645,7 +651,7 @@
                                         <div class="cb-desk" v-for="desk in seatDesks" :key="desk.id" :class="'cb-desk--' + desk.type" :style="desk.style">
                                             <span class="cb-desk__label" v-if="desk.type === 'teacher'">[[ deskLabel('teacher') ]]</span>
                                             {# A span, because Firefox does not start a drag from a button #}
-                                            <span class="cb-seat" v-for="seat in desk.seats" :key="seat.key" role="button" tabindex="0" :style="seat.style" :class="seatClass(seat)" :title="seatLabel(seat)" :aria-label="seatLabel(seat)" :draggable="seat.student ? 'true' : 'false'" @click="onSeatClick(seat)" @keydown.enter.prevent="onSeatClick(seat)" @dragstart="onStudentDragStart($event, seat.student)" @dragover.prevent @drop.prevent="onSeatDrop(seat)">
+                                            <span class="cb-seat" v-for="seat in desk.seats" :key="seat.key" role="button" tabindex="0" :style="seat.style" :class="seatClass(seat)" :title="seatLabel(seat)" :aria-label="seatLabel(seat)" :draggable="seat.student ? 'true' : 'false'" @click="onSeatClick(seat)" @keydown.enter.prevent="onSeatClick(seat)" @keydown.space.prevent="onSeatClick(seat)" @dragstart="onStudentDragStart($event, seat.student)" @dragover.prevent @drop.prevent="onSeatDrop(seat)">
                                                 <strong v-if="seat.student">[[ seat.student.firstname ]]</strong>
                                                 <span v-if="seat.student">[[ seat.student.lastname ]]</span>
                                                 <span class="cb-seat__blocked" v-if="seat.blocked" aria-hidden="true">&times;</span>
@@ -671,7 +677,7 @@
             </section>
 
             {# Settings: master data #}
-            <section class="cb-view" v-if="view === 'settings'">
+            <section class="cb-view" role="main" tabindex="-1" v-if="view === 'settings'">
                 {# Security: two-factor authentication of the member #}
                 <div class="cb-security" v-if="master && resource === 'security'">
                     <p class="cb-message" v-if="!security.status">[[ labels.loading ]]</p>
@@ -890,16 +896,16 @@
                         <p class="cb-message">[[ labels.timetableHint ]]</p>
 
                         <div class="cb-scroll">
-                            <table class="cb-timetable cb-timetable--edit" :style="{'--cb-days': editorWeekdays.length}">
+                            <table class="cb-timetable cb-timetable--edit" :aria-label="labels.timetable" :style="{'--cb-days': editorWeekdays.length}">
                                 <thead>
                                     <tr>
                                         <th class="cb-timetable__period"></th>
-                                        <th v-for="weekday in editorWeekdays" :key="weekday">[[ weekdayName(weekday) ]]</th>
+                                        <th scope="col" v-for="weekday in editorWeekdays" :key="weekday">[[ weekdayName(weekday) ]]</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="row in editorGrid" :key="row.period.id">
-                                        <th class="cb-timetable__period">
+                                        <th scope="row" class="cb-timetable__period">
                                             <strong>[[ row.period.number ]]</strong>
                                             <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
                                         </th>
@@ -957,7 +963,7 @@
                                     <input type="checkbox" :checked="allSelected" @change="toggleAll($event.target.checked)" :title="labels.studentSelectAll" :aria-label="labels.studentSelectAll">
                                 </th>
                                 {# A click sorts by the column: ascending, descending, not at all. Further columns are further levels #}
-                                <th v-for="(field, name) in visibleFields" :key="name" :aria-sort="sortState(name).aria">
+                                <th scope="col" v-for="(field, name) in visibleFields" :key="name" :aria-sort="sortState(name).aria">
                                     <button type="button" class="cb-table__sort" :class="{'cb-table__sort--on': sortState(name).level}" @click="toggleSort(name)" :title="labels.sortHint">
                                         <span>[[ labels.fields[name] ]]</span>
                                         <span class="cb-table__sort-mark" v-if="sortState(name).level" aria-hidden="true">[[ sortState(name).arrow ]]<small v-if="sortLevels.length > 1">[[ sortState(name).level ]]</small></span>
@@ -1039,7 +1045,7 @@
                                 <table class="cb-table">
                                     <thead>
                                         <tr>
-                                            <th v-for="name in memberColumns" :key="name" :aria-sort="sortState(name, memberList).aria">
+                                            <th scope="col" v-for="name in memberColumns" :key="name" :aria-sort="sortState(name, memberList).aria">
                                                 <button type="button" class="cb-table__sort" :class="{'cb-table__sort--on': sortState(name, memberList).level}" @click="toggleSort(name, memberList)" :title="labels.sortHint">
                                                     <span>[[ labels.fields[name] ]]</span>
                                                     <span class="cb-table__sort-mark" v-if="sortState(name, memberList).level" aria-hidden="true">[[ sortState(name, memberList).arrow ]]<small v-if="memberSortLevels.length > 1">[[ sortState(name, memberList).level ]]</small></span>

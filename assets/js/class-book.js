@@ -601,6 +601,12 @@
     // The search starts that long after the last key and needs that many characters
     const SEARCH_DELAY = 300;
 
+    // What the Tab key can reach inside a dialog
+    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    // Where the focus was before a dialog opened, to put it back afterwards
+    const focusState = {last: null, modal: false};
+
     // The fixed weekdays leave the timetable when this much of it (pixels) is left
     const STICKY_HEAD_REST = 96;
 
@@ -771,6 +777,8 @@
                     // The user name (settings, security): the value of the field, its error and whether it was saved
                     username: {value: config.member.username, error: null, saved: false},
                     avatar: {busy: false, over: false, error: null, saved: false},
+                    // Read out by screen readers after an entry was moved with the keyboard
+                    announcement: '',
                     // The second level of the settings in the side bar can be folded
                     settingsOpen: true,
 
@@ -1382,6 +1390,7 @@
             // The timetable can have changed its height or have been replaced
             updated() {
                 this.updateStickyHead();
+                this.keepFocus();
             },
 
             mounted() {
@@ -1435,7 +1444,20 @@
 
                 // The escape key also closes the open dialog: the entry first, then the list behind it.
                 // A dialog is closed with this key or with its close button only, not by a click beside it
+                // Remembers the element that had the focus before a dialog opened
+                document.addEventListener('focusin', (event) => {
+                    if (null === this.getModal() && element.contains(event.target)) {
+                        focusState.last = event.target;
+                    }
+                });
+
                 document.addEventListener('keydown', (event) => {
+                    if ('Tab' === event.key) {
+                        this.trapFocus(event);
+
+                        return;
+                    }
+
                     if ('Escape' !== event.key) {
                         return;
                     }
@@ -3501,6 +3523,182 @@
 
                         if (current) {
                             current.focus();
+                        }
+                    });
+                },
+
+                /**
+                 * The layer that is open on top of everything else: the dialog to confirm
+                 * a deletion, another dialog or the off-canvas navigation. Null if there is none.
+                 */
+                getModal() {
+                    const dialogs = element.querySelectorAll('.cb-overlay .cb-dialog');
+
+                    if (dialogs.length > 0) {
+                        return element.querySelector('.cb-overlay--confirm .cb-dialog') || dialogs[dialogs.length - 1];
+                    }
+
+                    // The side bar is a layer only while it is not docked: then it has a backdrop
+                    const backdrop = element.querySelector('.cb-nav-backdrop');
+
+                    if (this.navOpen && backdrop && 'none' !== window.getComputedStyle(backdrop).display) {
+                        return element.querySelector('.cb-side');
+                    }
+
+                    return null;
+                },
+
+                // The Tab key stays inside an open dialog and goes round in it
+                trapFocus(event) {
+                    const modal = this.getModal();
+
+                    if (null === modal) {
+                        return;
+                    }
+
+                    const items = Array.from(modal.querySelectorAll(FOCUSABLE)).filter((item) => item.getClientRects().length > 0);
+
+                    if (0 === items.length) {
+                        event.preventDefault();
+
+                        return;
+                    }
+
+                    const first = items[0];
+                    const last = items[items.length - 1];
+                    const active = document.activeElement;
+
+                    if (!modal.contains(active)) {
+                        event.preventDefault();
+                        (event.shiftKey ? last : first).focus();
+                    } else if (event.shiftKey && active === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (!event.shiftKey && active === last) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                },
+
+                /**
+                 * After every update: while a dialog is open the focus belongs into it
+                 * (e.g. after the dialog on top of it was closed). After the last dialog
+                 * was closed the focus goes back to where it was before.
+                 */
+                keepFocus() {
+                    const modal = this.getModal();
+
+                    if (null !== modal) {
+                        focusState.modal = true;
+
+                        if (!modal.contains(document.activeElement)) {
+                            const target = modal.querySelector(FOCUSABLE);
+
+                            if (target) {
+                                target.focus();
+                            }
+                        }
+
+                        return;
+                    }
+
+                    if (!focusState.modal) {
+                        return;
+                    }
+
+                    focusState.modal = false;
+
+                    const last = focusState.last;
+
+                    if (last && document.contains(last) && !element.contains(document.activeElement)) {
+                        last.focus();
+                    }
+                },
+
+                // The link at the very beginning of the app: jumps over the navigation
+                skipToContent() {
+                    const view = element.querySelector('.cb-view');
+
+                    if (view) {
+                        view.focus();
+                    }
+                },
+
+                // E.g. "Add an entry: Monday, 7.12., period 1 (07:20–08:05)"
+                addEntryLabel(date, period) {
+                    return this.labels.addEntry + ': ' + this.entrySlotLabel(date, period ? period.id : 0);
+                },
+
+                // E.g. "Monday, 7.12., period 1 (07:20–08:05)" or "Monday, 7.12., whole day"
+                entrySlotLabel(date, periodId) {
+                    const period = this.timetable.periods.find((item) => item.id === periodId);
+                    const slot = period ? this.labels.fields.period + ' ' + this.periodLabel(period) : this.labels.dayRow;
+
+                    return this.formatWeekday(date) + ', ' + this.formatShortDate(date) + ', ' + slot;
+                },
+
+                // Enter and the space bar open an entry, Alt and an arrow key move it
+                onEntryKey(entry, event) {
+                    if (!event.altKey && ('Enter' === event.key || ' ' === event.key)) {
+                        event.preventDefault();
+                        this.openEntry(entry);
+
+                        return;
+                    }
+
+                    if (event.altKey && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+                        event.preventDefault();
+                        this.moveEntryByKey(entry, event.key);
+                    }
+                },
+
+                /**
+                 * Moves an entry with the keyboard, which is what drag and drop does for the
+                 * mouse: up and down within its period (or the whole day), left and right to
+                 * the same period of the day before or after, at the end of the entries there.
+                 */
+                async moveEntryByKey(entry, key) {
+                    const slot = this.entries.filter((item) => item.entryDate === entry.entryDate && item.period === entry.period);
+                    const index = slot.findIndex((item) => item.id === entry.id);
+                    let date = entry.entryDate;
+                    let position = index;
+
+                    if ('ArrowUp' === key || 'ArrowDown' === key) {
+                        position = index + ('ArrowUp' === key ? -1 : 1);
+
+                        if (position < 0 || position >= slot.length) {
+                            return;
+                        }
+                    } else {
+                        // In the week only the days that are shown, in the day view all of them
+                        const days = 'day' === this.view ? this.week.days : this.weekDays;
+                        const day = days[days.findIndex((item) => item.date === date) + ('ArrowLeft' === key ? -1 : 1)];
+
+                        if (!day) {
+                            return;
+                        }
+
+                        date = day.date;
+                        position = this.entries.filter((item) => item.entryDate === date && item.period === entry.period).length;
+                    }
+
+                    const payload = {id: entry.id, entryDate: date, period: entry.period, position: position};
+                    const error = await this.run(() => this.request(this.config.urls.entryMove, payload));
+
+                    await this.reloadEntries();
+
+                    if (error) {
+                        return;
+                    }
+
+                    this.announcement = this.labels.entryMoved + ' ' + this.entrySlotLabel(date, entry.period) + ', ' + this.labels.entryPosition + ' ' + (position + 1);
+
+                    // The entry keeps the focus, so that it can be moved on
+                    this.$nextTick(() => {
+                        const moved = element.querySelector('[data-cb-entry="' + entry.id + '"] .cb-entry__text');
+
+                        if (moved) {
+                            moved.focus();
                         }
                     });
                 },

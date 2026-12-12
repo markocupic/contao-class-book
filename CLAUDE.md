@@ -510,6 +510,32 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Eingaben von Nutzern gelangen (Vue würde Ausdrücke darin ausführen); Inhalte kommen als
   Daten über die API. Die Readme nennt die nötigen Direktiven (Abschnitt «Content Security
   Policy»); ändert sich hier etwas, die Readme nachführen.
+- Barrierefreiheit (Stand 12.12.2026, auf Wunsch von Marko nachgebessert; nie mit einem
+  Screenreader oder gegen die WCAG geprüft, also kein Versprechen):
+  - Dialoge: `Tab` bleibt im obersten offenen Dialog bzw. im Off-Canvas-Panel und läuft dort
+    im Kreis (`getModal()`, `trapFocus()`, `FOCUSABLE`). Nach dem Schliessen kehrt der Fokus
+    dorthin zurück, wo er vorher war; schliesst ein Dialog über einem anderen, geht er in den
+    unteren (`keepFocus()` im `updated`-Hook, `focusState`).
+  - Einträge mit der Tastatur: `Enter` und Leertaste öffnen, `Alt` + Pfeil verschiebt
+    (`onEntryKey()`, `moveEntryByKey()`): hoch/runter innerhalb der Lektion bzw. des ganzen
+    Tages, links/rechts in dieselbe Lektion des Tages davor oder danach (ans Ende; in der Woche
+    nur angezeigte Tage). Der Eintrag behält den Fokus, das Ergebnis wird angesagt
+    (`announcement`, `.cb-sr` mit `role="status"`); der Hinweis dazu hängt per
+    `aria-describedby` am Eintrag (`labels.entryMoveHint`). Dasselbe API wie Drag and Drop.
+  - Wochenraster und Editor: Kopfzellen mit `scope` (`col` für die Tage, `row` für «Ganzer
+    Tag» und die Lektionen), Tabelle mit `aria-label`, heute mit `aria-current="date"`. Die
+    Plus-Knöpfe sagen, wohin («Eintrag hinzufügen: Montag, 7.12., Lektion 1 (…)»,
+    `addEntryLabel()`, `entrySlotLabel()`).
+  - «Zum Inhalt springen» (`.cb-skip`, erstes Element der App, erscheint beim Fokus) setzt den
+    Fokus auf die Ansicht; die Ansichten sind `role="main"`.
+  - Sitzplätze reagieren auch auf die Leertaste. `prefers-reduced-motion` schaltet alle
+    Übergänge der App ab.
+  - Kontraste der Textfarben beider Designs sind nachgerechnet (alle mindestens 4.5 : 1 auf
+    den Flächen, auf denen sie stehen). Neue Farbpaare ebenfalls prüfen.
+  - Bewusst so belassen (Wünsche von Marko): der sehr helle Plus-Knopf (`opacity: .16`), die
+    kleine Schrift der Einträge in der Wochenansicht, 34 px hohe Knöpfe auf dem Handy.
+  - Offen: Die Sitzordnung ist mit einem Screenreader kaum verständlich (Plätze sind zwar
+    Knöpfe mit Namen, aber die räumliche Anordnung geht verloren).
 - Sichtprüfung ohne Contao: gerendertes Template + Mock für `fetch` in einer statischen
   HTML-Datei, Screenshot mit `google-chrome --headless=new --screenshot`.
 

@@ -3502,6 +3502,57 @@ a.cb-button {
     }
 }
 
+// Only for screen readers
+.cb-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// Jumps over the navigation: appears when the Tab key reaches it
+.cb-skip {
+    position: fixed;
+    z-index: 60;
+    top: .5rem;
+    left: .5rem;
+    padding: .5rem .875rem;
+    border: 0;
+    border-radius: var(--cb-radius-sm);
+    background: var(--cb-primary);
+    color: var(--cb-on-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transform: translateY(-200%);
+
+    &:focus {
+        transform: none;
+    }
+}
+
+// The view that the skip link jumps to shows no frame around everything
+.cb-view:focus {
+    outline: none;
+}
+
+// Whoever has asked the system for less motion gets none
+@media (prefers-reduced-motion: reduce) {
+    .cb-app *,
+    .cb-app *::before,
+    .cb-app *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 // The picture of the member (avatar) replaces the user icon
 .cb-avatar {
     display: block;

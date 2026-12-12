@@ -424,3 +424,7 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['navTeaching'] = 'Unterricht';
 $GLOBALS['TL_LANG']['MSC']['classBook']['navTools'] = 'Werkzeuge';
 $GLOBALS['TL_LANG']['MSC']['classBook']['navManage'] = 'Verwaltung';
 $GLOBALS['TL_LANG']['MSC']['classBook']['avatarAlt'] = 'Profilbild von %s';
+$GLOBALS['TL_LANG']['MSC']['classBook']['skipToContent'] = 'Zum Inhalt springen';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryMoveHint'] = 'Mit Alt und den Pfeiltasten verschieben: nach oben und unten innerhalb der Lektion, nach links und rechts zum Tag davor oder danach.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryMoved'] = 'Eintrag verschoben:';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryPosition'] = 'Position';

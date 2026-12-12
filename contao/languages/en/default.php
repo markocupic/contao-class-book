@@ -424,3 +424,7 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['navTeaching'] = 'Teaching';
 $GLOBALS['TL_LANG']['MSC']['classBook']['navTools'] = 'Tools';
 $GLOBALS['TL_LANG']['MSC']['classBook']['navManage'] = 'Administration';
 $GLOBALS['TL_LANG']['MSC']['classBook']['avatarAlt'] = 'Profile picture of %s';
+$GLOBALS['TL_LANG']['MSC']['classBook']['skipToContent'] = 'Skip to the content';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryMoveHint'] = 'Move with Alt and the arrow keys: up and down within the period, left and right to the day before or after.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryMoved'] = 'Entry moved:';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryPosition'] = 'position';
