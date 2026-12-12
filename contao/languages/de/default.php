@@ -428,3 +428,5 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['skipToContent'] = 'Zum Inhalt springen'
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryMoveHint'] = 'Mit Alt und den Pfeiltasten verschieben: nach oben und unten innerhalb der Lektion, nach links und rechts zum Tag davor oder danach.';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryMoved'] = 'Eintrag verschoben:';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryPosition'] = 'Position';
+$GLOBALS['TL_LANG']['MSC']['classBook']['fields']['details'] = 'Weitere Details';
+$GLOBALS['TL_LANG']['MSC']['classBook']['fieldHints']['details'] = 'Freiwillig. Kennzeichnet die Lektion, z. B. «Mittag». Erscheint in Woche, Tag und Stundenplan bei der Lektion.';

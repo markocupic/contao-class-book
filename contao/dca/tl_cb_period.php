@@ -41,7 +41,7 @@ $GLOBALS['TL_DCA']['tl_cb_period'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{title_legend},number,startTime,endTime;{member_legend},member',
+        'default' => '{title_legend},number,startTime,endTime,details;{member_legend},member',
     ],
     'fields' => [
         'id' => [
@@ -72,6 +72,12 @@ $GLOBALS['TL_DCA']['tl_cb_period'] = [
             'inputType' => 'text',
             'eval' => ['mandatory' => true, 'maxlength' => 5, 'tl_class' => 'w25'],
             'sql' => "varchar(5) NOT NULL default ''",
+        ],
+        'details' => [
+            'search' => true,
+            'inputType' => 'text',
+            'eval' => ['maxlength' => 48, 'tl_class' => 'clr w50'],
+            'sql' => "varchar(48) NOT NULL default ''",
         ],
     ],
 ];

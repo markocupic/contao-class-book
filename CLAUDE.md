@@ -48,7 +48,7 @@ Tabellenpräfix `tl_cb_`. Jede Tabelle hat `id`, `tstamp`, `member`.
 |---|---|
 | `tl_cb_school_year` | Schuljahr: Titel, Beginn, Ende |
 | `tl_cb_holiday` | Ferien/Feiertage: Titel, von/bis; blendet Lektionen aus |
-| `tl_cb_period` | Lektionsraster: Lektionsnummer, Beginn- und Endzeit |
+| `tl_cb_period` | Lektionsraster: Lektionsnummer, Beginn- und Endzeit, weitere Details (`details`, optional) |
 | `tl_cb_subject` | Fach: Bezeichnung, Kürzel, Farbe |
 | `tl_cb_classroom` | Klassenraum: Bezeichnung, Raumplan (`layout`, JSON mit den Pulten) |
 | `tl_cb_group` | Stammklasse oder Lerngruppe: Bezeichnung, Art (`class`/`group`), Schuljahr, Klassenraum (Hauptraum), Sitzordnungen (`seating`, JSON, eine pro Klassenraum) |
@@ -104,6 +104,12 @@ Tabellenpräfix `tl_cb_`. Jede Tabelle hat `id`, `tstamp`, `member`.
 - Ein Klassenraum kann nicht gelöscht werden, solange ihn eine Gruppe verwendet.
 
 ### Stundenplan
+
+- Lektionsraster, «Weitere Details» (`tl_cb_period.details`, Text, 48 Zeichen, freiwillig;
+  Wunsch von Marko, z. B. um Mittagslektionen zu markieren): erscheint als kleines blaues
+  Etikett unter der Zeit der Lektion (`.cb-period-detail`), in Wochenansicht,
+  Stundenplan-Editor und Tagesansicht (`slot.detail`), und als Spalte in der Liste des
+  Lektionsrasters. Gehört zum Raster, nicht zur einzelnen Stundenplan-Lektion.
 
 - Ein Stundenplan gehört zu einem Schuljahr (statt «gültig von/bis»). Pro Schuljahr,
   Wochentag und Lektion gibt es höchstens eine Stundenplan-Lektion.

@@ -428,3 +428,5 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['skipToContent'] = 'Skip to the content'
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryMoveHint'] = 'Move with Alt and the arrow keys: up and down within the period, left and right to the day before or after.';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryMoved'] = 'Entry moved:';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryPosition'] = 'position';
+$GLOBALS['TL_LANG']['MSC']['classBook']['fields']['details'] = 'Further details';
+$GLOBALS['TL_LANG']['MSC']['classBook']['fieldHints']['details'] = 'Optional. Marks the period, e.g. «lunch». Shown with the period in the week, the day and the timetable.';

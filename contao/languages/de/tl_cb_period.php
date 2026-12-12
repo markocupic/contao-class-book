@@ -18,3 +18,4 @@ $GLOBALS['TL_LANG']['tl_cb_period']['number'] = ['Lektion', 'Nummer der Lektion.
 $GLOBALS['TL_LANG']['tl_cb_period']['startTime'] = ['Beginn', 'Uhrzeit im Format HH:MM.'];
 $GLOBALS['TL_LANG']['tl_cb_period']['endTime'] = ['Ende', 'Uhrzeit im Format HH:MM.'];
 $GLOBALS['TL_LANG']['tl_cb_period']['member'] = ['Mitglied', 'Das Mitglied, dem der Datensatz gehört.'];
+$GLOBALS['TL_LANG']['tl_cb_period']['details'] = ['Weitere Details', 'Freiwillig. Kennzeichnet die Lektion, z. B. «Mittag».'];

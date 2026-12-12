@@ -1092,6 +1092,7 @@
                                 periodId: period.id,
                                 title: String(period.number),
                                 time: period.startTime + '\u2013' + period.endTime,
+                                detail: period.details || '',
                                 lesson: lesson ? presentLesson(lesson, this.timetable.subjects, this.timetable.groups, this.labels) : null,
                                 entries: periodEntries,
                                 empty: !lesson && 0 === periodEntries.length,

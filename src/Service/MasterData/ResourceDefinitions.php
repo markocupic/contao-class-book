@@ -108,6 +108,8 @@ final class ResourceDefinitions
                 'number' => ['type' => 'integer', 'required' => true, 'min' => 1, 'max' => 20],
                 'startTime' => ['type' => 'time', 'required' => true],
                 'endTime' => ['type' => 'time', 'required' => true, 'after' => 'startTime'],
+                // Anything that marks the period, e.g. "lunch break". Shown next to its time
+                'details' => ['type' => 'string', 'required' => false, 'maxLength' => 48],
             ],
         ],
         'subject' => [

@@ -424,6 +424,7 @@
                                     <th scope="row" class="cb-timetable__period">
                                         <strong>[[ row.period.number ]]</strong>
                                         <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
+                                        <small class="cb-period-detail" v-if="row.period.details">[[ row.period.details ]]</small>
                                     </th>
                                     <td v-for="cell in row.cells" :key="cell.day.date" :class="{'cb-timetable__today': cell.day.isToday, 'cb-timetable__holiday': cell.day.holiday, 'cb-drop': isDropSlot(cell.day.date, row.period.id)}" :data-cb-slot-date="cell.day.date" :data-cb-slot-period="row.period.id" @dragover="onDragOverSlot(cell.day.date, row.period.id, $event)" @drop.prevent="onDrop()">
                                         <div class="cb-lesson" v-if="cell.lesson" :style="cell.lesson.style" :title="cell.lesson.tooltip">
@@ -488,7 +489,7 @@
                             <div class="cb-slotcard__head">
                                 <span class="cb-slotcard__time">
                                     <strong>[[ slot.title ]]</strong>
-                                    <span>[[ slot.time ]]</span>
+                                    <span>[[ slot.time ]]<small class="cb-period-detail" v-if="slot.detail">[[ slot.detail ]]</small></span>
                                 </span>
                                 <span class="cb-lesson" v-if="slot.lesson" :style="slot.lesson.style">
                                     <strong>[[ slot.lesson.title ]]</strong>
@@ -908,6 +909,7 @@
                                         <th scope="row" class="cb-timetable__period">
                                             <strong>[[ row.period.number ]]</strong>
                                             <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
+                                        <small class="cb-period-detail" v-if="row.period.details">[[ row.period.details ]]</small>
                                         </th>
                                         <td v-for="cell in row.cells" :key="cell.weekday">
                                             <button type="button" class="cb-slot" :class="{'cb-slot--active': cell.active}" @click="openLesson(cell.weekday, row.period, cell.lesson)" :aria-label="slotLabel(cell.weekday, row.period)">

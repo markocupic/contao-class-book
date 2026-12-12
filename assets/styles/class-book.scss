@@ -3502,6 +3502,29 @@ a.cb-button {
     }
 }
 
+// What marks a period of the timetable grid (e.g. "lunch"): a small label below its time
+.cb-period-detail {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: .25rem;
+    padding: .0625rem .4375rem;
+    border-radius: var(--cb-radius-sm);
+    background: var(--cb-accent-soft);
+    color: var(--cb-accent);
+    font-size: calc(.6875 * var(--cb-rem));
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+// In a row without content number and time stand on one line: the label keeps its own
+// line below them and may wrap, the column is narrow
+.cb-timetable__row--empty .cb-period-detail {
+    margin-top: .125rem;
+}
+
 // Only for screen readers
 .cb-sr {
     position: absolute;
