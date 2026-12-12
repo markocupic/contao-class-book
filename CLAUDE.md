@@ -220,8 +220,10 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   8 Schritten alle 90 ms (`HOLD_*`, `onHoldStart`, `onHoldEnd`). Dabei ändern nur die Angabe
   zur Woche und das Datumsfeld (`hold`, `navDate`, `navWeek`, KW im Browser berechnet mit
   `isoWeek`); geladen wird erst beim Loslassen.
-  Die Angabe zur Woche bzw. zum Tag («KW 47 · 16.–22. November 2026») steht immer auf einer
-  eigenen Zeile unter den Knöpfen (`.cb-nav__label`, Wunsch von Marko).
+  Die Angabe zur Woche bzw. zum Tag («KW 47 · 16.–22. November 2026») ist der Titel der
+  Ansicht und steht auf einer eigenen Zeile über den Knöpfen (`h2.cb-title.cb-nav__label`,
+  Wunsch von Marko am 12.12.2026, damit es zu den Titeln der Einstellungen passt; vorher
+  unter den Knöpfen). Der Hinweis auf unerledigte Aufgaben steht deshalb unter den Knöpfen.
   Wischen (Wunsch von Marko): ein horizontaler Swipe von mindestens 5 cm (`SWIPE_DISTANCE`,
   189 CSS-Pixel) blättert in der Wochenansicht eine Woche und in der Tagesansicht einen Tag,
   nach links vorwärts, nach rechts zurück (`onSwipeStart`, `onSwipeEnd`). Nur klar seitwärts

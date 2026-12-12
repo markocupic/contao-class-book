@@ -116,13 +116,10 @@
         text-align: center;
     }
 
+    // The title of the view (.cb-title): always on a line of its own, above the buttons
     &__label {
-        // Always on a line of its own, below the buttons (wish of Marko)
         flex: 0 0 100%;
-        margin-top: .375rem;
-        font-size: calc(1.375 * var(--cb-rem));
-        font-weight: 700;
-        letter-spacing: -.02em;
+        margin-bottom: .375rem;
         line-height: 1.2;
     }
 }
