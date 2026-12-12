@@ -9,11 +9,6 @@
     border-radius: var(--cb-radius);
     background: var(--cb-surface);
 
-    &__title {
-        grid-column: 1 / -1;
-        margin: 0;
-    }
-
     &__actions {
         display: flex;
         flex-wrap: wrap;

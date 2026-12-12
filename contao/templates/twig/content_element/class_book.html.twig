@@ -562,10 +562,10 @@
                 <p class="cb-message" v-if="loading && !master">[[ labels.loading ]]</p>
 
                 <div class="cb-groups" v-if="master">
+                    <h2 class="cb-title">[[ labels.groupsTitle ]]</h2>
                     <p class="cb-message" v-if="!master.data.group.length">[[ labels.groupsNoGroups ]]</p>
 
                     <form class="cb-form" v-else @submit.prevent="makeGroups()" novalidate>
-                        <p class="cb-form__title"><strong>[[ labels.groupsTitle ]]</strong></p>
                         <div class="cb-field">
                             <label for="cb-groups-group">[[ labels.fields.learningGroup ]]</label>
                             <select id="cb-groups-group" v-model="groupTool.groupId" @change="resetGroups()">
@@ -635,11 +635,11 @@
                 <p class="cb-message" v-if="loading && !master">[[ labels.loading ]]</p>
 
                 <div class="cb-seating" v-if="master">
+                    <h2 class="cb-title">[[ labels.seatingTitle ]]</h2>
                     <p class="cb-message" v-if="!master.data.group.length">[[ labels.groupsNoGroups ]]</p>
 
                     <div v-else>
                         <div class="cb-form">
-                            <p class="cb-form__title"><strong>[[ labels.seatingTitle ]]</strong></p>
                             <div class="cb-field">
                                 <label for="cb-seating-group">[[ labels.fields.learningGroup ]]</label>
                                 <select id="cb-seating-group" v-model="seatTool.groupId" @change="selectSeatGroup()">
