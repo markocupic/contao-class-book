@@ -141,13 +141,14 @@
             }
         }
 
-        // The circle is smaller here
-        tbody tr:not(.cb-timetable__dayrow)#{&} .cb-timetable__period strong {
+        // The circle is smaller here and stands in the line of the time
+        .cb-timetable__period .cb-number {
             display: inline-flex;
             width: 1.5rem;
             height: 1.5rem;
             margin-right: .375rem;
             font-size: calc(.8125 * var(--cb-rem));
+            vertical-align: middle;
         }
     }
 

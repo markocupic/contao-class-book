@@ -846,7 +846,9 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     über `fetch` mit `credentials: 'omit'` in ein `srcdoc`-iframe laden).
   - Prüfung nach Umbauten am CSS: Vorher-Nachher-Screenshots der Vorschau-Seiten Pixel für
     Pixel vergleichen (headless Chrome, zwei Vorher-Läufe, um Seiten mit Zufall oder
-    Ladezustand zu erkennen).
+    Ladezustand zu erkennen). Lücke vom 12.12.2026: Die Vorschau hatte keine Lektionszeile ganz
+    ohne Inhalt (`.cb-timetable__row--empty`), dort war der Nummernkreis nach dem Umbau
+    zerdrückt. Zustände, die es in den Beispieldaten nicht gibt, von Hand herstellen.
 - `src/Security/AccessTokenManager.php`: signiertes Token (HMAC mit `kernel.secret`, 12 h
   gültig), gebunden an Mitglied und Inhaltselement. `ApiAuthenticator` prüft Header
   `X-Class-Book-Token` und dass das Token zum angemeldeten Mitglied gehört.
