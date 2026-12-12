@@ -432,6 +432,11 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Ebene (Unterreiter der Einstellungen, `.cb-subtabs`) bleibt einzeilig und scrollt
   horizontal mit schmalem Scrollbalken. Die Icons der Navigation (`week`, `day`, `groups`,
   `seating`, `settings`, `menu`) erscheinen nur im Panel.
+- Kleine Bildschirme, Bedienelemente (unter 48 rem, Wunsch von Marko): Knöpfe und
+  Formularfelder sind kompakter (Mindesthöhe 2.125 rem statt 2.5 bzw. 2.75 rem in der
+  Navigation, weniger Innenabstand, Schrift 0.875 × `--cb-rem`, Abstand in der Navigation
+  0.375 rem, Angabe zur Woche 1.125 × `--cb-rem`). Ein Block am Ende von `class-book.scss`;
+  neue Regeln für Knöpfe und Felder mit höherer Spezifität dort nachziehen.
 - Kopfzeile der App (`.cb-header`, Wunsch von Marko): hebt sich vom Inhalt ab, mit feiner
   Linie darunter (`--cb-line`) und 1.5 × `--cb-gap` Abstand zur Ansicht. Die Punkte der
   Hauptnavigation (`.cb-tab`) haben die volle Textfarbe statt der gedämpften (Wunsch von
