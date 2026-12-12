@@ -131,10 +131,6 @@
     flex: 0 1 22.5rem;
     box-sizing: border-box;
     min-width: 0;
-    padding: .875rem 1rem;
-    border: 1px solid var(--cb-line);
-    border-radius: var(--cb-radius);
-    background: var(--cb-surface);
     font-size: calc(.875 * var(--cb-rem));
 
     &__title {

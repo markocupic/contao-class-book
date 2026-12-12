@@ -1,0 +1,26 @@
+// Number in a circle: the period in the timetable and the day view, the step in "First steps"
+//
+// cb-number--large: larger circle, cb-number--solid: filled (done)
+
+.cb-number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    border-radius: 50%;
+    background: var(--cb-accent-soft);
+    color: var(--cb-accent);
+    font-weight: 800;
+
+    &--large {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    &--solid {
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
+    }
+}

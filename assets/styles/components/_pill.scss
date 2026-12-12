@@ -1,0 +1,29 @@
+// Pill: a short state or label, e.g. "Eingeschaltet", "Freiwillig", "Nur lesen"
+//
+// cb-pill--small: inside a title or a line of text
+// cb-pill--accent: blue, cb-pill--on: green (switched on, may write)
+
+.cb-pill {
+    display: inline-block;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    background: var(--cb-surface-2);
+    color: var(--cb-muted);
+    font-size: calc(.8125 * var(--cb-rem));
+    font-weight: 600;
+
+    &--small {
+        padding: .0625rem .5rem;
+        font-size: calc(.75 * var(--cb-rem));
+    }
+
+    &--accent {
+        background: var(--cb-accent-soft);
+        color: var(--cb-accent);
+    }
+
+    &--on {
+        background: color-mix(in srgb, var(--cb-dot-remark) 16%, transparent);
+        color: var(--cb-dot-remark);
+    }
+}

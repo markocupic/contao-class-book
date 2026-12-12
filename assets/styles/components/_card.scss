@@ -1,0 +1,31 @@
+// Card: a surface that holds content
+//
+// <section class="cb-card">: with a shadow, as the cells of the timetable
+// cb-card--line: with a fine line instead of the shadow
+// cb-card--compact: less padding, for small boxes
+// cb-card--danger: something that cannot be undone, e.g. deleting the account
+
+.cb-card {
+    box-sizing: border-box;
+    padding: var(--cb-card);
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    box-shadow: var(--cb-card-shadow);
+
+    &--line {
+        border: 1px solid var(--cb-line);
+        box-shadow: none;
+    }
+
+    &--compact {
+        padding: .875rem 1rem;
+    }
+
+    &--danger {
+        border-color: color-mix(in srgb, var(--cb-error) 45%, var(--cb-line));
+
+        .cb-title {
+            color: var(--cb-error);
+        }
+    }
+}

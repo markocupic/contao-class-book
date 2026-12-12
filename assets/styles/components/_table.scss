@@ -7,7 +7,7 @@
     margin-bottom: var(--cb-gap);
     overflow-x: auto;
     border: 1px solid var(--cb-line);
-    border-radius: 12px;
+    border-radius: var(--cb-radius);
     background: var(--cb-surface);
     scrollbar-width: thin;
 }

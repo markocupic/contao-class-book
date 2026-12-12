@@ -6,7 +6,7 @@
     gap: .875rem 1rem;
     padding: var(--cb-card);
     border: 1px solid var(--cb-line);
-    border-radius: 12px;
+    border-radius: var(--cb-radius);
     background: var(--cb-surface);
 
     &__title {

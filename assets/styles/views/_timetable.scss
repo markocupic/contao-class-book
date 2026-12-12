@@ -73,18 +73,10 @@
         padding: .75rem .5rem .75rem .25rem;
     }
 
-    // The number of the period stands in a circle
-    tbody tr:not(#{&}__dayrow) &__period strong {
+    // The number of the period stands in a circle (.cb-number)
+    &__period .cb-number {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.875rem;
-        height: 1.875rem;
-        border-radius: 50%;
-        background: var(--cb-accent-soft);
-        color: var(--cb-accent);
         font-size: calc(.9375 * var(--cb-rem));
-        font-weight: 800;
     }
 
     &__dayrow &__period strong {

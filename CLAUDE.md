@@ -345,7 +345,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Tagesansicht auf die Ansicht (`.cb-message__link`). Ändert sich der Ablauf (neue Pflicht,
   neue Ressource), `HELP_STEPS` und die Texte nachführen.
 - Titel der Einstellungsseiten (Wunsch von Marko): Jeder Bereich unter «Einstellungen» hat
-  oben einen Titel (`.cb-view__title`, `settingsTitle`, Texte in
+  oben einen Titel (`.cb-title`, `settingsTitle`, Texte in
   `MSC.classBook.settingsTitles.<Ressource>`, z. B. «Stundenplan bearbeiten», «Schuljahre
   verwalten»; `lesson` und `security` gehören dazu). Ein neuer Bereich braucht dort einen Text.
 - Einstellungen: Schuljahr, Ferien, Lektionsraster, Fächer, Klassenräume (Raumeditor: Pulte
@@ -489,7 +489,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Kleine Bildschirme, Bedienelemente (unter 48 rem, Wunsch von Marko): Knöpfe und
   Formularfelder sind kompakter (Mindesthöhe 2.125 rem statt 2.5 bzw. 2.75 rem in der
   Navigation, weniger Innenabstand, Schrift 0.875 × `--cb-rem`, Abstand in der Navigation
-  0.375 rem, Angabe zur Woche 1.125 × `--cb-rem`). Ein Block am Ende von `class-book.scss`;
+  0.375 rem, Angabe zur Woche 1.125 × `--cb-rem`). Die Teildatei `_compact.scss`, immer die letzte;
   neue Regeln für Knöpfe und Felder mit höherer Spezifität dort nachziehen.
 - Kopfzeile der App (`.cb-header`, nur solange die Seitenleiste nicht angedockt ist): hebt
   sich vom Inhalt ab, mit feiner Linie darunter (`--cb-line`) und 1.5 × `--cb-gap` Abstand zur
@@ -497,7 +497,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Einstellungen → Profileinstellungen (hiess bis 12.12.2026 «Sicherheit», von Marko umbenannt;
   im Code weiterhin `security`: Label `MSC.classBook.security`, `resource === 'security'`,
   `.cb-security__*`; Wunsch von Marko): je eine Karte für Benutzername,
-  E-Mail-Adresse, Zwei-Faktor-Authentifizierung und «Konto löschen» (`.cb-security__card`, Titel in der
+  E-Mail-Adresse, Zwei-Faktor-Authentifizierung und «Konto löschen» (`.cb-card.cb-security__card`, Titel in der
   Karte, Zustand der 2FA als Pille, Teile mit Linie getrennt: `.cb-security__part`). Die
   Karten stehen nebeneinander, wo Platz ist, sonst untereinander (`.cb-security__grid`:
   höchstens 3 CSS-Spalten ab 21 rem statt Grid, damit unter kurzen Karten keine Lücke entsteht, wenn
@@ -807,7 +807,29 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
 - `contao/templates/twig/content_element/class_book.html.twig`: enthält das Vue-Template.
   Vue-Delimiter sind `[[ ]]`, Texte kommen über `MSC.classBook.*` (Domain `contao_default`).
 - `assets/js/class-book.js`: Vue-App (globales `Vue`, kein Build-Schritt für den Code).
-  `assets/styles/class-book.scss`: Styles, Präfix `cb-`.
+- Styles als Baukasten (Wunsch von Marko, 12.12.2026; vorher eine Datei mit 3900 Zeilen), Präfix
+  `cb-`. `assets/styles/class-book.scss` bindet nur Teildateien ein (`@use`), in dieser
+  Reihenfolge, die zählt, weil spätere Regeln gleicher Spezifität gewinnen:
+  - `abstracts/_variables.scss` (Sass-Variablen), `base/` (Schrift, Tokens auf `.cb-app`,
+    Barrierefreiheit).
+  - `components/`: Bausteine, die jede Ansicht verwendet. `title` (`.cb-title`, `--section`
+    für Dialoge und Abschnitte, `--card` für Karten), `card` (`.cb-card` mit Schatten,
+    `--line` mit Linie, `--compact`, `--danger`), `pill` (`.cb-pill`, `--small`, `--accent`,
+    `--on`), `number` (`.cb-number` im Kreis, `--large`, `--solid`), `button`, `icon`,
+    `message`, `form`, `table`, `dialog`, `avatar`.
+  - `layout/` (Kopfzeile, Seitenleiste, Footer, Standalone), `views/` (eine Datei pro
+    Ansicht), `_print.scss`, zuletzt `_compact.scss`.
+  - Regel: Neues nimmt zuerst einen Baustein. Eine Ansicht ergänzt nur, was an ihr besonders
+    ist (Abstände, Anordnung), und definiert keine eigenen Titel, Karten, Pillen oder
+    Dialogbreiten. Im Template stehen Baustein und Ansicht nebeneinander
+    (`class="cb-card cb-card--line cb-security__card"`). Fehlt ein Baustein, kommt er nach
+    `components/`. Radien nur über `--cb-radius…`, nie in Pixeln.
+  - Noch nicht umgestellt: Login, Registrierung und rechtliche Seiten (`.cb-login__*`,
+    `.cb-legal`), die Karten der Tagesansicht (`.cb-slotcard`) und das Etikett
+    `.cb-period-detail`.
+  - Prüfung nach Umbauten am CSS: Vorher-Nachher-Screenshots der Vorschau-Seiten Pixel für
+    Pixel vergleichen (headless Chrome, zwei Vorher-Läufe, um Seiten mit Zufall oder
+    Ladezustand zu erkennen).
 - `src/Security/AccessTokenManager.php`: signiertes Token (HMAC mit `kernel.secret`, 12 h
   gültig), gebunden an Mitglied und Inhaltselement. `ApiAuthenticator` prüft Header
   `X-Class-Book-Token` und dass das Token zum angemeldeten Mitglied gehört.

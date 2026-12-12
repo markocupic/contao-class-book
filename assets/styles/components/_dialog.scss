@@ -74,11 +74,8 @@
     }
 
     &__title {
-        margin: 0;
         // Room for the close button
         padding-right: 2.5rem;
-        font-size: calc(1.125 * var(--cb-rem));
-        font-weight: 700;
     }
 
     &__grid {

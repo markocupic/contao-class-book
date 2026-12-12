@@ -1,0 +1,26 @@
+// Titles: of a view, of a section or dialog, of a card
+//
+// <h2 class="cb-title">, <h2 class="cb-title cb-title--section">, <h3 class="cb-title cb-title--card">
+
+.cb-title {
+    margin: 0 0 var(--cb-gap);
+    font-size: calc(1.5 * var(--cb-rem));
+    font-weight: 800;
+    letter-spacing: -.02em;
+
+    // Title of a dialog or of a part of a view
+    &--section {
+        margin: 0;
+        font-size: calc(1.125 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+
+    // Title in a card
+    &--card {
+        margin: 0 0 .75rem;
+        font-size: calc(1.0625 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: 0;
+    }
+}

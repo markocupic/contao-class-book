@@ -325,7 +325,7 @@
             {# The app shows the class book of somebody else #}
             <p class="cb-notice cb-guestbar" v-if="guest" role="status">
                 <span class="cb-guestbar__text"><cb-icon name="switch"></cb-icon> [[ guestText ]]</span>
-                <span class="cb-security__state" v-if="readOnly">[[ labels.shareAccess.read ]]</span>
+                <span class="cb-pill" v-if="readOnly">[[ labels.shareAccess.read ]]</span>
                 <button type="button" class="cb-button" @click="switchBook(0)">[[ labels.shareBack ]]</button>
             </p>
             <p class="cb-notice cb-guestbar" v-if="shareGone" role="status">
@@ -369,7 +369,7 @@
                     </div>
 
                     {# Box: important entries and the birthdays of the next days #}
-                    <aside class="cb-important" v-if="week && importantItems.length">
+                    <aside class="cb-card cb-card--line cb-card--compact cb-important" v-if="week && importantItems.length">
                         <strong class="cb-important__title">[[ labels.importantTitle ]]</strong>
                         <ul>
                             <li v-for="item in importantItems" :key="item.key" :class="{'cb-important__today': item.days === 0}">
@@ -425,7 +425,7 @@
                                 </tr>
                                 <tr v-for="row in weekGrid" :key="row.period.id" :class="{'cb-timetable__row--empty': row.empty}">
                                     <th scope="row" class="cb-timetable__period">
-                                        <strong>[[ row.period.number ]]</strong>
+                                        <strong class="cb-number">[[ row.period.number ]]</strong>
                                         <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
                                         <small class="cb-period-detail" v-if="row.period.details">[[ row.period.details ]]</small>
                                     </th>
@@ -491,7 +491,7 @@
                         <div class="cb-slotcard" v-for="slot in dayData.periods" :key="slot.key" :class="{'cb-slotcard--empty': slot.empty, 'cb-drop': isDropSlot(day, slot.periodId)}" :data-cb-slot-date="day" :data-cb-slot-period="slot.periodId" @dragover="onDragOverSlot(day, slot.periodId, $event)" @drop.prevent="onDrop()">
                             <div class="cb-slotcard__head">
                                 <span class="cb-slotcard__time">
-                                    <strong>[[ slot.title ]]</strong>
+                                    <strong class="cb-number">[[ slot.title ]]</strong>
                                     <span>[[ slot.time ]]<small class="cb-period-detail" v-if="slot.detail">[[ slot.detail ]]</small></span>
                                 </span>
                                 <span class="cb-lesson" v-if="slot.lesson" :style="slot.lesson.style">
@@ -524,33 +524,33 @@
             {# First steps: what to set up in which order, for somebody who is new #}
             <section class="cb-view" role="main" tabindex="-1" v-if="view === 'help'">
                 <div class="cb-help">
-                    <h2 class="cb-help__title">[[ labels.help.title ]]</h2>
+                    <h2 class="cb-title cb-help__title">[[ labels.help.title ]]</h2>
                     <p class="cb-help__intro">[[ labels.help.intro ]]</p>
 
                     <ol class="cb-help__steps">
-                        <li class="cb-help__step" v-for="step in helpSteps" :key="step.resource" :class="{'cb-help__step--done': step.done}">
-                            <span class="cb-help__number" aria-hidden="true"><cb-icon name="check" v-if="step.done"></cb-icon><template v-else>[[ step.number ]]</template></span>
+                        <li class="cb-card cb-help__step" v-for="step in helpSteps" :key="step.resource">
+                            <span class="cb-number cb-number--large cb-help__number" :class="{'cb-number--solid': step.done}" aria-hidden="true"><cb-icon name="check" v-if="step.done"></cb-icon><template v-else>[[ step.number ]]</template></span>
                             <div class="cb-help__body">
-                                <h3 class="cb-help__name">
+                                <h3 class="cb-title cb-title--card cb-help__name">
                                     [[ step.title ]]
-                                    <span class="cb-help__badge" v-if="step.optional">[[ labels.help.optional ]]</span>
-                                    <span class="cb-help__badge cb-help__badge--done" v-if="step.done">[[ labels.help.done ]] ([[ step.count ]])</span>
+                                    <span class="cb-pill cb-pill--small" v-if="step.optional">[[ labels.help.optional ]]</span>
+                                    <span class="cb-pill cb-pill--small cb-pill--accent" v-if="step.done">[[ labels.help.done ]] ([[ step.count ]])</span>
                                 </h3>
                                 <p class="cb-help__text">[[ step.text ]]</p>
                             </div>
                             <button type="button" class="cb-button" @click="openHelpStep(step)">[[ labels.help.open ]]</button>
                         </li>
-                        <li class="cb-help__step cb-help__step--go">
-                            <span class="cb-help__number" aria-hidden="true"><cb-icon name="week"></cb-icon></span>
+                        <li class="cb-card cb-help__step">
+                            <span class="cb-number cb-number--large cb-number--solid cb-help__number" aria-hidden="true"><cb-icon name="week"></cb-icon></span>
                             <div class="cb-help__body">
-                                <h3 class="cb-help__name">[[ labels.help.goTitle ]]</h3>
+                                <h3 class="cb-title cb-title--card cb-help__name">[[ labels.help.goTitle ]]</h3>
                                 <p class="cb-help__text">[[ labels.help.goText ]]</p>
                             </div>
                             <button type="button" class="cb-button cb-button--primary" @click="showWeek()">[[ labels.help.goButton ]]</button>
                         </li>
                     </ol>
 
-                    <h3 class="cb-help__subtitle">[[ labels.help.tipsTitle ]]</h3>
+                    <h3 class="cb-title cb-title--section cb-help__subtitle">[[ labels.help.tipsTitle ]]</h3>
                     <ul class="cb-help__tips">
                         <li v-for="tip in labels.help.tips" :key="tip">[[ tip ]]</li>
                     </ul>
@@ -617,7 +617,7 @@
                         <div class="cb-groups__sheet" aria-live="polite">
                             <p class="cb-groups__sheet-title"><strong>[[ groupSheet.title ]]</strong> <span>[[ groupSheet.date ]]</span></p>
                             <div class="cb-groups__result">
-                                <div class="cb-groups__card" v-for="(members, index) in groupTool.result" :key="index">
+                                <div class="cb-card cb-card--line cb-card--compact cb-groups__card" v-for="(members, index) in groupTool.result" :key="index">
                                     <strong>[[ labels.groupsGroup ]] [[ index + 1 ]]</strong>
                                     <ul>
                                         <li v-for="student in members" :key="student.id">[[ student.firstname ]] [[ student.lastname ]]</li>
@@ -719,7 +719,7 @@
             {# Settings: master data #}
             <section class="cb-view" role="main" tabindex="-1" v-if="view === 'settings'">
                 {# The title of the section, e.g. "Edit the timetable" #}
-                <h2 class="cb-view__title" v-if="master && settingsTitle">[[ settingsTitle ]]</h2>
+                <h2 class="cb-title" v-if="master && settingsTitle">[[ settingsTitle ]]</h2>
 
                 {# Security: two-factor authentication of the member #}
                 <div class="cb-security" v-if="master && resource === 'security'">
@@ -728,8 +728,8 @@
                     {# One card per subject, side by side where there is room #}
                     <div class="cb-security__grid" v-else>
                         {# The picture of the member, shown instead of the user icon. Only if a folder is chosen at the element #}
-                        <section class="cb-security__card" v-if="config.avatar && config.avatar.enabled">
-                            <h3 class="cb-security__title">[[ labels.avatarTitle ]]</h3>
+                        <section class="cb-card cb-card--line cb-security__card" v-if="config.avatar && config.avatar.enabled">
+                            <h3 class="cb-title cb-title--card cb-security__title">[[ labels.avatarTitle ]]</h3>
                             <p class="cb-security__text">[[ labels.avatarExplain ]]</p>
                             <div class="cb-uploader" :class="{'cb-uploader--over': avatar.over, 'cb-uploader--busy': avatar.busy}" @dragenter.prevent="avatar.over = true" @dragover.prevent="avatar.over = true" @dragleave="avatar.over = false" @drop.prevent="onAvatarDrop($event)">
                                 <span class="cb-uploader__preview">
@@ -753,8 +753,8 @@
                         </section>
 
                         {# The user name of the member, with the rules of Contao #}
-                        <section class="cb-security__card">
-                            <h3 class="cb-security__title">[[ labels.usernameTitle ]]</h3>
+                        <section class="cb-card cb-card--line cb-security__card">
+                            <h3 class="cb-title cb-title--card cb-security__title">[[ labels.usernameTitle ]]</h3>
                             <form class="cb-security__username" @submit.prevent="saveUsername()">
                                 <p class="cb-security__text">[[ labels.usernameExplain ]]</p>
                                 <div class="cb-field" :class="{'cb-field--error': username.error}">
@@ -770,8 +770,8 @@
                         </section>
 
                         {# The e-mail address: the new one only counts after the link in the e-mail was opened #}
-                        <section class="cb-security__card">
-                            <h3 class="cb-security__title">[[ labels.emailTitle ]]</h3>
+                        <section class="cb-card cb-card--line cb-security__card">
+                            <h3 class="cb-title cb-title--card cb-security__title">[[ labels.emailTitle ]]</h3>
                             <p class="cb-security__text">[[ labels.emailCurrent ]] <strong class="cb-security__value">[[ config.member.email ]]</strong></p>
                             <p class="cb-notice" v-if="email.sent" role="status">[[ emailSent ]]</p>
                             <button type="button" class="cb-button" v-if="!email.open" @click="openEmail()">[[ labels.emailChange ]]</button>
@@ -794,10 +794,10 @@
                             </form>
                         </section>
 
-                        <section class="cb-security__card">
-                            <h3 class="cb-security__title">
+                        <section class="cb-card cb-card--line cb-security__card">
+                            <h3 class="cb-title cb-title--card cb-security__title">
                                 [[ labels.twoFactorTitle ]]
-                                <span class="cb-security__state" :class="{'cb-security__state--on': security.status.enabled}">[[ security.status.enabled ? labels.twoFactorEnabled : labels.twoFactorDisabled ]]</span>
+                                <span class="cb-pill" :class="{'cb-pill--on': security.status.enabled}">[[ security.status.enabled ? labels.twoFactorEnabled : labels.twoFactorDisabled ]]</span>
                             </h3>
 
                             {# Not enabled #}
@@ -854,14 +854,14 @@
                         </section>
 
                         {# Share the class book with other members, confirmed with the password #}
-                        <section class="cb-security__card">
-                            <h3 class="cb-security__title">[[ labels.shareTitle ]]</h3>
+                        <section class="cb-card cb-card--line cb-security__card">
+                            <h3 class="cb-title cb-title--card cb-security__title">[[ labels.shareTitle ]]</h3>
                             <p class="cb-security__text">[[ labels.shareExplain ]]</p>
                             <p class="cb-notice" v-if="share.saved" role="status">[[ shareSaved ]]</p>
                             <ul class="cb-shares" v-if="shares.granted.length > 0">
                                 <li v-for="item in shares.granted" :key="item.id">
                                     <span class="cb-shares__name">[[ item.email ]]</span>
-                                    <span class="cb-security__state" :class="{'cb-security__state--on': item.access === 'write'}">[[ accessLabel(item.access) ]]</span>
+                                    <span class="cb-pill" :class="{'cb-pill--on': item.access === 'write'}">[[ accessLabel(item.access) ]]</span>
                                     <button type="button" class="cb-button cb-button--icon cb-button--delete" :title="labels.shareRevoke" :aria-label="labels.shareRevoke" @click="askDelete(shareName(item), () => deleteShare(item))"><cb-icon name="delete"></cb-icon></button>
                                 </li>
                             </ul>
@@ -893,7 +893,7 @@
                                 <ul class="cb-shares">
                                     <li v-for="item in shares.received" :key="item.id">
                                         <span class="cb-shares__name">[[ item.name ]]</span>
-                                        <span class="cb-security__state" :class="{'cb-security__state--on': item.access === 'write'}">[[ accessLabel(item.access) ]]</span>
+                                        <span class="cb-pill" :class="{'cb-pill--on': item.access === 'write'}">[[ accessLabel(item.access) ]]</span>
                                         <button type="button" class="cb-button cb-button--icon" :title="labels.shareOpen" :aria-label="labels.shareOpen" @click="switchBook(item.owner)"><cb-icon name="switch"></cb-icon></button>
                                         <button type="button" class="cb-button cb-button--icon cb-button--delete" :title="labels.shareLeave" :aria-label="labels.shareLeave" @click="askDelete(shareName(item), () => deleteShare(item))"><cb-icon name="delete"></cb-icon></button>
                                     </li>
@@ -902,8 +902,8 @@
                         </section>
 
                         {# Delete the account with all data, confirmed with the password #}
-                        <section class="cb-security__card cb-security__card--danger">
-                            <h3 class="cb-security__title">[[ labels.accountDeleteTitle ]]</h3>
+                        <section class="cb-card cb-card--line cb-card--danger cb-security__card">
+                            <h3 class="cb-title cb-title--card cb-security__title">[[ labels.accountDeleteTitle ]]</h3>
                             <p class="cb-security__text">[[ labels.accountDeleteExplain ]]</p>
                             <button type="button" class="cb-button cb-button--danger-solid" v-if="!account.confirm" @click="account.confirm = true">[[ labels.accountDelete ]]</button>
                             <form v-else @submit.prevent="deleteAccount()">
@@ -949,7 +949,7 @@
                                 <tbody>
                                     <tr v-for="row in editorGrid" :key="row.period.id">
                                         <th scope="row" class="cb-timetable__period">
-                                            <strong>[[ row.period.number ]]</strong>
+                                            <strong class="cb-number">[[ row.period.number ]]</strong>
                                             <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
                                         <small class="cb-period-detail" v-if="row.period.details">[[ row.period.details ]]</small>
                                         </th>
@@ -1043,7 +1043,7 @@
                     <div :class="{'cb-overlay': formModal}" v-if="form">
                     <form :class="['cb-form', {'cb-dialog cb-dialog--form': formModal}]" :role="formModal ? 'dialog' : null" :aria-modal="formModal ? 'true' : null" :aria-labelledby="formModal ? 'cb-record-title' : null" @submit.prevent="saveRecord()" novalidate>
                         <button type="button" class="cb-dialog__close" v-if="formModal" @click="form = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                        <h2 class="cb-dialog__title" id="cb-record-title" v-if="formModal">[[ formTitle ]]</h2>
+                        <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-record-title" v-if="formModal">[[ formTitle ]]</h2>
                         <div class="cb-field" v-for="(field, name) in visibleFields" :key="name" :class="{'cb-field--error': form.errors[name]}">
                             <label :for="'cb-field-' + name">[[ labels.fields[name] ]]</label>
                             <select v-if="field.type === 'reference'" :id="'cb-field-' + name" v-model="form.data[name]">
@@ -1155,7 +1155,7 @@
             <div class="cb-overlay" v-if="entryForm">
                 <form class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="cb-entry-title" @submit.prevent="saveEntry()" novalidate>
                     <button type="button" class="cb-dialog__close" @click="closeEntry()" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                    <h2 class="cb-dialog__title" id="cb-entry-title">[[ entryForm.id ? labels.editEntry : labels.newEntry ]]</h2>
+                    <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-entry-title">[[ entryForm.id ? labels.editEntry : labels.newEntry ]]</h2>
 
                     <div class="cb-dialog__grid">
                         <div class="cb-field" :class="{'cb-field--error': entryForm.errors.type}">
@@ -1229,7 +1229,7 @@
             <div class="cb-overlay" v-if="lessonForm && view === 'settings'">
                 <form class="cb-dialog cb-dialog--lesson" role="dialog" aria-modal="true" aria-labelledby="cb-lesson-title" @submit.prevent="saveLesson()" novalidate>
                     <button type="button" class="cb-dialog__close" @click="lessonForm = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                    <h2 class="cb-dialog__title" id="cb-lesson-title">[[ lessonForm.id ? labels.editLesson : labels.newLesson ]]</h2>
+                    <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-lesson-title">[[ lessonForm.id ? labels.editLesson : labels.newLesson ]]</h2>
                     <p class="cb-dialog__lead">
                         [[ slotLabel(lessonForm.weekday, lessonForm.period) ]]
                         <span class="cb-field__error" v-if="lessonForm.errors.period">[[ lessonError('period') ]]</span>
@@ -1275,7 +1275,7 @@
             <div class="cb-overlay" v-if="openEntries && !entryForm">
                 <div class="cb-dialog" role="dialog" aria-modal="true" aria-labelledby="cb-open-title">
                     <button type="button" class="cb-dialog__close" @click="openEntries = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                    <h2 class="cb-dialog__title" id="cb-open-title">[[ labels.openTitle ]]</h2>
+                    <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-open-title">[[ labels.openTitle ]]</h2>
                     <p class="cb-message" v-if="!openEntries.length">[[ labels.noOpenEntries ]]</p>
                     <ul class="cb-open" v-else>
                         <li v-for="entry in openEntries" :key="entry.id">
@@ -1292,7 +1292,7 @@
             <div class="cb-overlay" v-if="search && !entryForm">
                 <div class="cb-dialog cb-dialog--search" role="dialog" aria-modal="true" aria-labelledby="cb-search-title">
                     <button type="button" class="cb-dialog__close" @click="search = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                    <h2 class="cb-dialog__title" id="cb-search-title">[[ labels.searchTitle ]]</h2>
+                    <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-search-title">[[ labels.searchTitle ]]</h2>
                     <form class="cb-search__form" role="search" @submit.prevent="runSearch()">
                         <div class="cb-field cb-search__query">
                             <label for="cb-search-query">[[ labels.searchQuery ]]</label>
@@ -1329,7 +1329,7 @@
             <div class="cb-overlay cb-overlay--confirm" v-if="confirm">
                 <div class="cb-dialog cb-dialog--confirm" role="alertdialog" aria-modal="true" aria-labelledby="cb-confirm-title" aria-describedby="cb-confirm-text">
                     <button type="button" class="cb-dialog__close" @click="confirm = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                    <h2 class="cb-dialog__title" id="cb-confirm-title">[[ labels.confirmDeleteTitle ]]</h2>
+                    <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-confirm-title">[[ labels.confirmDeleteTitle ]]</h2>
                     <p class="cb-dialog__lead" id="cb-confirm-text">[[ confirmText ]]</p>
                     {# A school year: what goes with it, or why it cannot be deleted #}
                     <ul class="cb-confirm__list" v-if="confirm.lines && confirm.lines.length > 0">

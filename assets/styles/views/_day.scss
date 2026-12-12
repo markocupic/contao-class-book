@@ -95,20 +95,6 @@
         }
     }
 
-    // The number of the period in a circle, as in the week view (not "Ganzer Tag")
-    &:not(#{&}--day) &__time strong {
-        display: flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 1.875rem;
-        height: 1.875rem;
-        border-radius: 50%;
-        background: var(--cb-accent-soft);
-        color: var(--cb-accent);
-        font-weight: 800;
-    }
-
     .cb-lesson {
         flex: 1;
         min-width: 0;
