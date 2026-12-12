@@ -189,8 +189,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Klick in die Zelle legt einen Eintrag an. Tagesgebundene Einträge stehen in einer Zeile
   über dem Raster. Zeilenhöhe (Wunsch von Marko): Zeilen mit Inhalt (mindestens eine Lektion
   oder ein Eintrag in der Zeile) haben eine Mindesthöhe von 5 rem, «Ganzer Tag» 3.25 rem;
-  Zeilen ganz ohne Inhalt (`.cb-timetable__row--empty`, `row.empty` bzw. `dayRowEmpty`) sind
-  nur 1.75 rem hoch, Lektionsnummer und Zeit stehen dort auf einer Zeile.
+  Zeilen ganz ohne Inhalt (`.cb-timetable__row--empty`, `row.empty` bzw. `dayRowEmpty`) haben
+  keine Mindesthöhe: Sie sind so hoch wie Nummer, Zeit und Details, die auch dort
+  untereinander stehen (Wunsch von Marko am 12.12.2026; auf einer Zeile sah es nicht gut aus).
   Spaltenbreite (Wunsch von Marko): Ein Slot ist mindestens 180 px breit (`--cb-slot-min`,
   11.25 rem), in Wochenansicht und Stundenplan-Editor; die Spalte der Lektionszeiten bleibt
   6 rem. Weil die Tabelle `table-layout: fixed` hat, steht die Mindestbreite an der Tabelle

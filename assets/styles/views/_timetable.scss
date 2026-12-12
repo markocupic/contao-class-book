@@ -125,30 +125,11 @@
             border-radius: var(--cb-radius-sm);
         }
 
-        // Number and time on one line
+        // Number, time and details stand below each other as in every other row (wish
+        // of Marko): the row is as high as these three lines, the cells stay empty
         .cb-timetable__period {
-            padding-top: .125rem;
-            padding-bottom: .125rem;
-            white-space: nowrap;
-
-            strong,
-            span {
-                display: inline;
-            }
-
-            span {
-                margin-top: 0;
-            }
-        }
-
-        // The circle is smaller here and stands in the line of the time
-        .cb-timetable__period .cb-number {
-            display: inline-flex;
-            width: 1.5rem;
-            height: 1.5rem;
-            margin-right: .375rem;
-            font-size: calc(.8125 * var(--cb-rem));
-            vertical-align: middle;
+            padding-top: .25rem;
+            padding-bottom: .25rem;
         }
     }
 
@@ -306,8 +287,3 @@
     white-space: normal;
 }
 
-// In a row without content number and time stand on one line: the label keeps its own
-// line below them and may wrap, the column is narrow
-.cb-timetable__row--empty .cb-period-detail {
-    margin-top: .125rem;
-}
