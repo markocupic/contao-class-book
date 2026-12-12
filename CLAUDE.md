@@ -315,8 +315,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   im Formular unter der Liste (`formModal`, `MODAL_FORMS`: zuerst nur `student`, seit
   12.12.2026 auch `schoolYear`, `holiday`, `period`, `subject`, `group`; nicht `classroom`,
   weil der Raumeditor die Breite der Seite braucht; Texte `<Ressource>Add|New|Edit`,
-  `formAddLabel`, `formTitle`; alle Formulardialoge sind gleich breit, 36 rem wie `.cb-dialog`
-  (Wunsch von Marko; der Dialog der Klassen und Lerngruppen war kurz 52 rem breit); dasselbe Formular mit
+  `formAddLabel`, `formTitle`; alle Dialoge sind gleich breit, höchstens 44 rem (`.cb-dialog`, Wunsch von
+  Marko, vorher 36 rem, Suche 44, Klassen und Lerngruppen kurz 52); nur «Löschen bestätigen»
+  bleibt bei 26 rem; dasselbe Formular mit
   `.cb-overlay` und `.cb-dialog--form`, schliesst mit X oder Escape, kein «Abbrechen»). Der
   Knopf «Schülerin oder Schüler hinzufügen» steht über und unter der Liste. Die Knöpfe der
   Zuteilung heissen «Zu LG hinzufügen» und «Aus LG entfernen» (LG = Lerngruppe, im Label des
