@@ -430,3 +430,6 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['entryMoved'] = 'Entry moved:';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryPosition'] = 'position';
 $GLOBALS['TL_LANG']['MSC']['classBook']['fields']['details'] = 'Further details';
 $GLOBALS['TL_LANG']['MSC']['classBook']['fieldHints']['details'] = 'Optional. Marks the period, e.g. «lunch». Shown with the period in the week, the day and the timetable.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['periodAdd'] = 'Add a period';
+$GLOBALS['TL_LANG']['MSC']['classBook']['periodNew'] = 'Add a period';
+$GLOBALS['TL_LANG']['MSC']['classBook']['periodEdit'] = 'Edit the period';

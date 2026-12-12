@@ -601,6 +601,9 @@
     // The search starts that long after the last key and needs that many characters
     const SEARCH_DELAY = 300;
 
+    // The lists of the settings whose form is a dialog (labels: <resource>Add, …New, …Edit)
+    const MODAL_FORMS = ['student', 'period'];
+
     // What the Tab key can reach inside a dialog
     const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -897,9 +900,20 @@
                     return this.labels.emailSent.replace('%s', this.email.sent || '');
                 },
 
-                // The students are added and edited in a dialog, the other lists have their form below
+                // Students and the periods of the grid are added and edited in a dialog, the
+                // other lists have their form below
                 formModal() {
-                    return 'student' === this.resource;
+                    return MODAL_FORMS.includes(this.resource);
+                },
+
+                // The button that opens the dialog, e.g. "Add a period"
+                formAddLabel() {
+                    return this.labels[this.resource + 'Add'] || this.labels.add;
+                },
+
+                // The title of the dialog
+                formTitle() {
+                    return this.labels[this.resource + (this.form && this.form.id ? 'Edit' : 'New')] || '';
                 },
 
                 // The records of the open list as shown: sorted, the students of one home class only

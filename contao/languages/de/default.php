@@ -430,3 +430,6 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['entryMoved'] = 'Eintrag verschoben:';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryPosition'] = 'Position';
 $GLOBALS['TL_LANG']['MSC']['classBook']['fields']['details'] = 'Weitere Details';
 $GLOBALS['TL_LANG']['MSC']['classBook']['fieldHints']['details'] = 'Freiwillig. Kennzeichnet die Lektion, z. B. «Mittag». Erscheint in Woche, Tag und Stundenplan bei der Lektion.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['periodAdd'] = 'Lektion hinzufügen';
+$GLOBALS['TL_LANG']['MSC']['classBook']['periodNew'] = 'Lektion hinzufügen';
+$GLOBALS['TL_LANG']['MSC']['classBook']['periodEdit'] = 'Lektion bearbeiten';
