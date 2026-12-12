@@ -601,6 +601,9 @@
     // The search starts that long after the last key and needs that many characters
     const SEARCH_DELAY = 300;
 
+    // The fixed weekdays leave the timetable when this much of it (pixels) is left
+    const STICKY_HEAD_REST = 96;
+
     // The browser scales the picture of the member down before the upload: neither its
     // width nor its height is larger than this (pixels, wish of Marko)
     const AVATAR_SIZE = 500;
@@ -768,6 +771,8 @@
                     // The user name (settings, security): the value of the field, its error and whether it was saved
                     username: {value: config.member.username, error: null, saved: false},
                     avatar: {busy: false, over: false, error: null, saved: false},
+                    // The second level of the settings in the side bar can be folded
+                    settingsOpen: true,
 
                     // The order of the lists in the settings: {resource: [{field, desc}]}
                     sort: readSort(),
@@ -807,6 +812,11 @@
 
             computed: {
                 // The label of the theme button: the theme it switches to
+                // The sections of the settings are shown below "Settings" in the side bar
+                settingsShown() {
+                    return 'settings' === this.view && this.settingsOpen;
+                },
+
                 // The picture of the logged in member, or null: then the user icon is shown
                 avatarUrl() {
                     return (this.config.avatar && this.config.avatar.url) || null;
@@ -1364,6 +1374,11 @@
                 applyTheme(element, this.theme);
             },
 
+            // The timetable can have changed its height or have been replaced
+            updated() {
+                this.updateStickyHead();
+            },
+
             mounted() {
                 // The entry that is touched or moved with a finger, see onTouchStart(). Not reactive
                 this.touch = null;
@@ -1373,6 +1388,21 @@
 
                 // Refresh of the week in the background, see refreshWeek(). Not reactive
                 this.refresh = {activity: Date.now(), loaded: Date.now(), busy: false, stopped: false};
+
+                // The weekdays stay at the top of the window while the timetable is scrolled
+                let headFrame = 0;
+
+                const onScroll = () => {
+                    if (!headFrame) {
+                        headFrame = window.requestAnimationFrame(() => {
+                            headFrame = 0;
+                            this.updateStickyHead();
+                        });
+                    }
+                };
+
+                window.addEventListener('scroll', onScroll, {passive: true});
+                window.addEventListener('resize', onScroll, {passive: true});
 
                 element.addEventListener('touchstart', (event) => this.onSwipeStart(event), {passive: true});
                 element.addEventListener('touchend', (event) => this.onSwipeEnd(event), {passive: true});
@@ -2126,6 +2156,19 @@
                     }, {once: true});
 
                     window.print();
+                },
+
+                // "Settings" in the side bar: opens the settings, a second click folds its
+                // second level, the next one unfolds it again
+                toggleSettings() {
+                    if ('settings' !== this.view) {
+                        this.settingsOpen = true;
+                        this.showSettings();
+
+                        return;
+                    }
+
+                    this.settingsOpen = !this.settingsOpen;
                 },
 
                 showSettings() {
@@ -3454,6 +3497,38 @@
                         if (current) {
                             current.focus();
                         }
+                    });
+                },
+
+                /**
+                 * Keeps the head of the timetables (the weekdays) at the top of the window
+                 * while the page is scrolled down, as long as a part of the table is visible.
+                 *
+                 * "position: sticky" does not work here: the table stands in a container that
+                 * scrolls sideways, and a sticky element sticks to that container, not to the
+                 * window. So the head cells are moved down by the distance the table has left
+                 * the window (--cb-head-shift, see .cb-timetable in the stylesheet).
+                 */
+                updateStickyHead() {
+                    element.querySelectorAll('.cb-timetable').forEach((table) => {
+                        const head = table.tHead;
+
+                        if (!head) {
+                            return;
+                        }
+
+                        const rect = table.getBoundingClientRect();
+                        // Not further than the last row, of which a part stays visible
+                        const limit = rect.height - head.offsetHeight - STICKY_HEAD_REST;
+                        const shift = Math.round(Math.max(0, Math.min(-rect.top, limit)));
+
+                        if (shift === (table.cbHeadShift || 0)) {
+                            return;
+                        }
+
+                        table.cbHeadShift = shift;
+                        table.style.setProperty('--cb-head-shift', shift + 'px');
+                        table.classList.toggle('cb-timetable--stuck', shift > 0);
                     });
                 },
 

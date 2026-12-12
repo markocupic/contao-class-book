@@ -260,9 +260,9 @@
                     <button type="button" class="cb-side__item" :class="{'cb-side__item--active': view === 'seating'}" :aria-current="view === 'seating' ? 'page' : null" @click="showSeating()"><span class="cb-side__icon"><cb-icon name="seating"></cb-icon></span><span class="cb-side__text">[[ labels.viewSeating ]]</span></button>
 
                     <p class="cb-side__label">[[ labels.navManage ]]</p>
-                    {# The second level stands directly below its parent. The panel stays open, so that one of them can be chosen #}
-                    <button type="button" class="cb-side__item" :class="{'cb-side__item--open': view === 'settings'}" :aria-expanded="view === 'settings' ? 'true' : 'false'" data-cb-nav-keep @click="showSettings()"><span class="cb-side__icon"><cb-icon name="settings"></cb-icon></span><span class="cb-side__text">[[ labels.viewSettings ]]</span><cb-icon name="chevron" class="cb-side__chevron"></cb-icon></button>
-                    <div class="cb-side__sub" v-if="view === 'settings' && master">
+                    {# The second level stands directly below its parent and can be folded. The panel stays open, so that one of them can be chosen #}
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--open': settingsShown, 'cb-side__item--active': view === 'settings' && !settingsShown}" :aria-expanded="settingsShown ? 'true' : 'false'" data-cb-nav-keep @click="toggleSettings()"><span class="cb-side__icon"><cb-icon name="settings"></cb-icon></span><span class="cb-side__text">[[ labels.viewSettings ]]</span><cb-icon name="chevron" class="cb-side__chevron"></cb-icon></button>
+                    <div class="cb-side__sub" v-if="settingsShown && master">
                         <button type="button" class="cb-side__subitem" v-for="name in resourceNames" :key="name" :class="{'cb-side__subitem--active': name === resource}" :aria-current="name === resource ? 'page' : null" @click="selectResource(name)">[[ labels.resources[name] ]]</button>
                         <button type="button" class="cb-side__subitem" :class="{'cb-side__subitem--active': resource === 'lesson'}" :aria-current="resource === 'lesson' ? 'page' : null" @click="selectResource('lesson')">[[ labels.timetable ]]</button>
                         <button type="button" class="cb-side__subitem" v-if="!guest" :class="{'cb-side__subitem--active': resource === 'security'}" :aria-current="resource === 'security' ? 'page' : null" @click="selectResource('security')">[[ labels.security ]]</button>

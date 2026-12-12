@@ -195,6 +195,14 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   «Ganzer Tag» (Ferien, Geburtstage, Einträge ohne Lektion) als Spalte rechts neben den Lektionen,
   darunter oberhalb. Unter 640 px Breite die Startansicht.
   Ein Klick auf einen Wochentag im Kopf des Wochenrasters öffnet den Tag.
+- Wochentage fixiert (Wunsch von Marko): Beim Scrollen nach unten bleibt der Kopf des
+  Wochenrasters und des Stundenplan-Editors am oberen Fensterrand stehen, bis vom Raster nur
+  noch ein Rest (`STICKY_HEAD_REST`, 96 px) sichtbar ist. `position: sticky` geht nicht, weil
+  die Tabelle in einem seitwärts scrollenden Rahmen steht (`.cb-scroll`): `updateStickyHead()`
+  (bei `scroll`, `resize` und im `updated`-Hook, über `requestAnimationFrame`) setzt
+  `--cb-head-shift` an der Tabelle und die Klasse `.cb-timetable--stuck`; die Kopfzellen
+  verschieben sich per `transform` und decken mit der Hintergrundfarbe der App ab, was
+  darunter durchscrollt. Seitwärts scrollen sie mit dem Raster mit.
 - Wochenende: Der Knopf «Sa/So» in der Wochenansicht blendet Samstag und Sonntag ein oder aus
   (Vorgabe aus, Wahl in `localStorage` `cb-weekend`). Ausgeblendet zeigt der Knopf die Anzahl
   Einträge und Geburtstage der ausgeblendeten Tage. Die Tagesansicht zeigt immer alle sieben Tage.
@@ -436,8 +444,10 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   - Zweite Ebene direkt unter dem Elternpunkt: Die Bereiche der Einstellungen (Schuljahre …
     Stundenplan, Sicherheit) stehen eingerückt an einer Linie unter «Einstellungen»
     (`.cb-side__sub`, `.cb-side__subitem`), sobald die Einstellungen offen sind (`view ===
-    'settings'` und `master` geladen); der Pfeil (`chevron`) dreht sich. `.cb-subtabs` gibt es
-    nicht mehr.
+    'settings'` und `master` geladen); der Pfeil (`chevron`) dreht sich. Ein weiterer Klick auf
+    «Einstellungen» klappt die zweite Ebene ein und wieder aus (`settingsOpen`,
+    `toggleSettings()`, `settingsShown`; eingeklappt ist «Einstellungen» selbst als aktiv
+    markiert). `.cb-subtabs` gibt es nicht mehr.
   - Sehr grosse Bildschirme (ab `$cb-side-docked`, 90 rem, nur im Standalone-Modus, weil die
     App dort die Seite besitzt): Die Leiste ist als Karte links angedockt und immer offen
     (`--cb-side-docked-width`, 17 rem; `.cb-app--standalone` erhält links entsprechend Rand).

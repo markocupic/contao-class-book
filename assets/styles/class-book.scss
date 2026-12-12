@@ -1033,6 +1033,18 @@ $cb-side-docked: 90rem;
         text-align: left;
     }
 
+    // The weekdays stay at the top of the window while the page is scrolled down (wish of
+    // Marko). The script sets --cb-head-shift, see updateStickyHead(). They cover what
+    // scrolls below them, including the gaps between the cells
+    &--stuck thead th {
+        position: relative;
+        z-index: 3;
+        padding-bottom: .375rem;
+        background: var(--cb-bg);
+        box-shadow: 0 0 0 .5rem var(--cb-bg), 0 1px 0 .5rem var(--cb-line);
+        transform: translateY(var(--cb-head-shift, 0));
+    }
+
     &__period {
         width: 6rem;
         font-weight: 400;
