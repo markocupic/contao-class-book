@@ -420,3 +420,6 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['avatarSaved'] = 'Gespeichert';
 $GLOBALS['TL_LANG']['MSC']['classBook']['avatarBusy'] = 'Bild wird hochgeladen …';
 $GLOBALS['TL_LANG']['MSC']['classBook']['errors']['avatarType'] = 'Diese Datei kann nicht als Bild gelesen werden. Erlaubt sind JPEG, PNG und WebP.';
 $GLOBALS['TL_LANG']['MSC']['classBook']['errors']['avatarTooLarge'] = 'Das Bild ist zu gross.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['navTeaching'] = 'Unterricht';
+$GLOBALS['TL_LANG']['MSC']['classBook']['navTools'] = 'Werkzeuge';
+$GLOBALS['TL_LANG']['MSC']['classBook']['navManage'] = 'Verwaltung';

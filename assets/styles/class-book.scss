@@ -9,6 +9,9 @@
 $cb-bg-light: #eef1f8;
 $cb-bg-dark: #0e1116;
 
+// From this width on the side bar is docked (standalone only)
+$cb-side-docked: 90rem;
+
 @font-face {
     font-family: 'Plus Jakarta Sans Variable';
     font-style: normal;
@@ -83,6 +86,8 @@ $cb-bg-dark: #0e1116;
     // --cb-rem replaces 1rem in every font size (15px on a phone, 17px on a large screen).
     --cb-rem: clamp(.9375rem, .904rem + .1333vw, 1.0625rem);
     // The margin of the app at the sides, at the top and at the bottom
+    // The width of the docked side bar
+    --cb-side-docked-width: 17rem;
     --cb-pad: clamp(.75rem, .3rem + 2vw, 2.5rem);
     --cb-pad-top: clamp(1rem, .6rem + 1.5vw, 2rem);
     --cb-pad-bottom: clamp(1.5rem, 1rem + 2vw, 3rem);
@@ -173,7 +178,6 @@ $cb-bg-dark: #0e1116;
 
 .cb-header {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: .75rem 1rem;
     // The header stands apart from the view below it: a line and more room (wish of Marko)
@@ -181,15 +185,17 @@ $cb-bg-dark: #0e1116;
     padding-bottom: var(--cb-gap);
     border-bottom: 1px solid var(--cb-line);
 
-    // The navigation and the user menu sit at the right
-    .cb-tabs {
+    // The user menu sits at the right
+    .cb-user {
         margin-left: auto;
     }
 
     &__brand {
         display: flex;
+        flex: 1 1 auto;
         align-items: center;
         gap: .75rem;
+        min-width: 0;
 
         .cb-logo {
             width: 2.75rem;
@@ -301,183 +307,344 @@ $cb-bg-dark: #0e1116;
     }
 }
 
-.cb-tabs {
+// Main navigation (wish of Marko, rebuilt from scratch): a side bar with the logo, the
+// views in groups, the second level directly below its parent and the member at the
+// bottom. It is an off-canvas panel that slides in from the left; on very large screens
+// it is docked (see below)
+.cb-side {
+    --cb-side-width: 17rem;
+
+    position: fixed;
+    z-index: 41;
+    top: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .25rem;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(var(--cb-side-width), 86vw);
+    padding: 1rem .75rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: var(--cb-surface);
+    box-shadow: var(--cb-shadow);
+    scrollbar-width: thin;
+    // Closed: outside the screen and out of reach for the keyboard
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform .2s ease, visibility 0s linear .2s;
 
-    // Icons, the head with the close button, the user menu: only in the off-canvas panel
-    .cb-icon,
-    &__head,
-    &__user {
-        display: none;
+    &--open {
+        transform: none;
+        visibility: visible;
+        transition: transform .2s ease;
     }
-}
 
-// The button that opens the off-canvas navigation, and the shade behind the panel
-// (two classes, because the button shares the look of .cb-theme, which is defined later)
-.cb-theme.cb-nav-toggle,
-.cb-nav-backdrop {
-    display: none;
-}
+    &__head {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: .75rem;
+        padding: 0 .375rem .5rem;
 
-.cb-tab {
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    border: 0;
-    border-radius: var(--cb-radius);
-    background: transparent;
-    // The text colour, not the muted one: the main navigation should be easy to read
-    // (wish of Marko). The active tab stands out by its blue and its background
-    color: var(--cb-text);
-    font-size: inherit;
-    font-weight: 600;
-    line-height: 1.25;
-    cursor: pointer;
+        .cb-logo {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
 
-    &:hover {
+        // The close button sits in the flow here, not in the corner of a dialog
+        .cb-dialog__close {
+            position: static;
+            flex: none;
+            margin-left: auto;
+        }
+    }
+
+    &__title {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.25;
+
+        strong {
+            font-size: calc(1.25 * var(--cb-rem));
+            font-weight: 800;
+            letter-spacing: -.03em;
+        }
+
+        span {
+            overflow: hidden;
+            color: var(--cb-muted);
+            font-size: calc(.8125 * var(--cb-rem));
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &__nav {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: .125rem;
+    }
+
+    // The title of a group, with a line that fills the rest of the row
+    &__label {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin: 1.125rem 0 .375rem;
+        padding: 0 .625rem;
+        color: var(--cb-muted);
+        font-size: calc(.6875 * var(--cb-rem));
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+
+        &::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--cb-line);
+        }
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        width: 100%;
+        min-height: 2.75rem;
+        box-sizing: border-box;
+        padding: .25rem .75rem .25rem .375rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--cb-text);
+        font-size: calc(.9375 * var(--cb-rem));
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cb-surface-2);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: -2px;
+        }
+
+        // The view that is shown: a pill, its icon in a filled circle
+        &--active,
+        &--active:hover {
+            background: var(--cb-active);
+            color: var(--cb-on-active);
+        }
+
+        &--active .cb-side__icon {
+            background: var(--cb-primary);
+            color: var(--cb-on-primary);
+        }
+
+        // A parent whose second level is shown
+        &--open {
+            color: var(--cb-accent);
+        }
+
+        &--open .cb-side__chevron {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__icon {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.125rem;
+        height: 2.125rem;
+        border-radius: 50%;
+        color: var(--cb-muted);
+
+        .cb-icon {
+            width: 1.0625rem;
+            height: 1.0625rem;
+        }
+    }
+
+    &__item:hover &__icon,
+    &__item--open &__icon {
+        color: inherit;
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__chevron {
+        flex: none;
+        width: .75rem;
+        height: .75rem;
+        color: var(--cb-muted);
+        transition: transform .15s;
+    }
+
+    // The second level: directly below its parent, along a line that starts below its icon
+    &__sub {
+        display: flex;
+        flex-direction: column;
+        gap: .125rem;
+        margin: .125rem 0 .25rem 1.4375rem;
+        padding-left: .875rem;
+        border-left: 1px solid var(--cb-line);
+    }
+
+    &__subitem {
+        min-height: 2.25rem;
+        padding: .25rem .75rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--cb-muted);
+        font-size: calc(.875 * var(--cb-rem));
+        font-weight: 500;
+        line-height: 1.25;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cb-surface-2);
+            color: var(--cb-text);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: -2px;
+        }
+
+        &--active,
+        &--active:hover {
+            background: var(--cb-active);
+            color: var(--cb-on-active);
+            font-weight: 600;
+        }
+    }
+
+    // The member at the bottom: picture, name and what belongs to the account
+    &__user {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: .125rem;
+        margin-top: auto;
+        padding-top: 1.5rem;
+    }
+
+    &__member {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin: 0 0 .375rem;
+        padding: .625rem;
+        border: 1px solid var(--cb-line);
+        border-radius: var(--cb-radius);
         background: var(--cb-surface-2);
     }
 
-    &:focus-visible {
-        outline: 2px solid var(--cb-accent);
-        outline-offset: 1px;
+    &__avatar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--cb-brand);
+        color: #fff;
+
+        .cb-icon {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
     }
 
-    &--active,
-    &--active:hover {
-        background: var(--cb-active);
-        color: var(--cb-on-active);
-    }
-}
+    &__name {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.3;
 
-// Small screens (wish of Marko): the main navigation and the user menu are an off-canvas
-// panel that slides in from the left. The header shows the name and, at the right, the
-// menu button.
-@media (max-width: 47.99rem) {
-    .cb-theme.cb-nav-toggle {
-        display: inline-flex;
-    }
-
-    .cb-header {
-        flex-wrap: nowrap;
-
-        .cb-header__brand {
-            flex: 1 1 auto;
-            min-width: 0;
+        strong,
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .cb-tabs {
-            position: fixed;
-            z-index: 41;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            flex-direction: column;
-            flex-wrap: nowrap;
-            align-items: stretch;
-            gap: .25rem;
-            width: min(19rem, 86vw);
-            margin: 0;
-            padding: 1rem .75rem calc(1rem + env(safe-area-inset-bottom, 0px));
-            overflow-y: auto;
-            background: var(--cb-surface);
-            box-shadow: var(--cb-shadow);
-            // Closed: outside the screen and out of reach for the keyboard
-            transform: translateX(-105%);
-            visibility: hidden;
-            transition: transform .2s ease, visibility 0s linear .2s;
-
-            &--open {
-                transform: none;
-                visibility: visible;
-                transition: transform .2s ease;
-            }
-
-            .cb-icon {
-                display: block;
-                width: 1.125rem;
-                height: 1.125rem;
-            }
+        strong {
+            font-size: calc(.9375 * var(--cb-rem));
+            font-weight: 700;
         }
 
-        .cb-tabs__head {
-            display: flex;
-            align-items: center;
-            gap: .625rem;
-            margin-bottom: .75rem;
-            padding: 0 .25rem .75rem;
-            border-bottom: 1px solid var(--cb-line);
-            font-size: calc(1.125 * var(--cb-rem));
-
-            .cb-logo {
-                display: block;
-                width: 2rem;
-                height: 2rem;
-            }
-
-            // The close button sits in the flow here, not in the corner of a dialog
-            .cb-dialog__close {
-                position: static;
-                margin-left: auto;
-            }
-        }
-
-        .cb-tab {
-            display: flex;
-            flex: none;
-            align-items: center;
-            gap: .75rem;
-            min-height: 3rem;
-            padding: 0 .875rem;
-            text-align: left;
-            text-decoration: none;
-        }
-
-        // The user menu at the bottom of the panel: name, security, design, log out
-        .cb-tabs__user {
-            display: flex;
-            flex-direction: column;
-            gap: .25rem;
-            margin-top: auto;
-            padding-top: .75rem;
-            border-top: 1px solid var(--cb-line);
-        }
-
-        .cb-tabs__name {
-            display: flex;
-            align-items: center;
-            gap: .75rem;
-            margin: 0;
-            padding: .5rem .875rem;
+        span {
             color: var(--cb-muted);
-            font-size: calc(.875 * var(--cb-rem));
+            font-size: calc(.75 * var(--cb-rem));
         }
-
-        // The user menu is in the panel, the menu button takes its place at the right
-        .cb-user {
-            display: none;
-        }
-    }
-
-    .cb-nav-backdrop {
-        display: block;
-        position: fixed;
-        z-index: 40;
-        inset: 0;
-        background: var(--cb-backdrop);
     }
 }
 
-@media (max-width: 47.99rem) and (prefers-reduced-motion: reduce) {
-    .cb-header .cb-tabs,
-    .cb-header .cb-tabs--open {
+// The shade behind the off-canvas panel
+.cb-nav-backdrop {
+    position: fixed;
+    z-index: 40;
+    inset: 0;
+    background: var(--cb-backdrop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cb-side,
+    .cb-side--open,
+    .cb-side__chevron {
         transition: none;
     }
 }
 
-// Switch between the light and the dark theme
+// Very large screens, standalone only (the app owns the page there): the side bar is
+// docked at the left as a card and always open, the header is not needed any more
+@media (min-width: $cb-side-docked) {
+    .cb-app--standalone {
+        padding-left: calc(var(--cb-side-docked-width) + .75rem + var(--cb-pad));
+
+        > .cb-header,
+        > .cb-nav-backdrop,
+        .cb-side__close {
+            display: none;
+        }
+
+        > .cb-side {
+            z-index: 5;
+            top: .75rem;
+            bottom: .75rem;
+            left: .75rem;
+            width: var(--cb-side-docked-width);
+            border: 1px solid var(--cb-line);
+            border-radius: var(--cb-radius-lg);
+            box-shadow: var(--cb-card-shadow);
+            transform: none;
+            visibility: visible;
+            transition: none;
+        }
+    }
+}
+
+// The round-cornered icon buttons of the header: menu and user menu
 .cb-theme {
     display: inline-flex;
     align-items: center;
@@ -500,6 +667,11 @@ $cb-bg-dark: #0e1116;
         outline: 2px solid var(--cb-accent);
         outline-offset: 1px;
     }
+}
+
+// The button that opens the side bar is the first element of the header
+.cb-theme.cb-nav-toggle {
+    margin-left: 0;
 }
 
 .cb-button {
@@ -1573,59 +1745,6 @@ $cb-bg-dark: #0e1116;
 // ---------------------------------------------------------------------------
 // Settings: tabs, lists, forms, timetable editor
 // ---------------------------------------------------------------------------
-
-.cb-subtabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .25rem;
-    margin-bottom: var(--cb-gap);
-    border-bottom: 1px solid var(--cb-line);
-}
-
-.cb-subtab {
-    margin-bottom: -1px;
-    padding: .625rem .75rem;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: none;
-    color: var(--cb-muted);
-    font-size: inherit;
-    font-weight: 500;
-    line-height: 1.25;
-    cursor: pointer;
-
-    &:hover {
-        color: var(--cb-text);
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--cb-accent);
-        outline-offset: -2px;
-    }
-
-    &--active,
-    &--active:hover {
-        border-bottom-color: var(--cb-accent);
-        color: var(--cb-accent);
-        font-weight: 600;
-    }
-}
-
-// Small screens: the tabs of the settings scroll sideways instead of wrapping
-@media (max-width: 47.99rem) {
-    .cb-subtabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        // One row with a thin horizontal scroll bar (wish of Marko)
-        padding-bottom: .25rem;
-        scrollbar-width: thin;
-    }
-
-    .cb-subtab {
-        flex: none;
-        white-space: nowrap;
-    }
-}
 
 // Form of a learning group: its students as a list, with a search field that adds more
 .cb-members {
@@ -3367,13 +3486,6 @@ a.cb-button {
         border-color: var(--cb-accent);
         background: var(--cb-surface-2);
     }
-}
-
-.cb-tabs__name .cb-avatar {
-    flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
 }
 
 // Upload of the picture: a drop zone with the current picture, a button to choose a file

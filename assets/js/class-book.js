@@ -3448,7 +3448,7 @@
                     this.userMenu = false;
 
                     this.$nextTick(() => {
-                        const current = element.querySelector('.cb-tabs .cb-tab--active') || element.querySelector('.cb-tabs .cb-tab');
+                        const current = element.querySelector('.cb-side .cb-side__subitem--active, .cb-side .cb-side__item--active') || element.querySelector('.cb-side .cb-side__item');
 
                         if (current) {
                             current.focus();
@@ -3456,9 +3456,12 @@
                     });
                 },
 
-                // A click on any of its buttons closes the off-canvas navigation
+                // A click on one of its buttons or links closes the off-canvas navigation. Not on
+                // "Settings", which shows its second level, and not on the switch of the design
                 onNavClick(event) {
-                    if (event.target.closest('button')) {
+                    const target = event.target.closest('button, a');
+
+                    if (target && !target.hasAttribute('data-cb-nav-keep')) {
                         this.navOpen = false;
                     }
                 },

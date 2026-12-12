@@ -29,6 +29,7 @@ const ICONS = {
     'switch': 'solid/right-left',
     // Main navigation on small screens (off-canvas)
     'menu': 'solid/bars',
+    'chevron': 'solid/chevron-down',
     'week': 'solid/calendar-week',
     'day': 'solid/calendar-day',
     'groups': 'solid/people-group',

@@ -238,7 +238,56 @@
             The texts come from the language files (MSC.classBook) and are available as "labels".
         #}
         <div class="cb-app{{ standalone ? ' cb-app--standalone' }}" data-class-book="{{ app|json_encode }}" v-cloak>
+            {# Main navigation: a side bar. Docked on very large screens (standalone only), otherwise an off-canvas panel #}
+            <div class="cb-nav-backdrop" v-if="navOpen" @click="navOpen = false"></div>
+            <aside class="cb-side" id="cb-main-nav" :class="{'cb-side--open': navOpen}" @click="onNavClick($event)">
+                <div class="cb-side__head">
+                    {{ logo }}
+                    <div class="cb-side__title">
+                        <strong>[[ labels.title ]]</strong>
+                        <span>[[ bookName ]]</span>
+                    </div>
+                    <button type="button" class="cb-dialog__close cb-side__close" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
+                </div>
+
+                <nav class="cb-side__nav" :aria-label="labels.mainNav">
+                    <p class="cb-side__label">[[ labels.navTeaching ]]</p>
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--active': view === 'week'}" :aria-current="view === 'week' ? 'page' : null" @click="showWeek()"><span class="cb-side__icon"><cb-icon name="week"></cb-icon></span><span class="cb-side__text">[[ labels.viewWeek ]]</span></button>
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--active': view === 'day'}" :aria-current="view === 'day' ? 'page' : null" @click="showDay()"><span class="cb-side__icon"><cb-icon name="day"></cb-icon></span><span class="cb-side__text">[[ labels.viewDay ]]</span></button>
+
+                    <p class="cb-side__label">[[ labels.navTools ]]</p>
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--active': view === 'groups'}" :aria-current="view === 'groups' ? 'page' : null" @click="showGroups()"><span class="cb-side__icon"><cb-icon name="groups"></cb-icon></span><span class="cb-side__text">[[ labels.viewGroups ]]</span></button>
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--active': view === 'seating'}" :aria-current="view === 'seating' ? 'page' : null" @click="showSeating()"><span class="cb-side__icon"><cb-icon name="seating"></cb-icon></span><span class="cb-side__text">[[ labels.viewSeating ]]</span></button>
+
+                    <p class="cb-side__label">[[ labels.navManage ]]</p>
+                    {# The second level stands directly below its parent. The panel stays open, so that one of them can be chosen #}
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--open': view === 'settings'}" :aria-expanded="view === 'settings' ? 'true' : 'false'" data-cb-nav-keep @click="showSettings()"><span class="cb-side__icon"><cb-icon name="settings"></cb-icon></span><span class="cb-side__text">[[ labels.viewSettings ]]</span><cb-icon name="chevron" class="cb-side__chevron"></cb-icon></button>
+                    <div class="cb-side__sub" v-if="view === 'settings' && master">
+                        <button type="button" class="cb-side__subitem" v-for="name in resourceNames" :key="name" :class="{'cb-side__subitem--active': name === resource}" :aria-current="name === resource ? 'page' : null" @click="selectResource(name)">[[ labels.resources[name] ]]</button>
+                        <button type="button" class="cb-side__subitem" :class="{'cb-side__subitem--active': resource === 'lesson'}" :aria-current="resource === 'lesson' ? 'page' : null" @click="selectResource('lesson')">[[ labels.timetable ]]</button>
+                        <button type="button" class="cb-side__subitem" v-if="!guest" :class="{'cb-side__subitem--active': resource === 'security'}" :aria-current="resource === 'security' ? 'page' : null" @click="selectResource('security')">[[ labels.security ]]</button>
+                    </div>
+                </nav>
+
+                {# The member and what belongs to the account: shared class books, design, log out #}
+                <div class="cb-side__user">
+                    <p class="cb-side__member">
+                        <span class="cb-side__avatar"><img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" alt=""><cb-icon name="user" v-else></cb-icon></span>
+                        <span class="cb-side__name"><strong>[[ config.member.firstname ]] [[ config.member.lastname ]]</strong><span>[[ config.member.email ]]</span></span>
+                    </p>
+                    <button type="button" class="cb-side__item" v-if="guest" @click="switchBook(0)"><span class="cb-side__icon"><cb-icon name="switch"></cb-icon></span><span class="cb-side__text">[[ labels.shareOwn ]]</span></button>
+                    <button type="button" class="cb-side__item" v-for="book in otherBooks" :key="book.id" @click="switchBook(book.owner)"><span class="cb-side__icon"><cb-icon name="switch"></cb-icon></span><span class="cb-side__text">[[ labels.shareBookOf ]] [[ book.name ]]</span></button>
+                    <button type="button" class="cb-side__item" data-cb-nav-keep @click="toggleTheme()"><span class="cb-side__icon"><cb-icon :name="theme === 'dark' ? 'sun' : 'moon'"></cb-icon></span><span class="cb-side__text">[[ themeLabel ]]</span></button>
+                    <a class="cb-side__item" :href="config.urls.logout"><span class="cb-side__icon"><cb-icon name="logout"></cb-icon></span><span class="cb-side__text">[[ labels.logout ]]</span></a>
+                </div>
+            </aside>
+
+            {# The header, only while the side bar is not docked: menu button, name and user menu #}
             <header class="cb-header">
+                <button type="button" class="cb-theme cb-nav-toggle" @click="openNav()" :title="labels.navOpen" :aria-label="labels.navOpen" aria-controls="cb-main-nav" :aria-expanded="navOpen ? 'true' : 'false'">
+                    <cb-icon name="menu"></cb-icon>
+                </button>
+
                 <div class="cb-header__brand">
                     {{ logo }}
                     <div class="cb-header__title">
@@ -246,31 +295,6 @@
                         <span class="cb-header__member">[[ bookName ]]</span>
                     </div>
                 </div>
-
-                {# Main navigation: tabs in the header, an off-canvas panel on small screens #}
-                <div class="cb-nav-backdrop" v-if="navOpen" @click="navOpen = false"></div>
-                <nav class="cb-tabs" id="cb-main-nav" :class="{'cb-tabs--open': navOpen}" :aria-label="labels.mainNav" @click="onNavClick($event)">
-                    <div class="cb-tabs__head">
-                        {{ logo }}
-                        <strong>[[ labels.title ]]</strong>
-                        <button type="button" class="cb-dialog__close" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
-                    </div>
-                    <button type="button" class="cb-tab" :class="{'cb-tab--active': view === 'week'}" @click="showWeek()"><cb-icon name="week"></cb-icon><span>[[ labels.viewWeek ]]</span></button>
-                    <button type="button" class="cb-tab" :class="{'cb-tab--active': view === 'day'}" @click="showDay()"><cb-icon name="day"></cb-icon><span>[[ labels.viewDay ]]</span></button>
-                    <button type="button" class="cb-tab" :class="{'cb-tab--active': view === 'groups'}" @click="showGroups()"><cb-icon name="groups"></cb-icon><span>[[ labels.viewGroups ]]</span></button>
-                    <button type="button" class="cb-tab" :class="{'cb-tab--active': view === 'seating'}" @click="showSeating()"><cb-icon name="seating"></cb-icon><span>[[ labels.viewSeating ]]</span></button>
-                    <button type="button" class="cb-tab" :class="{'cb-tab--active': view === 'settings'}" @click="showSettings()"><cb-icon name="settings"></cb-icon><span>[[ labels.viewSettings ]]</span></button>
-
-                    {# Small screens: the user menu is part of the off-canvas panel #}
-                    <div class="cb-tabs__user">
-                        <p class="cb-tabs__name"><img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" alt=""><cb-icon name="user" v-else></cb-icon><span>[[ config.member.firstname ]] [[ config.member.lastname ]]</span></p>
-                        <button type="button" class="cb-tab" v-if="guest" @click="switchBook(0)"><cb-icon name="switch"></cb-icon><span>[[ labels.shareOwn ]]</span></button>
-                        <button type="button" class="cb-tab" v-for="book in otherBooks" :key="book.id" @click="switchBook(book.owner)"><cb-icon name="switch"></cb-icon><span>[[ labels.shareBookOf ]] [[ book.name ]]</span></button>
-                        <button type="button" class="cb-tab" v-if="!guest" @click="openSecurity()"><cb-icon name="security"></cb-icon><span>[[ labels.security ]]</span></button>
-                        <button type="button" class="cb-tab" @click="toggleTheme()"><cb-icon :name="theme === 'dark' ? 'sun' : 'moon'"></cb-icon><span>[[ themeLabel ]]</span></button>
-                        <a class="cb-tab" :href="config.urls.logout"><cb-icon name="logout"></cb-icon><span>[[ labels.logout ]]</span></a>
-                    </div>
-                </nav>
 
                 {# User menu: security settings, light or dark design and log out #}
                 <div class="cb-user">
@@ -287,11 +311,6 @@
                         <a class="cb-user__item" :href="config.urls.logout"><cb-icon name="logout"></cb-icon> [[ labels.logout ]]</a>
                     </div>
                 </div>
-
-                {# Small screens: opens the main navigation (off-canvas), at the right of the header #}
-                <button type="button" class="cb-theme cb-nav-toggle" @click="openNav()" :title="labels.navOpen" :aria-label="labels.navOpen" aria-controls="cb-main-nav" :aria-expanded="navOpen ? 'true' : 'false'">
-                    <cb-icon name="menu"></cb-icon>
-                </button>
             </header>
 
             {# The app shows the class book of somebody else #}
@@ -653,12 +672,6 @@
 
             {# Settings: master data #}
             <section class="cb-view" v-if="view === 'settings'">
-                <nav class="cb-subtabs" v-if="master">
-                    <button type="button" class="cb-subtab" v-for="name in resourceNames" :key="name" :class="{'cb-subtab--active': name === resource}" @click="selectResource(name)">[[ labels.resources[name] ]]</button>
-                    <button type="button" class="cb-subtab" :class="{'cb-subtab--active': resource === 'lesson'}" @click="selectResource('lesson')">[[ labels.timetable ]]</button>
-                    <button type="button" class="cb-subtab" v-if="!guest" :class="{'cb-subtab--active': resource === 'security'}" @click="selectResource('security')">[[ labels.security ]]</button>
-                </nav>
-
                 {# Security: two-factor authentication of the member #}
                 <div class="cb-security" v-if="master && resource === 'security'">
                     <p class="cb-message" v-if="!security.status">[[ labels.loading ]]</p>

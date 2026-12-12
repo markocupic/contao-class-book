@@ -214,7 +214,7 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   (höchstens halb so viel Höhe wie Breite), nicht aus Formularfeldern, nicht bei offenem
   Dialog und nicht, während ein Eintrag verschoben wird. Scrollt das Wochenraster seitwärts
   (schmaler Bildschirm), zählt der Swipe nur in die Richtung, in der es am Anschlag ist.
-- Neu laden (Wunsch von Marko): Die App merkt sich Ansicht, Unterreiter der Einstellungen
+- Neu laden (Wunsch von Marko): Die App merkt sich Ansicht, Bereich der Einstellungen
   und Datum (Woche bzw. Tag) im `sessionStorage` des Tabs (`cb-state`, `readState()`, `$watch`
   nach dem ersten Laden) und stellt sie nach einem Reload wieder her. Nach dem Anmelden
   startet sie immer mit der Woche (Handy: Tag): Die Anmeldeseite (`data-cb-login`) leert den
@@ -422,26 +422,42 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   auf 60 Zeichen; ohne Namen «Wirklich löschen?»), Knöpfe «Abbrechen» (hat den Fokus, damit
   Enter nicht löscht) und «Löschen»; Escape und X brechen ab. «Konto löschen» hat weiterhin
   sein eigenes Formular mit Passwort.
-- Kleine Bildschirme (unter 48 rem, Wunsch von Marko): Die Hauptnavigation (Woche, Tag,
-  Gruppen, Sitzordnung, Einstellungen) und das Benutzermenü (Name, Sicherheit, Design,
-  Abmelden; `.cb-tabs__user`, unten im Panel) sind ein Off-Canvas-Panel von links
-  (`.cb-tabs--open`, `navOpen`, Abdunkelung `.cb-nav-backdrop`). Im Kopf stehen nur noch Logo
-  mit Name links und der Menü-Knopf rechts (`.cb-nav-toggle`); das User-Icon entfällt dort.
-  Das Panel schliesst mit dem X, mit Escape, mit einem Klick daneben und nach der Wahl eines
-  Punktes; geschlossen ist es per `visibility: hidden` auch für die Tastatur weg. Die zweite
-  Ebene (Unterreiter der Einstellungen, `.cb-subtabs`) bleibt einzeilig und scrollt
-  horizontal mit schmalem Scrollbalken. Die Icons der Navigation (`week`, `day`, `groups`,
-  `seating`, `settings`, `menu`) erscheinen nur im Panel.
+- Hauptnavigation (Wunsch von Marko, 12.12.2026, von Grund auf neu nach dem Vorbild eines
+  Admin-Dashboards; ersetzt die Reiter im Kopf und die Unterreiter der Einstellungen): eine
+  Seitenleiste (`.cb-side`, `<aside>` als erstes Kind von `.cb-app`).
+  - Aufbau: oben Logo, «ClassBook» und der Name des offenen ClassBooks (`bookName`); darunter
+    die Ansichten in Gruppen mit Titel und Linie (`.cb-side__label`: «Unterricht» mit Woche und
+    Tag, «Werkzeuge» mit Gruppen und Sitzordnung, «Verwaltung» mit Einstellungen;
+    `labels.navTeaching|navTools|navManage`); unten die angemeldete Person (`.cb-side__user`:
+    Karte mit Profilbild bzw. Icon, Name und E-Mail-Adresse, dann geteilte ClassBooks, Design,
+    Abmelden).
+  - Ein Punkt (`.cb-side__item`) ist eine Pille mit Icon in einem Kreis; der aktive ist blau
+    hinterlegt (`--cb-active`), sein Icon steht in einem gefüllten Kreis (`--cb-primary`).
+  - Zweite Ebene direkt unter dem Elternpunkt: Die Bereiche der Einstellungen (Schuljahre …
+    Stundenplan, Sicherheit) stehen eingerückt an einer Linie unter «Einstellungen»
+    (`.cb-side__sub`, `.cb-side__subitem`), sobald die Einstellungen offen sind (`view ===
+    'settings'` und `master` geladen); der Pfeil (`chevron`) dreht sich. `.cb-subtabs` gibt es
+    nicht mehr.
+  - Sehr grosse Bildschirme (ab `$cb-side-docked`, 90 rem, nur im Standalone-Modus, weil die
+    App dort die Seite besitzt): Die Leiste ist als Karte links angedockt und immer offen
+    (`--cb-side-docked-width`, 17 rem; `.cb-app--standalone` erhält links entsprechend Rand).
+    Die Kopfzeile (`.cb-header`) entfällt dort ganz.
+  - Darunter und ohne Standalone: Off-Canvas-Panel von links (`.cb-side--open`, `navOpen`,
+    Abdunkelung `.cb-nav-backdrop`). Die Kopfzeile zeigt links den Menü-Knopf
+    (`.cb-nav-toggle`), Logo mit Name und rechts das Benutzermenü, auch auf dem Handy. Das
+    Panel schliesst mit dem X, mit Escape, mit einem Klick daneben und nach der Wahl eines
+    Punktes (`onNavClick()`); nicht bei «Einstellungen» und beim Wechsel des Designs
+    (`data-cb-nav-keep`), damit man die zweite Ebene wählen kann. Geschlossen ist es per
+    `visibility: hidden` auch für die Tastatur weg.
+  - Icons der Navigation: `week`, `day`, `groups`, `seating`, `settings`, `menu`, `chevron`.
 - Kleine Bildschirme, Bedienelemente (unter 48 rem, Wunsch von Marko): Knöpfe und
   Formularfelder sind kompakter (Mindesthöhe 2.125 rem statt 2.5 bzw. 2.75 rem in der
   Navigation, weniger Innenabstand, Schrift 0.875 × `--cb-rem`, Abstand in der Navigation
   0.375 rem, Angabe zur Woche 1.125 × `--cb-rem`). Ein Block am Ende von `class-book.scss`;
   neue Regeln für Knöpfe und Felder mit höherer Spezifität dort nachziehen.
-- Kopfzeile der App (`.cb-header`, Wunsch von Marko): hebt sich vom Inhalt ab, mit feiner
-  Linie darunter (`--cb-line`) und 1.5 × `--cb-gap` Abstand zur Ansicht. Die Punkte der
-  Hauptnavigation (`.cb-tab`) haben die volle Textfarbe statt der gedämpften (Wunsch von
-  Marko); der aktive Punkt ist blau hinterlegt. Die Unterreiter der Einstellungen bleiben
-  gedämpft.
+- Kopfzeile der App (`.cb-header`, nur solange die Seitenleiste nicht angedockt ist): hebt
+  sich vom Inhalt ab, mit feiner Linie darunter (`--cb-line`) und 1.5 × `--cb-gap` Abstand zur
+  Ansicht.
 - Einstellungen → Sicherheit (Wunsch von Marko): je eine Karte für Benutzername,
   E-Mail-Adresse, Zwei-Faktor-Authentifizierung und «Konto löschen» (`.cb-security__card`, Titel in der
   Karte, Zustand der 2FA als Pille, Teile mit Linie getrennt: `.cb-security__part`). Die
