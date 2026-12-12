@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Markocupic\ContaoClassBook\Service;
 
 use Doctrine\DBAL\Connection;
+use Markocupic\ContaoClassBook\Service\Avatar\AvatarService;
 use Markocupic\ContaoClassBook\Service\MasterData\ResourceDefinitions;
 
 /**
@@ -30,8 +31,10 @@ final class AccountService
     // confirmed tokens for up to three years after the member is gone.
     private const OPT_IN_PREFIXES = ['reg', 'cbmail'];
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly AvatarService|null $avatars = null,
+    ) {
     }
 
     /**
@@ -99,7 +102,8 @@ final class AccountService
 
     /**
      * Deletes everything the member has entered: every table has the column "member".
-     * The shares the member has received and the opt-in tokens of the member go as well.
+     * The shares the member has received, the opt-in tokens of the member and the
+     * picture (avatar) go as well.
      */
     public function deleteData(int $memberId): void
     {
@@ -111,6 +115,9 @@ final class AccountService
         $this->connection->delete(ShareService::TABLE, ['guest' => $memberId]);
 
         $this->deleteOptIns($memberId);
+
+        // The picture of the member in the file manager
+        $this->avatars?->delete($memberId);
     }
 
     /**

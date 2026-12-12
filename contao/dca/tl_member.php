@@ -27,8 +27,15 @@ $GLOBALS['TL_DCA']['tl_member']['fields']['cbTermsVersion'] = [
     'sql' => ['type' => 'string', 'length' => 16, 'default' => ''],
 ];
 
+// The picture of the member in the class book: the path of the file in the file manager
+$GLOBALS['TL_DCA']['tl_member']['fields']['cbAvatar'] = [
+    'inputType' => 'text',
+    'eval' => ['maxlength' => 255, 'readonly' => true, 'tl_class' => 'clr long'],
+    'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
+];
+
 PaletteManipulator::create()
     ->addLegend('class_book_legend', 'login_legend', PaletteManipulator::POSITION_AFTER, true)
-    ->addField(['cbTermsAccepted', 'cbTermsVersion'], 'class_book_legend', PaletteManipulator::POSITION_APPEND)
+    ->addField(['cbTermsAccepted', 'cbTermsVersion', 'cbAvatar'], 'class_book_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('default', 'tl_member')
 ;

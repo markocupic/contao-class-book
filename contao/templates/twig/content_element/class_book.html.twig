@@ -263,7 +263,7 @@
 
                     {# Small screens: the user menu is part of the off-canvas panel #}
                     <div class="cb-tabs__user">
-                        <p class="cb-tabs__name"><cb-icon name="user"></cb-icon><span>[[ config.member.firstname ]] [[ config.member.lastname ]]</span></p>
+                        <p class="cb-tabs__name"><img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" alt=""><cb-icon name="user" v-else></cb-icon><span>[[ config.member.firstname ]] [[ config.member.lastname ]]</span></p>
                         <button type="button" class="cb-tab" v-if="guest" @click="switchBook(0)"><cb-icon name="switch"></cb-icon><span>[[ labels.shareOwn ]]</span></button>
                         <button type="button" class="cb-tab" v-for="book in otherBooks" :key="book.id" @click="switchBook(book.owner)"><cb-icon name="switch"></cb-icon><span>[[ labels.shareBookOf ]] [[ book.name ]]</span></button>
                         <button type="button" class="cb-tab" v-if="!guest" @click="openSecurity()"><cb-icon name="security"></cb-icon><span>[[ labels.security ]]</span></button>
@@ -274,8 +274,9 @@
 
                 {# User menu: security settings, light or dark design and log out #}
                 <div class="cb-user">
-                    <button type="button" class="cb-theme" @click="userMenu = !userMenu" :title="labels.userMenu" :aria-label="labels.userMenu" aria-haspopup="true" :aria-expanded="userMenu ? 'true' : 'false'">
-                        <cb-icon name="user"></cb-icon>
+                    <button type="button" class="cb-theme" :class="{'cb-theme--avatar': avatarUrl}" @click="userMenu = !userMenu" :title="labels.userMenu" :aria-label="labels.userMenu" aria-haspopup="true" :aria-expanded="userMenu ? 'true' : 'false'">
+                        <img class="cb-avatar" v-if="avatarUrl" :src="avatarUrl" alt="">
+                        <cb-icon name="user" v-else></cb-icon>
                     </button>
                     <div class="cb-user__menu" v-if="userMenu">
                         <p class="cb-user__name">[[ config.member.firstname ]] [[ config.member.lastname ]]</p>
@@ -664,6 +665,31 @@
 
                     {# One card per subject, side by side where there is room #}
                     <div class="cb-security__grid" v-else>
+                        {# The picture of the member, shown instead of the user icon. Only if a folder is chosen at the element #}
+                        <section class="cb-security__card" v-if="config.avatar && config.avatar.enabled">
+                            <h3 class="cb-security__title">[[ labels.avatarTitle ]]</h3>
+                            <p class="cb-security__text">[[ labels.avatarExplain ]]</p>
+                            <div class="cb-uploader" :class="{'cb-uploader--over': avatar.over, 'cb-uploader--busy': avatar.busy}" @dragenter.prevent="avatar.over = true" @dragover.prevent="avatar.over = true" @dragleave="avatar.over = false" @drop.prevent="onAvatarDrop($event)">
+                                <span class="cb-uploader__preview">
+                                    <img v-if="avatarUrl" :src="avatarUrl" alt="">
+                                    <cb-icon name="user" v-else></cb-icon>
+                                </span>
+                                <span class="cb-uploader__body">
+                                    <strong class="cb-uploader__title">[[ avatar.busy ? labels.avatarBusy : labels.avatarDrop ]]</strong>
+                                    <span class="cb-uploader__hint">[[ labels.avatarHint ]]</span>
+                                    <span class="cb-uploader__actions">
+                                        <label class="cb-button cb-button--primary cb-uploader__choose">
+                                            <cb-icon name="upload"></cb-icon> [[ avatarUrl ? labels.avatarChange : labels.avatarChoose ]]
+                                            <input type="file" accept="image/*" :disabled="avatar.busy" @change="onAvatarChoose($event)">
+                                        </label>
+                                        <button type="button" class="cb-button cb-button--icon cb-button--delete" v-if="avatarUrl" :disabled="avatar.busy" @click="askDeleteAvatar()" :title="labels.avatarDelete" :aria-label="labels.avatarDelete"><cb-icon name="delete"></cb-icon></button>
+                                    </span>
+                                </span>
+                            </div>
+                            <p class="cb-field__error" v-if="avatar.error" role="alert">[[ avatarError ]]</p>
+                            <p class="cb-security__saved" v-if="avatar.saved" role="status">[[ labels.avatarSaved ]]</p>
+                        </section>
+
                         {# The user name of the member, with the rules of Contao #}
                         <section class="cb-security__card">
                             <h3 class="cb-security__title">[[ labels.usernameTitle ]]</h3>

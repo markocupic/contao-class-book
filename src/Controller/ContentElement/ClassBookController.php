@@ -21,6 +21,8 @@ use Contao\CoreBundle\Twig\FragmentTemplate;
 use Contao\FrontendUser;
 use Contao\System;
 use Markocupic\ContaoClassBook\Controller\Api\AccountController;
+use Markocupic\ContaoClassBook\Controller\Api\AvatarController;
+use Markocupic\ContaoClassBook\Controller\Api\AvatarImageController;
 use Markocupic\ContaoClassBook\Controller\Api\EntryController;
 use Markocupic\ContaoClassBook\Controller\Api\MasterDataController;
 use Markocupic\ContaoClassBook\Controller\Api\SchoolYearController;
@@ -30,6 +32,7 @@ use Markocupic\ContaoClassBook\Controller\Api\WeekController;
 use Markocupic\ContaoClassBook\EventListener\LoginIdentifierListener;
 use Markocupic\ContaoClassBook\Security\AccessTokenManager;
 use Markocupic\ContaoClassBook\Security\ApiAuthenticator;
+use Markocupic\ContaoClassBook\Service\Avatar\AvatarService;
 use Markocupic\ContaoClassBook\Service\EmailChange\EmailChangeService;
 use Markocupic\ContaoClassBook\Service\Registration\LegalInfo;
 use Markocupic\ContaoClassBook\Service\Registration\RegistrationService;
@@ -99,6 +102,7 @@ class ClassBookController extends AbstractContentElementController
         #[Autowire(service: 'contao.rate_limit.member_password_factory')]
         private readonly RateLimiterFactory $rateLimiterFactory,
         private readonly InputEncoding $inputEncoding,
+        private readonly AvatarService $avatars,
     ) {
     }
 
@@ -149,6 +153,8 @@ class ClassBookController extends AbstractContentElementController
 
         $template->set('state', self::STATE_APP);
 
+        $avatarVersion = $this->avatars->getVersion((int) $user->id);
+
         $template->set('app', [
             'token' => $this->tokenManager->create((int) $user->id, (int) $model->id),
             'urls' => [
@@ -177,6 +183,8 @@ class ClassBookController extends AbstractContentElementController
                 'shareSwitch' => $this->generateUrl(ShareController::ROUTE, ['action' => 'switch']),
                 'schoolYearSummary' => $this->generateUrl(SchoolYearController::ROUTE, ['action' => 'summary']),
                 'schoolYearDelete' => $this->generateUrl(SchoolYearController::ROUTE, ['action' => 'delete']),
+                'avatarSave' => $this->generateUrl(AvatarController::ROUTE, ['action' => 'save']),
+                'avatarDelete' => $this->generateUrl(AvatarController::ROUTE, ['action' => 'delete']),
                 'logout' => $this->logoutUrlGenerator->getLogoutPath(),
                 ...$legal['urls'],
             ],
@@ -187,6 +195,11 @@ class ClassBookController extends AbstractContentElementController
                 'lastname' => $this->inputEncoding->decode((string) $user->lastname),
                 'username' => $this->inputEncoding->decode((string) $user->username),
                 'email' => (string) $user->email,
+            ],
+            // The picture of the member: only if a folder is chosen at the element
+            'avatar' => [
+                'enabled' => null !== $this->avatars->getFolder((int) $model->id),
+                'url' => null === $avatarVersion ? null : $this->generateUrl(AvatarImageController::ROUTE, ['v' => $avatarVersion]),
             ],
         ]);
 

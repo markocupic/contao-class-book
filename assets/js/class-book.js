@@ -600,6 +600,41 @@
 
     // The search starts that long after the last key and needs that many characters
     const SEARCH_DELAY = 300;
+
+    // The picture of the member is cut to a square of this size (pixels) before the upload
+    const AVATAR_SIZE = 256;
+
+    /**
+     * Reads an image file, cuts the largest square out of its middle, scales it down
+     * and returns it as a JPEG (data URL). Drawing it anew also drops everything else the
+     * file may carry, e.g. where and when a photo was taken.
+     */
+    async function createAvatarImage(file) {
+        if (!window.createImageBitmap) {
+            throw new Error('unsupported');
+        }
+
+        const bitmap = await window.createImageBitmap(file);
+        const side = Math.min(bitmap.width, bitmap.height);
+        const canvas = document.createElement('canvas');
+
+        canvas.width = AVATAR_SIZE;
+        canvas.height = AVATAR_SIZE;
+
+        const context = canvas.getContext('2d');
+
+        // JPEG has no transparency
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+
+        if (bitmap.close) {
+            bitmap.close();
+        }
+
+        return canvas.toDataURL('image/jpeg', .9);
+    }
     const SEARCH_MIN_LENGTH = 2;
     const TOUCH_TOLERANCE = 10;
     const TOUCH_EDGE = 56;
@@ -731,6 +766,7 @@
 
                     // The user name (settings, security): the value of the field, its error and whether it was saved
                     username: {value: config.member.username, error: null, saved: false},
+                    avatar: {busy: false, over: false, error: null, saved: false},
 
                     // The order of the lists in the settings: {resource: [{field, desc}]}
                     sort: readSort(),
@@ -770,6 +806,15 @@
 
             computed: {
                 // The label of the theme button: the theme it switches to
+                // The picture of the logged in member, or null: then the user icon is shown
+                avatarUrl() {
+                    return (this.config.avatar && this.config.avatar.url) || null;
+                },
+
+                avatarError() {
+                    return this.labels.errors[this.avatar.error] || this.labels.errors.invalid;
+                },
+
                 themeLabel() {
                     return 'dark' === this.theme ? this.labels.themeLight : this.labels.themeDark;
                 },
@@ -2309,6 +2354,65 @@
                         this.error = null;
                         this.username.error = (error.data && error.data.errors && error.data.errors.username) || 'invalid';
                     }
+                },
+
+                onAvatarChoose(event) {
+                    const file = event.target.files && event.target.files[0];
+
+                    // The same file can be chosen again
+                    event.target.value = '';
+
+                    if (file) {
+                        this.uploadAvatar(file);
+                    }
+                },
+
+                onAvatarDrop(event) {
+                    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+
+                    this.avatar.over = false;
+
+                    if (file && !this.avatar.busy) {
+                        this.uploadAvatar(file);
+                    }
+                },
+
+                async uploadAvatar(file) {
+                    let image;
+
+                    this.avatar = {busy: true, over: false, error: null, saved: false};
+
+                    try {
+                        image = await createAvatarImage(file);
+                    } catch (error) {
+                        this.avatar = {busy: false, over: false, error: 'avatarType', saved: false};
+
+                        return;
+                    }
+
+                    const error = await this.run(() => this.request(this.config.urls.avatarSave, {image: image}).then((response) => {
+                        this.config.avatar.url = response.avatar;
+                        this.avatar.saved = true;
+                    }));
+
+                    this.avatar.busy = false;
+
+                    // A picture that is not accepted is reported at the uploader
+                    if (error instanceof ApiError && 'validation' === error.code) {
+                        this.error = null;
+                        this.avatar.error = (error.data && error.data.errors && error.data.errors.avatar) || 'avatarType';
+                    }
+                },
+
+                askDeleteAvatar() {
+                    this.askDelete(this.labels.avatarTitle, () => this.deleteAvatar());
+                },
+
+                async deleteAvatar() {
+                    await this.run(() => this.request(this.config.urls.avatarDelete, {}).then(() => {
+                        this.config.avatar.url = null;
+                        this.avatar = {busy: false, over: false, error: null, saved: false};
+                    }));
                 },
 
                 openEmail() {

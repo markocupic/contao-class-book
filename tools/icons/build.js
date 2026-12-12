@@ -11,6 +11,7 @@ const path = require('path');
 // Name in the app => SVG file of Font Awesome Free (svgs/<style>/<name>.svg)
 const ICONS = {
     'user': 'solid/user',
+    'upload': 'solid/arrow-up-from-bracket',
     'logout': 'solid/right-from-bracket',
     'security': 'solid/shield-halved',
     'moon': 'solid/moon',

@@ -519,6 +519,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
 - [x] Impressum, Nutzungsbedingungen, Datenschutzerklärung und Zustimmung bei der Registrierung
 - [x] ClassBook teilen: Freigabe an andere Mitglieder (lesen oder bearbeiten), Wechsel im Benutzermenü
 - [x] Schuljahr mit Einträgen, Stundenplan und Klassen löschen
+- [x] Profilbild (Avatar) hochladen, Ordner am Inhaltselement
 - [ ] Etappe 6: Lektionsänderungen und Hausaufgaben mit Fälligkeit
 
 ## Architektur (Ist-Zustand)
@@ -651,6 +652,43 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   - `ApiAuthenticator` ist getestet (`ApiAuthenticatorTest`, läuft nur mit Contao, also in der
     CI). Für `ShareController` und `PasswordChecker` gibt es keine
     automatischen Tests (brauchen Contao/Symfony Security).
+- Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Sicherheit ein Bild
+  hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
+  Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`). Nur die Person selbst sieht
+  es, auch in einem geteilten ClassBook bleibt es das eigene.
+  - Ordner: `tl_content.cbAvatarFolder` (Ordner-Picker am Inhaltselement, binäre UUID). Ohne
+    Ordner gibt es die Karte nicht (`config.avatar.enabled`). Datei:
+    `<Ordner>/user_<Mitglied-ID>.<jpg|png|webp>`; der Pfad (relativ zur Dateiverwaltung) steht in
+    `tl_member.cbAvatar`.
+  - Der Browser schneidet das Bild vor dem Upload quadratisch zu und verkleinert es auf 256 px
+    (`createAvatarImage()`, `createImageBitmap` + Canvas, JPEG; Metadaten wie EXIF fallen dabei
+    weg) und sendet es als Data-URL im JSON (`/_class_book/api/avatar/{save|delete}`,
+    `AvatarController`). Deshalb ist die Endung in der Praxis immer `jpg`. Der Server verändert
+    das Bild nicht, er prüft es nur (`AvatarService::validate()`, getestet): JPEG, PNG oder WebP
+    nach dem Dateikopf (`getimagesizefromstring`, braucht keine Bildbibliothek; kein SVG),
+    höchstens 512 KB und 1024 px Kantenlänge.
+  - Ablage hinter `AvatarStorageInterface` (damit der Service ohne Contao testbar ist);
+    `FilesAvatarStorage` nutzt das virtuelle Dateisystem von Contao
+    (`VirtualFilesystemInterface $filesStorage`), das `tl_files` nachführt. Dafür braucht es
+    `symfony/uid` in `composer.json`.
+  - Auslieferung: `GET /_class_book/avatar?v=<Version>` (`AvatarImageController`) liefert nur
+    das Bild der angemeldeten Person; es genügt die Sitzung (`FrontendUser` und `ROLE_MEMBER`),
+    weil ein `<img>` kein Zugangs-Token senden kann. Einzige GET-Route der App. `v` ändert mit
+    jedem neuen Bild (`getVersion()`), die Antwort darf deshalb lange im Browser-Cache bleiben
+    (`private`). So muss der Ordner nicht öffentlich sein, und die CSP bleibt bei `'self'`
+    (keine `data:`- oder `blob:`-Bilder). Der Ordner sollte nicht öffentlich sein: Die
+    Dateinamen lassen sich erraten.
+  - `AvatarService` liest und löscht nur Dateien, deren Name genau `user_<ID>.<Endung>` der
+    eigenen ID ist: Ein veränderter Wert in `cbAvatar` macht keine andere Datei erreichbar.
+  - Löschen: Knopf in der Karte (über den Löschdialog); `AccountService::deleteData()` löscht
+    das Bild mit dem Konto, auch beim Löschen im Backend (`MemberDeleteListener`). Wird ein
+    Mitglied direkt in der Datenbank gelöscht, bleibt die Datei liegen (`PurgeOrphansCron`
+    kennt den Pfad dann nicht mehr).
+  - Uploader (`.cb-uploader`): Ablagezone mit gestricheltem Rand (Drag and Drop, blau beim
+    Darüberziehen), rundes Vorschaubild, Knopf «Bild wählen» bzw. «Anderes Bild» (ein `label`
+    mit unsichtbarem Dateifeld darüber) und Löschknopf. Icon `upload`.
+  - Für die Controller und `FilesAvatarStorage` gibt es keine automatischen Tests (brauchen
+    Contao).
 - Verwaiste Daten: Wird ein Mitglied im Backend gelöscht, löscht `MemberDeleteListener`
   (`config.ondelete` von `tl_member`) seine ClassBook-Daten sofort (`AccountService::
   deleteData()`); sie sind nicht Teil des Undo-Datensatzes von Contao, «Wiederherstellen»

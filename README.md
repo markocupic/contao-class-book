@@ -66,6 +66,10 @@ composer cs-fixer
    Datenschutzerklärung (Links unter dem Login und im Footer der App). Die Texte liegen als
    Templates unter `contao/templates/twig/legal/` und lassen sich in der Installation
    überschreiben. Sie sind ein Entwurf für die Schweiz und ersetzen keine Rechtsberatung.
+6. Optional «Ordner für Profilbilder» am Inhaltselement wählen: Dann können Lehrpersonen unter
+   Einstellungen → Sicherheit ein Profilbild hochladen, das anstelle des Benutzersymbols
+   erscheint. Es liegt in diesem Ordner als `user_<ID>.<Endung>`. Der Ordner sollte **nicht
+   öffentlich** sein: Die App liefert das Bild selbst aus, und die Dateinamen lassen sich erraten.
 
 ## Content Security Policy
 
