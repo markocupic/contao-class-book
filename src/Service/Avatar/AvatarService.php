@@ -21,12 +21,12 @@ use Markocupic\ContaoClassBook\Exception\ValidationException;
  * The picture of a member (avatar). It is shown instead of the user icon.
  *
  * The file is kept as "user_<id>.<extension>" in the folder that is chosen at the content
- * element, its path is stored at the member (tl_member.cbAvatar). The browser cuts the
- * picture to a small square before the upload; here it is only checked, not changed.
+ * element, its path is stored at the member (tl_member.cbAvatar). The browser scales the
+ * picture down before the upload; here it is only checked, not changed.
  */
 final class AvatarService
 {
-    // The browser sends a square of 256 pixels, which is far below these limits
+    // The browser sends at most 500 pixels per side, which is far below these limits
     public const MAX_BYTES = 524288;
 
     public const MAX_SIZE = 1024;
@@ -45,25 +45,36 @@ final class AvatarService
         'webp' => 'image/webp',
     ];
 
+    /**
+     * @param string $uploadPath the folder of the file manager of Contao ("files")
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly AvatarStorageInterface $storage,
+        private readonly string $uploadPath = 'files',
     ) {
     }
 
     /**
-     * The folder for the avatars of a content element, or null if none is chosen:
-     * then members cannot upload a picture.
+     * The folder for the avatars of a content element, relative to the file manager, or
+     * null if none is chosen: then members cannot upload a picture.
+     *
+     * The file picker stores the UUID of the folder, the file manager (tl_files) knows its path.
      */
     public function getFolder(int $elementId): string|null
     {
-        $uuid = $this->connection->fetchOne('SELECT cbAvatarFolder FROM tl_content WHERE id = ?', [$elementId]);
+        $path = $this->connection->fetchOne(
+            "SELECT f.path FROM tl_content c INNER JOIN tl_files f ON f.uuid = c.cbAvatarFolder WHERE c.id = ? AND f.type = 'folder'",
+            [$elementId],
+        );
 
-        if (!\is_string($uuid) || '' === $uuid) {
+        $prefix = trim($this->uploadPath, '/').'/';
+
+        if (!\is_string($path) || !str_starts_with($path, $prefix) || str_contains($path, '..')) {
             return null;
         }
 
-        return $this->storage->resolveFolder($uuid);
+        return substr($path, \strlen($prefix));
     }
 
     /**

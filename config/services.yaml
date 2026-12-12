@@ -11,3 +11,7 @@ services:
             - ../src/Exception/
             - ../src/Security/AccessToken.php
             - ../src/MarkocupicContaoClassBookBundle.php
+
+    Markocupic\ContaoClassBook\Service\Avatar\AvatarService:
+        arguments:
+            $uploadPath: '%contao.upload_path%'

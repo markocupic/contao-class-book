@@ -21,12 +21,6 @@ namespace Markocupic\ContaoClassBook\Service\Avatar;
  */
 interface AvatarStorageInterface
 {
-    /**
-     * The path of the folder with this UUID (binary, as stored by the file picker),
-     * or null if there is no such folder.
-     */
-    public function resolveFolder(string $uuid): string|null;
-
     public function write(string $path, string $content): void;
 
     /**

@@ -601,13 +601,14 @@
     // The search starts that long after the last key and needs that many characters
     const SEARCH_DELAY = 300;
 
-    // The picture of the member is cut to a square of this size (pixels) before the upload
-    const AVATAR_SIZE = 256;
+    // The browser scales the picture of the member down before the upload: neither its
+    // width nor its height is larger than this (pixels, wish of Marko)
+    const AVATAR_SIZE = 500;
 
     /**
-     * Reads an image file, cuts the largest square out of its middle, scales it down
-     * and returns it as a JPEG (data URL). Drawing it anew also drops everything else the
-     * file may carry, e.g. where and when a photo was taken.
+     * Reads an image file, scales it down and returns it as a JPEG (data URL). A smaller
+     * picture keeps its size. Drawing it anew also drops everything else the file may
+     * carry, e.g. where and when a photo was taken.
      */
     async function createAvatarImage(file) {
         if (!window.createImageBitmap) {
@@ -615,19 +616,19 @@
         }
 
         const bitmap = await window.createImageBitmap(file);
-        const side = Math.min(bitmap.width, bitmap.height);
+        const scale = Math.min(1, AVATAR_SIZE / Math.max(bitmap.width, bitmap.height));
         const canvas = document.createElement('canvas');
 
-        canvas.width = AVATAR_SIZE;
-        canvas.height = AVATAR_SIZE;
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
 
         const context = canvas.getContext('2d');
 
         // JPEG has no transparency
         context.fillStyle = '#fff';
-        context.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+        context.fillRect(0, 0, canvas.width, canvas.height);
         context.imageSmoothingQuality = 'high';
-        context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
         if (bitmap.close) {
             bitmap.close();

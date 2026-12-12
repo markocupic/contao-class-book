@@ -672,21 +672,22 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
   Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`). Nur die Person selbst sieht
   es, auch in einem geteilten ClassBook bleibt es das eigene.
-  - Ordner: `tl_content.cbAvatarFolder` (Ordner-Picker am Inhaltselement, binäre UUID). Ohne
-    Ordner gibt es die Karte nicht (`config.avatar.enabled`). Datei:
+  - Ordner: `tl_content.cbAvatarFolder` (Ordner-Picker am Inhaltselement, binäre UUID;
+    `AvatarService::getFolder()` liest den Pfad über `tl_files`, `%contao.upload_path%` wird
+    abgeschnitten). Ohne Ordner gibt es die Karte nicht (`config.avatar.enabled`). Datei:
     `<Ordner>/user_<Mitglied-ID>.<jpg|png|webp>`; der Pfad (relativ zur Dateiverwaltung) steht in
     `tl_member.cbAvatar`.
-  - Der Browser schneidet das Bild vor dem Upload quadratisch zu und verkleinert es auf 256 px
-    (`createAvatarImage()`, `createImageBitmap` + Canvas, JPEG; Metadaten wie EXIF fallen dabei
-    weg) und sendet es als Data-URL im JSON (`/_class_book/api/avatar/{save|delete}`,
+  - Der Browser verkleinert das Bild vor dem Upload auf höchstens 500 px Breite und Höhe
+    (Wunsch von Marko; `AVATAR_SIZE`, `createAvatarImage()`, `createImageBitmap` + Canvas, JPEG;
+    das Seitenverhältnis bleibt, zuerst wurde auf 256 px quadratisch zugeschnitten; die runde
+    Anzeige schneidet mit `object-fit: cover`; Metadaten wie EXIF fallen weg) und sendet es als Data-URL im JSON (`/_class_book/api/avatar/{save|delete}`,
     `AvatarController`). Deshalb ist die Endung in der Praxis immer `jpg`. Der Server verändert
     das Bild nicht, er prüft es nur (`AvatarService::validate()`, getestet): JPEG, PNG oder WebP
     nach dem Dateikopf (`getimagesizefromstring`, braucht keine Bildbibliothek; kein SVG),
     höchstens 512 KB und 1024 px Kantenlänge.
   - Ablage hinter `AvatarStorageInterface` (damit der Service ohne Contao testbar ist);
     `FilesAvatarStorage` nutzt das virtuelle Dateisystem von Contao
-    (`VirtualFilesystemInterface $filesStorage`), das `tl_files` nachführt. Dafür braucht es
-    `symfony/uid` in `composer.json`.
+    (`VirtualFilesystemInterface $filesStorage`), das `tl_files` nachführt.
   - Auslieferung: `GET /_class_book/avatar?v=<Version>` (`AvatarImageController`) liefert nur
     das Bild der angemeldeten Person; es genügt die Sitzung (`FrontendUser` und `ROLE_MEMBER`),
     weil ein `<img>` kein Zugangs-Token senden kann. Einzige GET-Route der App. `v` ändert mit

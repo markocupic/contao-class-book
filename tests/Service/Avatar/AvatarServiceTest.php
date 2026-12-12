@@ -144,13 +144,23 @@ class AvatarServiceTest extends TestCase
     {
         [$service, , $connection] = $this->createService();
 
+        $connection->executeStatement('CREATE TABLE tl_files (id INTEGER PRIMARY KEY, uuid BLOB, type TEXT, path TEXT)');
+
+        $connection->insert('tl_files', ['uuid' => 'uuid-of-the-folder', 'type' => 'folder', 'path' => 'files/classbook/avatars']);
+        $connection->insert('tl_files', ['uuid' => 'uuid-of-a-file', 'type' => 'file', 'path' => 'files/classbook/logo.png']);
+        $connection->insert('tl_files', ['uuid' => 'uuid-outside', 'type' => 'folder', 'path' => 'var/logs']);
+
         $connection->insert('tl_content', ['id' => 1, 'cbAvatarFolder' => 'uuid-of-the-folder']);
         $connection->insert('tl_content', ['id' => 2, 'cbAvatarFolder' => 'uuid-of-a-file']);
         $connection->insert('tl_content', ['id' => 3]);
+        $connection->insert('tl_content', ['id' => 5, 'cbAvatarFolder' => 'uuid-outside']);
+        $connection->insert('tl_content', ['id' => 6, 'cbAvatarFolder' => 'uuid-that-is-gone']);
 
         $this->assertSame(self::FOLDER, $service->getFolder(1));
         $this->assertNull($service->getFolder(2));
         $this->assertNull($service->getFolder(3));
+        $this->assertNull($service->getFolder(5));
+        $this->assertNull($service->getFolder(6));
         $this->assertNull($service->getFolder(4));
     }
 
@@ -188,11 +198,6 @@ class AvatarServiceTest extends TestCase
             public array $files = [];
 
             public int $time = 1000;
-
-            public function resolveFolder(string $uuid): string|null
-            {
-                return 'uuid-of-the-folder' === $uuid ? 'classbook/avatars' : null;
-            }
 
             public function write(string $path, string $content): void
             {
