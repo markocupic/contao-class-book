@@ -29,7 +29,8 @@ class MasterDataValidatorTest extends TestCase
 
     public function testCastsIntegersAndReferences(): void
     {
-        $this->assertSame(['number' => 3, 'startTime' => '09:15', 'endTime' => '10:00'], $this->validate('period', ['number' => '3', 'startTime' => '09:15', 'endTime' => '10:00']));
+        $this->assertSame(['number' => 3, 'startTime' => '09:15', 'endTime' => '10:00', 'details' => ''], $this->validate('period', ['number' => '3', 'startTime' => '09:15', 'endTime' => '10:00']));
+        $this->assertSame(['number' => 5, 'startTime' => '11:45', 'endTime' => '12:30', 'details' => 'Mittag'], $this->validate('period', ['number' => 5, 'startTime' => '11:45', 'endTime' => '12:30', 'details' => ' Mittag ']));
         $this->assertSame(['title' => '2a', 'kind' => 'class', 'schoolYear' => 5, 'classroom' => 0, 'seating' => ''], $this->validate('group', ['title' => '2a', 'kind' => 'class', 'schoolYear' => 5]));
     }
 
