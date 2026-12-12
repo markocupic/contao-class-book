@@ -1843,11 +1843,7 @@ $cb-side-docked: 90rem;
     margin: 0 0 1rem;
 }
 
-// The form of a list as a dialog: one field per line
-.cb-dialog.cb-dialog--wide {
-    max-width: 52rem;
-}
-
+// The form of a list as a dialog: one field per line, as wide as every other dialog
 .cb-dialog--form {
     margin: 0;
 

@@ -1038,7 +1038,7 @@
 
                     {# The form stands below the list. For the students it is a dialog (wish of Marko). #}
                     <div :class="{'cb-overlay': formModal}" v-if="form">
-                    <form :class="['cb-form', {'cb-dialog cb-dialog--form': formModal, 'cb-dialog--wide': formModal && resource === 'group'}]" :role="formModal ? 'dialog' : null" :aria-modal="formModal ? 'true' : null" :aria-labelledby="formModal ? 'cb-record-title' : null" @submit.prevent="saveRecord()" novalidate>
+                    <form :class="['cb-form', {'cb-dialog cb-dialog--form': formModal}]" :role="formModal ? 'dialog' : null" :aria-modal="formModal ? 'true' : null" :aria-labelledby="formModal ? 'cb-record-title' : null" @submit.prevent="saveRecord()" novalidate>
                         <button type="button" class="cb-dialog__close" v-if="formModal" @click="form = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
                         <h2 class="cb-dialog__title" id="cb-record-title" v-if="formModal">[[ formTitle ]]</h2>
                         <div class="cb-field" v-for="(field, name) in visibleFields" :key="name" :class="{'cb-field--error': form.errors[name]}">
