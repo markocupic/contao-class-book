@@ -93,6 +93,7 @@ class AvatarServiceTest extends TestCase
         foreach ($invalid as $code => $data) {
             try {
                 $service->save(22, self::FOLDER, $data);
+
                 $this->fail('The data was accepted: '.$code);
             } catch (ValidationException $exception) {
                 $this->assertSame(['avatar' => $code], $exception->getErrors());
@@ -101,6 +102,7 @@ class AvatarServiceTest extends TestCase
 
         try {
             $service->save(22, self::FOLDER, $this->png(100, 100).str_repeat('x', AvatarService::MAX_BYTES));
+
             $this->fail('A file that is too large was accepted.');
         } catch (ValidationException $exception) {
             $this->assertSame(['avatar' => 'avatarTooLarge'], $exception->getErrors());
@@ -109,6 +111,7 @@ class AvatarServiceTest extends TestCase
         // An SVG can contain scripts
         try {
             $service->save(22, self::FOLDER, '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>');
+
             $this->fail('An SVG was accepted.');
         } catch (ValidationException $exception) {
             $this->assertSame(['avatar' => 'avatarType'], $exception->getErrors());
@@ -172,14 +175,13 @@ class AvatarServiceTest extends TestCase
     private function createService(): array
     {
         $connection = DatabaseFactory::create();
-
         $connection->executeStatement("CREATE TABLE tl_member (id INTEGER PRIMARY KEY, cbAvatar TEXT NOT NULL DEFAULT '')");
         $connection->executeStatement('CREATE TABLE tl_content (id INTEGER PRIMARY KEY, cbAvatarFolder BLOB DEFAULT NULL)');
 
         $connection->insert('tl_member', ['id' => 22]);
         $connection->insert('tl_member', ['id' => 23]);
 
-        $storage = new class() implements AvatarStorageInterface {
+        $storage = new class implements AvatarStorageInterface {
             /**
              * @var array<string, string>
              */

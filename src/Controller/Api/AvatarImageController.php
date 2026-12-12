@@ -56,7 +56,6 @@ final class AvatarImageController
         }
 
         $response = new Response($avatar['content']);
-
         $response->headers->set('Content-Type', $avatar['mimeType']);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
