@@ -347,7 +347,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Tagesansicht auf die Ansicht (`.cb-message__link`). Ändert sich der Ablauf (neue Pflicht,
   neue Ressource), `HELP_STEPS` und die Texte nachführen.
 - Jede Ansicht beginnt mit einem Titel `h2.cb-title` (Wunsch von Marko): Woche und Tag (siehe
-  Navigation), «Zufällige Gruppen», «Sitzordnung losen» (vorher klein im Formular), Erste
+  Navigation), «Zufällige Gruppen», «Sitzordnung auslosen» (vorher klein im Formular; die
+  Checkbox «Mädchen und Jungs mischen» steht auf einer eigenen Zeile unter den Auswahlfeldern), Erste
   Schritte und die Einstellungen. Eine neue Ansicht bekommt ebenfalls einen.
 - Titel der Einstellungsseiten (Wunsch von Marko): Jeder Bereich unter «Einstellungen» hat
   oben einen Titel (`.cb-title`, `settingsTitle`, Texte in

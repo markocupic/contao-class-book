@@ -225,15 +225,11 @@
 }
 
 .cb-seating {
+    // Always on a line of its own, below the selects (wish of Marko)
     &__mix {
-        align-self: end;
         grid-column: 1 / -1;
-
-        // Two columns only where the form has more than one, else the grid gets a
-        // second column the title does not span
-        @media (min-width: 34rem) {
-            grid-column: span 2;
-        }
+        min-height: 0;
+        padding: 0;
     }
 
     &__actions {
