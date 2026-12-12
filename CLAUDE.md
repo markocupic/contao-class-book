@@ -301,8 +301,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   drin bzw. draussen ist, wird übersprungen). Nur für Lerngruppen: Die Stammklasse wechselt
   man weiterhin im Formular der Person, weil jede genau eine hat.
 - Formular einer Lerngruppe (Wunsch von Marko, nur bei Art «Lerngruppe»): unter den Feldern
-  die Mitglieder als Tabelle (Nachname, Vorname, Geschlecht, Stammklasse) mit einem Icon zum
-  Entfernen (`.cb-members`, `members`, `memberRows`), mehrstufig sortierbar wie die Listen
+  die Mitglieder als Tabelle (Nachname, Vorname, Geschlecht, Stammklasse) mit dem roten Löschknopf zum
+  Entfernen (Icon `delete` wie überall, vorher ein X; ohne Bestätigung, weil erst «Speichern» gilt; `.cb-members`, `members`, `memberRows`), mehrstufig sortierbar wie die Listen
   (`sortState(name, MEMBER_LIST)`, Wahl in `cb-sort` unter `groupMembers`; ohne Wahl nach Name). Darüber ein Suchfeld: Jedes getippte Wort muss
   im Namen oder in der Stammklasse vorkommen («9.2» findet die ganze Klasse); die Treffer
   (höchstens 8, `MEMBER_MATCHES`, ohne bisherige Mitglieder) stehen mit Stammklasse darunter,

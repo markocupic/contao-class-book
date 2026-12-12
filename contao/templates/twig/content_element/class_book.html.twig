@@ -1101,7 +1101,7 @@
                                         <tr v-for="student in memberRows" :key="student.id">
                                             <td v-for="name in memberColumns" :key="name">[[ memberValue(student, name) ]]</td>
                                             <td class="cb-table__actions">
-                                                <button type="button" class="cb-button cb-button--icon" @click="removeMember(student)" :title="labels.membersRemove" :aria-label="labels.membersRemove"><cb-icon name="close"></cb-icon></button>
+                                                <button type="button" class="cb-button cb-button--icon cb-button--delete" @click="removeMember(student)" :title="labels.membersRemove" :aria-label="labels.membersRemove"><cb-icon name="delete"></cb-icon></button>
                                             </td>
                                         </tr>
                                     </tbody>
