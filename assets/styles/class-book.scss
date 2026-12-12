@@ -3506,6 +3506,156 @@ a.cb-button {
     }
 }
 
+// A link inside a message, e.g. to the first steps
+.cb-message__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cb-accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+// First steps: what to set up, in which order
+.cb-help {
+    max-width: 56rem;
+
+    &__title {
+        margin: 0 0 .5rem;
+        font-size: calc(1.5 * var(--cb-rem));
+        font-weight: 800;
+        letter-spacing: -.02em;
+    }
+
+    &__intro {
+        max-width: 44rem;
+        margin: 0 0 var(--cb-gap);
+        color: var(--cb-muted);
+        font-size: calc(1 * var(--cb-rem));
+        line-height: 1.5;
+    }
+
+    &__steps {
+        display: flex;
+        flex-direction: column;
+        gap: .625rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__step {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: var(--cb-card);
+        border-radius: var(--cb-radius);
+        background: var(--cb-surface);
+        box-shadow: var(--cb-card-shadow);
+
+        .cb-button {
+            flex: none;
+        }
+    }
+
+    // The number of the step in a circle, a tick once there are records
+    &__number {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background: var(--cb-accent-soft);
+        color: var(--cb-accent);
+        font-weight: 800;
+
+        .cb-icon {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    &__step--done &__number,
+    &__step--go &__number {
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
+    }
+
+    &__body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .375rem .625rem;
+        margin: 0;
+        font-size: calc(1.0625 * var(--cb-rem));
+        font-weight: 700;
+    }
+
+    &__badge {
+        padding: .0625rem .5rem;
+        border-radius: 999px;
+        background: var(--cb-surface-2);
+        color: var(--cb-muted);
+        font-size: calc(.75 * var(--cb-rem));
+        font-weight: 600;
+
+        &--done {
+            background: var(--cb-accent-soft);
+            color: var(--cb-accent);
+        }
+    }
+
+    &__text {
+        margin: .25rem 0 0;
+        color: var(--cb-muted);
+        line-height: 1.45;
+    }
+
+    &__subtitle {
+        margin: calc(1.5 * var(--cb-gap)) 0 .5rem;
+        font-size: calc(1.125 * var(--cb-rem));
+        font-weight: 700;
+    }
+
+    &__tips {
+        max-width: 44rem;
+        margin: 0;
+        padding-left: 1.25rem;
+        color: var(--cb-muted);
+        line-height: 1.5;
+
+        li + li {
+            margin-top: .375rem;
+        }
+    }
+}
+
+// On a narrow screen the button of a step stands below its text
+@media (max-width: 34rem) {
+    .cb-help__step {
+        flex-wrap: wrap;
+        align-items: flex-start;
+
+        .cb-button {
+            margin-left: 3.25rem;
+        }
+    }
+
+    // Takes the rest of the line, so that the button wraps
+    .cb-help__body {
+        flex: 1 0 calc(100% - 3.25rem);
+    }
+}
+
 // What marks a period of the timetable grid (e.g. "lunch"): a small label below its time
 .cb-period-detail {
     display: block;

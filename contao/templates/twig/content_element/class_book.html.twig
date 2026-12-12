@@ -273,6 +273,9 @@
                         <button type="button" class="cb-side__subitem" :class="{'cb-side__subitem--active': resource === 'lesson'}" :aria-current="resource === 'lesson' ? 'page' : null" @click="selectResource('lesson')">[[ labels.timetable ]]</button>
                         <button type="button" class="cb-side__subitem" v-if="!guest" :class="{'cb-side__subitem--active': resource === 'security'}" :aria-current="resource === 'security' ? 'page' : null" @click="selectResource('security')">[[ labels.security ]]</button>
                     </div>
+
+                    <p class="cb-side__label">[[ labels.navHelp ]]</p>
+                    <button type="button" class="cb-side__item" :class="{'cb-side__item--active': view === 'help'}" :aria-current="view === 'help' ? 'page' : null" @click="showHelp()"><span class="cb-side__icon"><cb-icon name="help"></cb-icon></span><span class="cb-side__text">[[ labels.viewHelp ]]</span></button>
                 </nav>
 
                 {# The member and what belongs to the account: shared class books, design, log out #}
@@ -450,7 +453,7 @@
                         </table>
                     </div>
 
-                    <p class="cb-message" v-if="!timetable.periods.length">[[ labels.noPeriods ]]</p>
+                    <p class="cb-message" v-if="!timetable.periods.length">[[ labels.noPeriods ]] <button type="button" class="cb-message__link" @click="showHelp()">[[ labels.viewHelp ]]</button></p>
                     <p class="cb-message" v-else-if="!weekHasLessons">[[ labels.noTimetable ]]</p>
                 </div>
 
@@ -512,12 +515,48 @@
                             </ul>
                         </div>
 
-                        <p class="cb-message" v-if="!timetable.periods.length">[[ labels.noPeriods ]]</p>
+                        <p class="cb-message" v-if="!timetable.periods.length">[[ labels.noPeriods ]] <button type="button" class="cb-message__link" @click="showHelp()">[[ labels.viewHelp ]]</button></p>
                     </div>
                 </div>
             </section>
 
             {# Random groups of a class or learning group. Nothing is saved, absent students are only deselected. #}
+            {# First steps: what to set up in which order, for somebody who is new #}
+            <section class="cb-view" role="main" tabindex="-1" v-if="view === 'help'">
+                <div class="cb-help">
+                    <h2 class="cb-help__title">[[ labels.help.title ]]</h2>
+                    <p class="cb-help__intro">[[ labels.help.intro ]]</p>
+
+                    <ol class="cb-help__steps">
+                        <li class="cb-help__step" v-for="step in helpSteps" :key="step.resource" :class="{'cb-help__step--done': step.done}">
+                            <span class="cb-help__number" aria-hidden="true"><cb-icon name="check" v-if="step.done"></cb-icon><template v-else>[[ step.number ]]</template></span>
+                            <div class="cb-help__body">
+                                <h3 class="cb-help__name">
+                                    [[ step.title ]]
+                                    <span class="cb-help__badge" v-if="step.optional">[[ labels.help.optional ]]</span>
+                                    <span class="cb-help__badge cb-help__badge--done" v-if="step.done">[[ labels.help.done ]] ([[ step.count ]])</span>
+                                </h3>
+                                <p class="cb-help__text">[[ step.text ]]</p>
+                            </div>
+                            <button type="button" class="cb-button" @click="openHelpStep(step)">[[ labels.help.open ]]</button>
+                        </li>
+                        <li class="cb-help__step cb-help__step--go">
+                            <span class="cb-help__number" aria-hidden="true"><cb-icon name="week"></cb-icon></span>
+                            <div class="cb-help__body">
+                                <h3 class="cb-help__name">[[ labels.help.goTitle ]]</h3>
+                                <p class="cb-help__text">[[ labels.help.goText ]]</p>
+                            </div>
+                            <button type="button" class="cb-button cb-button--primary" @click="showWeek()">[[ labels.help.goButton ]]</button>
+                        </li>
+                    </ol>
+
+                    <h3 class="cb-help__subtitle">[[ labels.help.tipsTitle ]]</h3>
+                    <ul class="cb-help__tips">
+                        <li v-for="tip in labels.help.tips" :key="tip">[[ tip ]]</li>
+                    </ul>
+                </div>
+            </section>
+
             <section class="cb-view" role="main" tabindex="-1" v-if="view === 'groups'">
                 <p class="cb-message" v-if="loading && !master">[[ labels.loading ]]</p>
 

@@ -22,7 +22,19 @@
     const MEMBER_MATCHES = 8;
     const MEMBER_COLUMNS = ['lastname', 'firstname', 'gender', 'homeClass'];
     const MEMBER_LIST = 'groupMembers';
-    const VIEWS = ['week', 'day', 'groups', 'seating', 'settings'];
+    const VIEWS = ['week', 'day', 'groups', 'seating', 'settings', 'help'];
+
+    // "First steps": what has to be set up, in this order. Texts in labels.help.steps
+    const HELP_STEPS = [
+        {resource: 'schoolYear', optional: false},
+        {resource: 'holiday', optional: true},
+        {resource: 'period', optional: false},
+        {resource: 'subject', optional: false},
+        {resource: 'classroom', optional: true},
+        {resource: 'group', optional: false},
+        {resource: 'student', optional: true},
+        {resource: 'lesson', optional: false},
+    ];
 
     // The entry types that take place somewhere, see EntryService::TYPES_WITH_LOCATION
     const LOCATION_TYPES = ['appointment', 'meeting'];
@@ -829,6 +841,24 @@
                     return 'settings' === this.view && this.settingsOpen;
                 },
 
+                // The steps of "First steps" with their texts, and whether there are records already
+                helpSteps() {
+                    return HELP_STEPS.map((step, index) => {
+                        const texts = this.labels.help.steps[step.resource];
+                        const count = this.master && this.master.data[step.resource] ? this.master.data[step.resource].length : 0;
+
+                        return {
+                            resource: step.resource,
+                            number: index + 1,
+                            optional: step.optional,
+                            title: texts.title,
+                            text: texts.text,
+                            count: count,
+                            done: count > 0,
+                        };
+                    });
+                },
+
                 // The picture of the logged in member, or null: then the user icon is shown
                 avatarUrl() {
                     return (this.config.avatar && this.config.avatar.url) || null;
@@ -1507,6 +1537,8 @@
                         this.showGroups();
                     } else if (state && 'seating' === state.view) {
                         this.showSeating();
+                    } else if (state && 'help' === state.view) {
+                        this.showHelp();
                     } else if (state && 'settings' === state.view) {
                         this.loadMasterData().then(() => {
                             if (state.resource && (('security' === state.resource && !this.guest) || this.master.schema[state.resource])) {
@@ -2220,6 +2252,31 @@
 
                     if (!this.master) {
                         this.loadMasterData();
+                    }
+                },
+
+                // "First steps": the master data tells which steps are done already
+                showHelp() {
+                    this.view = 'help';
+                    this.error = null;
+
+                    if (!this.master) {
+                        this.loadMasterData();
+                    }
+                },
+
+                // Opens the section of the settings a step is about
+                async openHelpStep(step) {
+                    this.view = 'settings';
+                    this.settingsOpen = true;
+                    this.error = null;
+
+                    if (!this.master) {
+                        await this.loadMasterData();
+                    }
+
+                    if (this.master) {
+                        this.selectResource(step.resource);
                     }
                 },
 

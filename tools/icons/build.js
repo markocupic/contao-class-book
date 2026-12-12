@@ -35,6 +35,8 @@ const ICONS = {
     'groups': 'solid/people-group',
     'seating': 'solid/chair',
     'settings': 'solid/gear',
+    'help': 'solid/circle-question',
+    'check': 'solid/check',
 };
 
 const root = path.join(__dirname, '..', '..');

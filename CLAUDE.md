@@ -332,6 +332,17 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   gefüllt rot (`.cb-button--danger-solid`, wie «Zwei-Faktor-Authentifizierung ausschalten»). Löschknöpfe sind rot mit
   weissem Icon (`.cb-button--delete`, `--cb-delete`, in beiden Designs gleich; Wunsch von
   Marko), ebenso «Löschen» im Bestätigungsdialog (`.cb-button--danger-solid`).
+- Erste Schritte (Wunsch von Marko, für Leute, die sich zum ersten Mal anmelden): Ansicht
+  `help`, in der Seitenleiste unter «Hilfe» (`labels.navHelp`, `viewHelp`, Icon `help`). Sie
+  zeigt, was in welcher Reihenfolge anzulegen ist (`HELP_STEPS`: Schuljahr, Ferien,
+  Lektionsraster, Fächer, Klassenräume, Klassen und Lerngruppen, Schülerinnen und Schüler,
+  Stundenplan; Ferien, Klassenräume und Schülerinnen und Schüler sind als freiwillig
+  markiert), mit einem Knopf «Öffnen» zum passenden Bereich der Einstellungen
+  (`openHelpStep()`), danach «Loslegen» und «Gut zu wissen». Ein Schritt mit erfassten
+  Datensätzen hat einen Haken und «Erfasst (Anzahl)» (`helpSteps`, aus den Stammdaten). Alle
+  Texte in `MSC.classBook.help`. Ohne Lektionsraster verlinkt der Hinweis in Wochen- und
+  Tagesansicht auf die Ansicht (`.cb-message__link`). Ändert sich der Ablauf (neue Pflicht,
+  neue Ressource), `HELP_STEPS` und die Texte nachführen.
 - Einstellungen: Schuljahr, Ferien, Lektionsraster, Fächer, Klassenräume (Raumeditor: Pulte
   aus der Leiste in den Raum ziehen oder anklicken, verschieben mit Zeiger oder Pfeiltasten,
   drehen, entfernen), Lerngruppen, Schülerinnen und Schüler, Stundenplan.
@@ -445,8 +456,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Seitenleiste (`.cb-side`, `<aside>` als erstes Kind von `.cb-app`).
   - Aufbau: oben Logo, «ClassBook» und der Name des offenen ClassBooks (`bookName`); darunter
     die Ansichten in Gruppen mit Titel und Linie (`.cb-side__label`: «Unterricht» mit Woche und
-    Tag, «Werkzeuge» mit Gruppen und Sitzordnung, «Verwaltung» mit Einstellungen;
-    `labels.navTeaching|navTools|navManage`); unten die angemeldete Person (`.cb-side__user`:
+    Tag, «Werkzeuge» mit Gruppen und Sitzordnung, «Verwaltung» mit Einstellungen, «Hilfe» mit
+    Erste Schritte; `labels.navTeaching|navTools|navManage|navHelp`); unten die angemeldete Person (`.cb-side__user`:
     Karte mit Profilbild bzw. Icon, Name und E-Mail-Adresse, dann geteilte ClassBooks, Design,
     Abmelden).
   - Ein Punkt (`.cb-side__item`) ist eine Pille mit Icon in einem Kreis; der aktive ist blau
@@ -844,7 +855,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   der Finger vorher, scrollt die Seite wie gewohnt; ein kurzes Antippen öffnet den Eintrag.
   Am Fensterrand scrollt die Seite mit, das Wochenraster auch seitwärts. `onDragStart`
   bricht den Drag des Browsers ab, solange eine Berührung läuft.
-- Frontend: `view` ist `week`, `day`, `groups`, `seating` oder `settings`. Die Tagesansicht nutzt die Daten der
+- Frontend: `view` ist `week`, `day`, `groups`, `seating`, `settings` oder `help`. Die Tagesansicht nutzt die Daten der
   geladenen Woche; `day` ist immer ein Tag dieser Woche.
 - `MasterDataService::findBy()` nimmt Bedingungen als `[Feld, Operator, Wert]`; Felder und
   Operatoren werden gegen die Definition bzw. eine feste Liste geprüft.
