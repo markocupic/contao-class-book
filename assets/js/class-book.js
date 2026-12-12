@@ -841,6 +841,11 @@
                     return 'settings' === this.view && this.settingsOpen;
                 },
 
+                // The title above a section of the settings
+                settingsTitle() {
+                    return (this.labels.settingsTitles || {})[this.resource] || '';
+                },
+
                 // The steps of "First steps" with their texts, and whether there are records already
                 helpSteps() {
                     return HELP_STEPS.map((step, index) => {

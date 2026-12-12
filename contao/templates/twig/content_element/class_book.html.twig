@@ -718,6 +718,9 @@
 
             {# Settings: master data #}
             <section class="cb-view" role="main" tabindex="-1" v-if="view === 'settings'">
+                {# The title of the section, e.g. "Edit the timetable" #}
+                <h2 class="cb-view__title" v-if="master && settingsTitle">[[ settingsTitle ]]</h2>
+
                 {# Security: two-factor authentication of the member #}
                 <div class="cb-security" v-if="master && resource === 'security'">
                     <p class="cb-message" v-if="!security.status">[[ labels.loading ]]</p>

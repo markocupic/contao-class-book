@@ -3511,6 +3511,14 @@ a.cb-button {
 }
 
 // First steps: what to set up, in which order
+// The title of a section of the settings
+.cb-view__title {
+    margin: 0 0 var(--cb-gap);
+    font-size: calc(1.5 * var(--cb-rem));
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
 .cb-help {
     max-width: 56rem;
 

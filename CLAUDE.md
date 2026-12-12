@@ -344,6 +344,10 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Texte in `MSC.classBook.help`. Ohne Lektionsraster verlinkt der Hinweis in Wochen- und
   Tagesansicht auf die Ansicht (`.cb-message__link`). Ändert sich der Ablauf (neue Pflicht,
   neue Ressource), `HELP_STEPS` und die Texte nachführen.
+- Titel der Einstellungsseiten (Wunsch von Marko): Jeder Bereich unter «Einstellungen» hat
+  oben einen Titel (`.cb-view__title`, `settingsTitle`, Texte in
+  `MSC.classBook.settingsTitles.<Ressource>`, z. B. «Stundenplan bearbeiten», «Schuljahre
+  verwalten»; `lesson` und `security` gehören dazu). Ein neuer Bereich braucht dort einen Text.
 - Einstellungen: Schuljahr, Ferien, Lektionsraster, Fächer, Klassenräume (Raumeditor: Pulte
   aus der Leiste in den Raum ziehen oder anklicken, verschieben mit Zeiger oder Pfeiltasten,
   drehen, entfernen), Lerngruppen, Schülerinnen und Schüler, Stundenplan.
