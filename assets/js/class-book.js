@@ -602,7 +602,8 @@
     const SEARCH_DELAY = 300;
 
     // The lists of the settings whose form is a dialog (labels: <resource>Add, …New, …Edit)
-    const MODAL_FORMS = ['student', 'period'];
+    // Not the classroom: its form has the room editor, which needs the width of the page
+    const MODAL_FORMS = ['schoolYear', 'holiday', 'period', 'subject', 'group', 'student'];
 
     // What the Tab key can reach inside a dialog
     const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -900,8 +901,8 @@
                     return this.labels.emailSent.replace('%s', this.email.sent || '');
                 },
 
-                // Students and the periods of the grid are added and edited in a dialog, the
-                // other lists have their form below
+                // The records of the lists are added and edited in a dialog; only the classroom
+                // has its form below the list
                 formModal() {
                     return MODAL_FORMS.includes(this.resource);
                 },
