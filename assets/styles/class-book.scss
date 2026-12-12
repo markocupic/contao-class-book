@@ -443,11 +443,6 @@ $cb-side-docked: 90rem;
             color: var(--cb-on-active);
         }
 
-        &--active .cb-side__icon {
-            background: var(--cb-primary);
-            color: var(--cb-on-primary);
-        }
-
         // A parent whose second level is shown
         &--open {
             color: var(--cb-accent);
@@ -477,6 +472,13 @@ $cb-side-docked: 90rem;
     &__item:hover &__icon,
     &__item--open &__icon {
         color: inherit;
+    }
+
+    // The icon of the active item stays white on its filled circle, also on hover
+    &__item--active &__icon,
+    &__item--active:hover &__icon {
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
     }
 
     &__text {
