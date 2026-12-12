@@ -57,7 +57,7 @@
     {% elseif state == 'legal' %}
         {# A legal page: static, the same card as the login but wider #}
         <div class="cb-app cb-login cb-login--legal{{ standalone ? ' cb-app--standalone' }}" data-cb-static>
-            <div class="cb-login__card">
+            <div class="cb-card cb-card--line cb-login__card">
                 <p class="cb-login__brand">{{ logo }}<span>{{ 'MSC.classBook.title'|trans }}</span></p>
                 <div class="cb-legal">
                     {{ include(legal.template, legal.data|merge({title: 'MSC.classBook.title'|trans})) }}
@@ -77,9 +77,9 @@
     {% elseif state == 'email' %}
         {# The link that confirms a new e-mail address was opened: static, the card of the login #}
         <div class="cb-app cb-login{{ standalone ? ' cb-app--standalone' }}" data-cb-static>
-            <div class="cb-login__card">
+            <div class="cb-card cb-card--line cb-login__card">
                 <p class="cb-login__brand">{{ logo }}<span>{{ 'MSC.classBook.title'|trans }}</span></p>
-                <h2 class="cb-login__title">{{ 'MSC.classBook.emailTitle'|trans }}</h2>
+                <h2 class="cb-title cb-login__title">{{ 'MSC.classBook.emailTitle'|trans }}</h2>
                 <p class="cb-login__lead">{{ (email_changed ? 'MSC.classBook.emailChanged' : 'MSC.classBook.emailInvalid')|trans }}</p>
                 <p class="cb-login__switch"><a href="{{ legal.home }}">{{ 'MSC.classBook.legalBack'|trans }}</a></p>
             </div>
@@ -102,17 +102,17 @@
         #}
         {% set view = registration.enabled|default(false) ? registration.view : 'login' %}
         <div class="cb-app cb-login{{ standalone ? ' cb-app--standalone' }}" data-cb-static data-cb-login>
-            <div class="cb-login__card">
+            <div class="cb-card cb-card--line cb-login__card">
             {% if view == 'sent' %}
                 {# The same message for a new and for a known address, see RegistrationService #}
                 <p class="cb-login__brand">{{ logo }}<span>{{ 'MSC.classBook.title'|trans }}</span></p>
-                <h2 class="cb-login__title">{{ 'MSC.classBook.registerSentTitle'|trans }}</h2>
+                <h2 class="cb-title cb-login__title">{{ 'MSC.classBook.registerSentTitle'|trans }}</h2>
                 <p class="cb-login__lead">{{ 'MSC.classBook.registerSent'|trans }}</p>
                 <p class="cb-login__switch"><a href="{{ registration.login_url }}">{{ 'MSC.classBook.registerBack'|trans }}</a></p>
             {% elseif view == 'form' %}
                 {# Registration of a teacher: handled by the controller of the element #}
                 <p class="cb-login__brand">{{ logo }}<span>{{ 'MSC.classBook.title'|trans }}</span></p>
-                <h2 class="cb-login__title">{{ 'MSC.classBook.registerTitle'|trans }}</h2>
+                <h2 class="cb-title cb-login__title">{{ 'MSC.classBook.registerTitle'|trans }}</h2>
                 <p class="cb-login__lead">{{ 'MSC.classBook.registerLead'|trans }}</p>
 
                 {% if registration.errors.form is defined %}
@@ -172,7 +172,7 @@
                 <p class="cb-login__switch"><a href="{{ registration.login_url }}">{{ 'MSC.classBook.registerBack'|trans }}</a></p>
             {% else %}
                 <p class="cb-login__brand">{{ logo }}<span>{{ 'MSC.classBook.title'|trans }}</span></p>
-                <h2 class="cb-login__title">{{ (state == 'two_factor' ? 'MSC.classBook.twoFactorTitle' : 'MSC.classBook.loginWelcome')|trans }}</h2>
+                <h2 class="cb-title cb-login__title">{{ (state == 'two_factor' ? 'MSC.classBook.twoFactorTitle' : 'MSC.classBook.loginWelcome')|trans }}</h2>
                 <p class="cb-login__lead">{{ (state == 'two_factor' ? 'MSC.classBook.twoFactorLoginLead' : 'MSC.classBook.loginLead')|trans }}</p>
 
                 {% if view == 'activated' %}

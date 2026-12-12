@@ -10,15 +10,12 @@
     padding-top: clamp(2rem, 8vh, 5rem);
     padding-bottom: clamp(2rem, 8vh, 5rem);
 
+    // A .cb-card: narrow, with more room inside
     &__card {
         width: 100%;
         max-width: 24rem;
-        box-sizing: border-box;
         padding: clamp(1.25rem, .9rem + 1.5vw, 2rem);
-        border: 1px solid var(--cb-line);
         border-radius: var(--cb-radius-lg);
-        background: var(--cb-surface);
-        box-shadow: 0 1px 2px rgb(16 19 23 / 6%);
     }
 
     &__brand {
@@ -32,13 +29,11 @@
         letter-spacing: -.01em;
     }
 
+    // A .cb-title. The theme of the website may style headings, hence colour and font
     &__title {
-        margin: 0 0 .375rem;
+        margin-bottom: .375rem;
         color: var(--cb-text);
         font-family: inherit;
-        font-size: calc(1.5 * var(--cb-rem));
-        font-weight: 700;
-        letter-spacing: -.02em;
         line-height: 1.2;
     }
 

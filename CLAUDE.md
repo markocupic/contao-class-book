@@ -824,9 +824,16 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     Dialogbreiten. Im Template stehen Baustein und Ansicht nebeneinander
     (`class="cb-card cb-card--line cb-security__card"`). Fehlt ein Baustein, kommt er nach
     `components/`. Radien nur über `--cb-radius…`, nie in Pixeln.
-  - Noch nicht umgestellt: Login, Registrierung und rechtliche Seiten (`.cb-login__*`,
-    `.cb-legal`), die Karten der Tagesansicht (`.cb-slotcard`) und das Etikett
-    `.cb-period-detail`.
+  - Login, Registrierung, 2FA und rechtliche Seiten nehmen `.cb-card.cb-card--line` und
+    `.cb-title` (`.cb-login__card` gibt nur Breite, Innenabstand und Radius). Der Text der
+    rechtlichen Seiten bleibt Fliesstext mit eigenen Regeln (`.cb-legal h2`, `h3`, `p`), weil
+    die Templates überschreibbar sind und keine Klassen an den Überschriften tragen.
+  - Bewusst eigene Regeln: die Karten der Tagesansicht (`.cb-slotcard`, viele Zustände für
+    leer, Ziel beim Verschieben, Fachfarbe) und das Etikett `.cb-period-detail` (eckiger und
+    kleiner als eine Pille, darf umbrechen).
+  - Statische Seiten prüfen: Im Browser auf classbook.ch vor und nach dem Update Position,
+    Grösse und berechnete Stile aller Elemente erfassen und vergleichen (Seiten ohne Sitzung
+    über `fetch` mit `credentials: 'omit'` in ein `srcdoc`-iframe laden).
   - Prüfung nach Umbauten am CSS: Vorher-Nachher-Screenshots der Vorschau-Seiten Pixel für
     Pixel vergleichen (headless Chrome, zwei Vorher-Läufe, um Seiten mit Zufall oder
     Ladezustand zu erkennen).
