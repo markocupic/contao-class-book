@@ -131,11 +131,26 @@
     font-size: calc(.875 * var(--cb-rem));
 
     &__title {
-        display: block;
-        margin-bottom: .375rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: .625rem;
         color: var(--cb-accent);
-        font-size: calc(.8125 * var(--cb-rem));
+        font-size: calc(.9375 * var(--cb-rem));
         font-weight: 700;
+    }
+
+    // The bell in a filled circle, like the icon of the active item of the navigation
+    &__icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 1.875rem;
+        height: 1.875rem;
+        border-radius: 50%;
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
+        font-size: .875rem;
     }
 
     ul {

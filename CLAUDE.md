@@ -277,6 +277,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Box «Wichtige Termine» oben rechts, in beiden Ansichten, nur wenn es etwas zu zeigen gibt:
   wichtige Einträge (ab `visibleFrom`, bis sie vorbei oder als Aufgabe erledigt sind) und
   Geburtstage der nächsten 7 Tage (`WeekController::BIRTHDAY_DAYS`).
+  Vor dem Titel steht eine Glocke im blauen Kreis (`.cb-important__icon`, Icon `bell`,
+  `--cb-primary`; Wahl von Marko am 14.12.2026 aus drei Vorschlägen, verworfen: rotes
+  Ausrufezeichen, Pinnnadel); der Titel ist dafür etwas grösser (0.9375 × `--cb-rem`).
   Ab 2000 px Fensterbreite steht die Box rechts neben dem Wochenraster bzw. der Tagesliste
   (`.cb-view--important`, CSS-Grid, die Box bleibt beim Scrollen sichtbar), darunter wie bisher
   oben rechts über dem Raster.

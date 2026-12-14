@@ -21,6 +21,7 @@ const ICONS = {
     'delete': 'regular/trash-can',
     'reset': 'solid/arrow-rotate-left',
     'pin': 'solid/thumbtack',
+    'bell': 'solid/bell',
     'location': 'solid/location-dot',
     'close': 'solid/xmark',
     'add': 'solid/circle-plus',

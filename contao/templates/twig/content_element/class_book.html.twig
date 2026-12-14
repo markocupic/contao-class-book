@@ -371,7 +371,7 @@
 
                     {# Box: important entries and the birthdays of the next days #}
                     <aside class="cb-card cb-card--line cb-card--compact cb-important" v-if="week && importantItems.length">
-                        <strong class="cb-important__title">[[ labels.importantTitle ]]</strong>
+                        <strong class="cb-important__title"><span class="cb-important__icon" aria-hidden="true"><cb-icon name="bell"></cb-icon></span>[[ labels.importantTitle ]]</strong>
                         <ul>
                             <li v-for="item in importantItems" :key="item.key" :class="{'cb-important__today': item.days === 0}">
                                 <span class="cb-important__when">[[ item.when ]]</span>
