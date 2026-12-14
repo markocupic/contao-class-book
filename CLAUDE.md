@@ -750,8 +750,8 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   Liste der Stammdaten übernimmt. Nur für Listen ohne Bezug zu anderen Datensätzen
   (`TemplateRepository::RESOURCES`: `period`, `holiday`, `subject`).
   - Dateien: `config/templates/*.yaml` im Bundle (`period-13-lessons-45-minutes.yaml` = Markos
-    Raster, `holiday-2026-27-luzern.yaml` = sein Ferienplan 2026/27; Sommerferien bis zum Tag
-    vor Schulbeginn) und eigene Ordner aus der Konfiguration
+    Raster, `holiday-2026-27-luzern.yaml` und `holiday-2027-28-luzern.yaml` = seine Ferienpläne;
+    Sommerferien bis zum Tag vor Schulbeginn) und eigene Ordner aus der Konfiguration
     `markocupic_contao_class_book.template_paths` (`DependencyInjection\Configuration`, Parameter
     `markocupic_contao_class_book.template_paths`, der Ordner des Bundles steht zuerst). Aufbau:
     `resource`, `title`, `description` (optional), `records` mit den Feldnamen der Ressource.

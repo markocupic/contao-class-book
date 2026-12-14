@@ -60,8 +60,11 @@ class TemplateServiceTest extends TestCase
 
         $this->assertSame(['period', 'holiday', 'subject'], array_keys($templates));
         $this->assertSame([], $templates['subject']);
-        $this->assertCount(1, $templates['holiday']);
+        // Sorted by title
+        $this->assertSame(['holiday-2026-27-luzern', 'holiday-2027-28-luzern'], array_column($templates['holiday'], 'id'));
         $this->assertCount(11, $templates['holiday'][0]['records']);
+        $this->assertCount(12, $templates['holiday'][1]['records']);
+        $this->assertSame(['title' => 'Sommerferien', 'startDate' => '2028-07-08', 'endDate' => '2028-08-20'], $templates['holiday'][1]['records'][11]);
         $this->assertCount(1, $templates['period']);
         $this->assertSame(self::BUNDLED, $templates['period'][0]['id']);
         $this->assertCount(13, $templates['period'][0]['records']);
@@ -97,6 +100,10 @@ class TemplateServiceTest extends TestCase
         $this->assertSame(['Sommerferien', '2027-07-03', '2027-08-15'], [$holidays[0]['title'], $holidays[0]['startDate'], $holidays[0]['endDate']]);
         $this->assertSame(['Herbstferien', '2026-09-26', '2026-10-11'], [$holidays[10]['title'], $holidays[10]['startDate'], $holidays[10]['endDate']]);
         $this->assertSame(['created' => 0, 'skipped' => 11], $service->import(self::MEMBER, 'holiday', 'holiday-2026-27-luzern'));
+
+        // The next school year has the same titles, but other dates: nothing is skipped
+        $this->assertSame(['created' => 12, 'skipped' => 0], $service->import(self::MEMBER, 'holiday', 'holiday-2027-28-luzern'));
+        $this->assertCount(23, $this->masterData->getList(self::MEMBER, 'holiday'));
     }
 
     public function testSkipsWhatTheMemberAlreadyHas(): void
