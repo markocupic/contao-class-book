@@ -60,6 +60,7 @@ class TemplateServiceTest extends TestCase
 
         $this->assertSame(['period', 'holiday', 'subject'], array_keys($templates));
         $this->assertSame([], $templates['subject']);
+
         // Sorted by title
         $this->assertSame(['holiday-2026-27-luzern', 'holiday-2027-28-luzern'], array_column($templates['holiday'], 'id'));
         $this->assertCount(11, $templates['holiday'][0]['records']);
