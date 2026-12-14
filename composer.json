@@ -45,6 +45,7 @@
         "symfony/security-core": "^7.4 || ^8.0",
         "symfony/security-http": "^7.4 || ^8.0",
         "symfony/translation-contracts": "^3.0",
+        "symfony/yaml": "^7.4 || ^8.0",
         "twig/twig": "^3.21"
     },
     "require-dev": {

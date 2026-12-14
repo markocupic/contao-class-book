@@ -1,0 +1,18 @@
+# Template for holidays and days off (Einstellungen → Ferien → Vorlage importieren).
+# The fields of a record are the ones of the list: title, startDate, endDate (YYYY-MM-DD).
+# The summer holidays end on the day before school starts again (16 August 2027).
+resource: holiday
+title: 'Ferien und Feiertage 2026/27 (Kanton Luzern)'
+description: 'Herbst-, Weihnachts-, Fasnachts-, Oster- und Sommerferien, dazu die schulfreien Tage mit den Brücken nach Auffahrt und Fronleichnam. Bitte mit dem Ferienplan der eigenen Schule vergleichen.'
+records:
+    - { title: 'Herbstferien', startDate: '2026-09-26', endDate: '2026-10-11' }
+    - { title: 'Mariä Empfängnis', startDate: '2026-12-08', endDate: '2026-12-08' }
+    - { title: 'Weihnachtsferien', startDate: '2026-12-19', endDate: '2027-01-03' }
+    - { title: 'Fasnachtsferien', startDate: '2027-01-30', endDate: '2027-02-14' }
+    - { title: 'Osterferien', startDate: '2027-03-26', endDate: '2027-04-11' }
+    - { title: 'Auffahrt', startDate: '2027-05-06', endDate: '2027-05-06' }
+    - { title: 'Auffahrtsbrücke', startDate: '2027-05-07', endDate: '2027-05-07' }
+    - { title: 'Pfingstmontag', startDate: '2027-05-17', endDate: '2027-05-17' }
+    - { title: 'Fronleichnam', startDate: '2027-05-27', endDate: '2027-05-27' }
+    - { title: 'Fronleichnamsbrücke', startDate: '2027-05-28', endDate: '2027-05-28' }
+    - { title: 'Sommerferien', startDate: '2027-07-03', endDate: '2027-08-15' }

@@ -747,6 +747,10 @@
                     openEntries: null,
                     // The search dialog: {query, type, results, total}, results is null before the first search
                     search: null,
+                    // Templates the member may import into a list: {resource: [{id, title, description, records}]}
+                    templates: {},
+                    // The dialog to import one: {id, result}, result is {created, skipped} after the import
+                    templateDialog: null,
                     entryForm: null,
 
                     // Drag and drop of an entry: {entry, target}. The target is the slot under
@@ -1398,6 +1402,21 @@
                     return this.master.data[this.resource] || [];
                 },
 
+                // The templates for the open list, none in a class book that is only shared for reading
+                resourceTemplates() {
+                    return this.templates[this.resource] || [];
+                },
+
+                templateChosen() {
+                    return this.templateDialog ? this.resourceTemplates.find((template) => template.id === this.templateDialog.id) || null : null;
+                },
+
+                templateResultText() {
+                    const result = this.templateDialog ? this.templateDialog.result : null;
+
+                    return result ? this.labels.templateResult.replace('%s', result.created).replace('%s', result.skipped) : '';
+                },
+
                 // The sort levels of the open list: [{field, desc}], the first one counts most
                 sortLevels() {
                     return (this.sort[this.resource] || []).filter((level) => this.visibleFields[level.field]);
@@ -1528,6 +1547,8 @@
                         this.openEntries = null;
                     } else if (this.search) {
                         this.search = null;
+                    } else if (this.templateDialog) {
+                        this.templateDialog = null;
                     }
                 });
 
@@ -2415,6 +2436,41 @@
                         }
 
                         this.master = master;
+                    }).then((error) => {
+                        this.loadTemplates();
+
+                        return error;
+                    });
+                },
+
+                // The templates are an offer: without them the lists work as before
+                async loadTemplates() {
+                    if (this.templatesLoaded) {
+                        return;
+                    }
+
+                    this.templatesLoaded = true;
+
+                    try {
+                        this.templates = (await this.request(this.config.urls.templateList, {})).templates || {};
+                    } catch (error) {
+                        this.templatesLoaded = false;
+                    }
+                },
+
+                openTemplates() {
+                    this.templateDialog = {id: this.resourceTemplates[0].id, result: null};
+                },
+
+                async importTemplate() {
+                    const dialog = this.templateDialog;
+                    const resource = this.resource;
+
+                    await this.run(async () => {
+                        const result = await this.request(this.config.urls.templateImport, {resource, id: dialog.id});
+
+                        this.master.data[resource] = result.records;
+                        dialog.result = {created: result.created, skipped: result.skipped};
                     });
                 },
 

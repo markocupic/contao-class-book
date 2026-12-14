@@ -10,8 +10,14 @@ services:
             - ../src/DependencyInjection/
             - ../src/Exception/
             - ../src/Security/AccessToken.php
+            - ../src/Service/Template/Template.php
             - ../src/MarkocupicContaoClassBookBundle.php
 
     Markocupic\ContaoClassBook\Service\Avatar\AvatarService:
         arguments:
             $uploadPath: '%contao.upload_path%'
+
+
+    Markocupic\ContaoClassBook\Service\Template\TemplateRepository:
+        arguments:
+            $paths: '%markocupic_contao_class_book.template_paths%'

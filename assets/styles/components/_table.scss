@@ -181,5 +181,13 @@
 
 // The button that adds a record, above a long list
 .cb-list-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
     margin: 0 0 1rem;
+
+    // Below the list
+    &--below {
+        margin-bottom: 0;
+    }
 }

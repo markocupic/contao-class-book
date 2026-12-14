@@ -1,0 +1,39 @@
+// Dialog: import a template into a list of the settings
+
+.cb-templates {
+    .cb-dialog__lead {
+        margin: .5rem 0 1.25rem;
+        color: var(--cb-muted);
+    }
+
+    .cb-field {
+        margin-bottom: 1.25rem;
+    }
+
+    .cb-message {
+        margin: 1rem 0 1.25rem;
+    }
+
+    &__name {
+        margin-bottom: .25rem;
+    }
+
+    &__text {
+        margin: 0 0 .75rem;
+        color: var(--cb-muted);
+        font-size: calc(.9375 * var(--cb-rem));
+    }
+
+    // The records of the template: a long list scrolls inside the dialog
+    &__table {
+        max-height: min(22rem, 45vh);
+        margin-bottom: 1.25rem;
+        overflow-y: auto;
+
+        td,
+        th {
+            padding-top: .375rem;
+            padding-bottom: .375rem;
+        }
+    }
+}

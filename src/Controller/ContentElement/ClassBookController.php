@@ -27,6 +27,7 @@ use Markocupic\ContaoClassBook\Controller\Api\EntryController;
 use Markocupic\ContaoClassBook\Controller\Api\MasterDataController;
 use Markocupic\ContaoClassBook\Controller\Api\SchoolYearController;
 use Markocupic\ContaoClassBook\Controller\Api\ShareController;
+use Markocupic\ContaoClassBook\Controller\Api\TemplateController;
 use Markocupic\ContaoClassBook\Controller\Api\TwoFactorController;
 use Markocupic\ContaoClassBook\Controller\Api\WeekController;
 use Markocupic\ContaoClassBook\EventListener\LoginIdentifierListener;
@@ -185,6 +186,8 @@ class ClassBookController extends AbstractContentElementController
                 'schoolYearDelete' => $this->generateUrl(SchoolYearController::ROUTE, ['action' => 'delete']),
                 'avatarSave' => $this->generateUrl(AvatarController::ROUTE, ['action' => 'save']),
                 'avatarDelete' => $this->generateUrl(AvatarController::ROUTE, ['action' => 'delete']),
+                'templateList' => $this->generateUrl(TemplateController::ROUTE, ['action' => 'list']),
+                'templateImport' => $this->generateUrl(TemplateController::ROUTE, ['action' => 'import']),
                 'logout' => $this->logoutUrlGenerator->getLogoutPath(),
                 ...$legal['urls'],
             ],

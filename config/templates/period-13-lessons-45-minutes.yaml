@@ -1,0 +1,19 @@
+# Template for the periods (Einstellungen → Lektionsraster → Vorlage importieren).
+# The fields of a record are the ones of the list: number, startTime, endTime, details.
+resource: period
+title: '13 Lektionen à 45 Minuten (07:20–18:35)'
+description: 'Vormittag mit grosser Pause nach der 3. Lektion, Mittag in den Lektionen 6 und 7.'
+records:
+    - { number: 1, startTime: '07:20', endTime: '08:05' }
+    - { number: 2, startTime: '08:10', endTime: '08:55' }
+    - { number: 3, startTime: '09:00', endTime: '09:45' }
+    - { number: 4, startTime: '10:05', endTime: '10:50' }
+    - { number: 5, startTime: '10:55', endTime: '11:40' }
+    - { number: 6, startTime: '11:45', endTime: '12:30', details: 'Mittag' }
+    - { number: 7, startTime: '12:35', endTime: '13:20', details: 'Mittag' }
+    - { number: 8, startTime: '13:30', endTime: '14:15' }
+    - { number: 9, startTime: '14:20', endTime: '15:05' }
+    - { number: 10, startTime: '15:20', endTime: '16:05' }
+    - { number: 11, startTime: '16:10', endTime: '16:55' }
+    - { number: 12, startTime: '17:00', endTime: '17:45' }
+    - { number: 13, startTime: '17:50', endTime: '18:35' }

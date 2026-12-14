@@ -32,6 +32,14 @@ class MarkocupicContaoClassBookExtension extends Extension
         );
 
         $loader->load('services.yaml');
+
+        $config = $this->processConfiguration(new Configuration(), $configs);
+
+        // The templates of the bundle come first: a custom file with the same name replaces one
+        $container->setParameter(
+            Configuration::ROOT_KEY.'.template_paths',
+            [\dirname(__DIR__, 2).'/config/templates', ...array_values($config['template_paths'])],
+        );
     }
 
     public function getAlias(): string

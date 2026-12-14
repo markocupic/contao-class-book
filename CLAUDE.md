@@ -23,7 +23,7 @@ Frontend-Applikation.
   Contao 6 verlangt PHP ^8.4. Die CI testet beides: PHP 8.3 mit Contao 5.7, PHP 8.4 mit
   Contao 6.0. classbook.ch läuft seit dem 5.12.2026 auf Contao 6; das Input-Encoding
   richtet sich nach der Contao-Version (siehe Konventionen). `composer.json` nennt alle Pakete, die der Code direkt verwendet
-  (Symfony-Komponenten, `scheb/2fa-bundle`, Twig), mit den Versionen des Cores.
+  (Symfony-Komponenten inkl. `symfony/yaml` für die Vorlagen, `scheb/2fa-bundle`, Twig), mit den Versionen des Cores.
 - Funktioniert nur im angemeldeten Zustand (Contao-Mitglied / Frontend-User). Ohne Anmeldung
   zeigt das Inhaltselement sein eigenes Login-Formular, die Seite selbst ist nicht geschützt.
 - Hauptsächlich eine Frontend-Applikation: ein Inhaltselement (bis 21.11.2026 ein
@@ -746,6 +746,35 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     `static fn`. PHP merkt das erst, wenn die Closure läuft, also nur bei Mitgliedern mit einer
     erhaltenen Freigabe: Bei ihnen antwortete `share/list` und `share/save` mit 500, der
     Eintrag zum Wechseln fehlte. `StaticClosureTest` prüft seither den ganzen Code darauf.
+- Vorlagen (Idee von Marko, 14.12.2026): YAML-Dateien, aus denen ein Mitglied Datensätze in eine
+  Liste der Stammdaten übernimmt. Nur für Listen ohne Bezug zu anderen Datensätzen
+  (`TemplateRepository::RESOURCES`: `period`, `holiday`, `subject`).
+  - Dateien: `config/templates/*.yaml` im Bundle (`period-13-lessons-45-minutes.yaml` = Markos
+    Raster, `holiday-2026-27-luzern.yaml` = sein Ferienplan 2026/27; Sommerferien bis zum Tag
+    vor Schulbeginn) und eigene Ordner aus der Konfiguration
+    `markocupic_contao_class_book.template_paths` (`DependencyInjection\Configuration`, Parameter
+    `markocupic_contao_class_book.template_paths`, der Ordner des Bundles steht zuerst). Aufbau:
+    `resource`, `title`, `description` (optional), `records` mit den Feldnamen der Ressource.
+    Der Dateiname ist die Kennung (`[a-z0-9][a-z0-9_-]*`); eine eigene Datei mit dem Namen
+    einer mitgelieferten ersetzt sie. Unlesbare Dateien werden übersprungen, höchstens 200
+    Datensätze.
+  - `TemplateService` (getestet, mit den echten Dateien des Bundles): `getAll()` und
+    `import(Mitglied, Ressource, Kennung)`. Speichert jeden Datensatz über
+    `MasterDataService::save()` (Validierung, Encoding), nur die Felder der Ressource, alles in
+    einer Transaktion: Ist ein Datensatz ungültig, wird nichts importiert (`TemplateException`).
+    Was das Mitglied schon hat, wird übersprungen (`KEYS`: Lektionsnummer; Bezeichnung und
+    Beginn; Kürzel); nichts wird geändert oder gelöscht.
+  - API `/_class_book/api/templates/{list|import}` (`TemplateController`; `import` prüft
+    `canWrite()`, antwortet mit `created`, `skipped` und der neuen Liste; 422 `template`).
+  - Frontend: Knopf «Vorlage importieren» neben «… hinzufügen», nur wenn es für die offene
+    Liste Vorlagen gibt (`templates`, `resourceTemplates`, `loadTemplates()` nach den
+    Stammdaten; ein Fehler dabei bleibt still). Dialog `.cb-templates` (`templateDialog`,
+    `openTemplates()`, `importTemplate()`): Auswahl bei mehreren Vorlagen, Vorschau der
+    Datensätze als Tabelle, danach «N importiert, M übersprungen». Die Hilfe erwähnt den Import
+    bei Ferien und Lektionsraster.
+  - Vorlagen enthalten keine Personendaten und dürfen keine enthalten: Das Repository ist
+    öffentlich. Eine neue Ressource für Vorlagen braucht einen Eintrag in `RESOURCES` und
+    `KEYS` und darf keine Referenzen haben. Die Readme beschreibt Format und Konfiguration.
 - Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Profileinstellungen ein Bild
   hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
   Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`; `alt` ist «Profilbild von

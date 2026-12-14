@@ -974,6 +974,7 @@
                     {# A list whose form is a dialog (all but the classrooms) has the button above it as well #}
                     <p class="cb-list-add" v-if="formModal && records.length">
                         <button type="button" class="cb-button cb-button--primary" @click="openForm(null)">[[ formAddLabel ]]</button>
+                        <button type="button" class="cb-button" v-if="resourceTemplates.length" @click="openTemplates()">[[ labels.templateOpen ]]</button>
                     </p>
 
                     {# Students: show one home class only, and put the ticked students into a learning group #}
@@ -1038,7 +1039,10 @@
                     </div>
                     <p class="cb-message" v-else>[[ records.length ? labels.studentFilterEmpty : labels.noRecords ]]</p>
 
-                    <button type="button" class="cb-button cb-button--primary" v-if="!form || formModal" @click="openForm(null)">[[ formModal ? formAddLabel : labels.add ]]</button>
+                    <p class="cb-list-add cb-list-add--below" v-if="!form || formModal">
+                        <button type="button" class="cb-button cb-button--primary" @click="openForm(null)">[[ formModal ? formAddLabel : labels.add ]]</button>
+                        <button type="button" class="cb-button" v-if="resourceTemplates.length" @click="openTemplates()">[[ labels.templateOpen ]]</button>
+                    </p>
 
                     {# The form stands below the list. For the students it is a dialog (wish of Marko). #}
                     <div :class="{'cb-overlay': formModal}" v-if="form">
@@ -1323,6 +1327,53 @@
                             </button>
                         </li>
                     </ul>
+                </div>
+            </div>
+
+            {# Dialog: import a template into the open list of the settings #}
+            <div class="cb-overlay" v-if="templateDialog && templateChosen">
+                <div class="cb-dialog cb-templates" role="dialog" aria-modal="true" aria-labelledby="cb-templates-title">
+                    <button type="button" class="cb-dialog__close" @click="templateDialog = null" :title="labels.close" :aria-label="labels.close"><cb-icon name="close"></cb-icon></button>
+                    <h2 class="cb-title cb-title--section cb-dialog__title" id="cb-templates-title">[[ labels.templateTitle ]]</h2>
+
+                    <div v-if="!templateDialog.result">
+                        <p class="cb-dialog__lead">[[ labels.templateLead ]]</p>
+                        <label class="cb-field" for="cb-template-id" v-if="resourceTemplates.length > 1">
+                            <span>[[ labels.templateChoose ]]</span>
+                            <select id="cb-template-id" v-model="templateDialog.id">
+                                <option v-for="template in resourceTemplates" :key="template.id" :value="template.id">[[ template.title ]]</option>
+                            </select>
+                        </label>
+                        <h3 class="cb-title cb-title--card cb-templates__name">[[ templateChosen.title ]]</h3>
+                        <p class="cb-templates__text" v-if="templateChosen.description">[[ templateChosen.description ]]</p>
+                        <div class="cb-table-wrap cb-templates__table">
+                            <table class="cb-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" v-for="(field, name) in visibleFields" :key="name">[[ labels.fields[name] ]]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(record, index) in templateChosen.records" :key="index">
+                                        <td v-for="(field, name) in visibleFields" :key="name">
+                                            <span class="cb-lesson cb-lesson--sample" v-if="field.type === 'color'" :style="{'--cb-lesson-color': record[name]}">[[ colorName(record[name], field, name) ]]</span>
+                                            <span v-else>[[ formatValue(record[name], field, name) ]]</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="cb-form__actions">
+                            <button type="button" class="cb-button cb-button--primary" @click="importTemplate()" :disabled="loading">[[ labels.templateImport ]]</button>
+                        </div>
+                    </div>
+
+                    <div v-else>
+                        <p class="cb-message cb-message--success" role="status">[[ templateResultText ]]</p>
+                        <div class="cb-form__actions">
+                            <button type="button" class="cb-button cb-button--primary" @click="templateDialog = null">[[ labels.close ]]</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 

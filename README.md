@@ -71,6 +71,43 @@ composer cs-fixer
    erscheint. Es liegt in diesem Ordner als `user_<ID>.<Endung>`. Der Ordner sollte **nicht
    öffentlich** sein: Die App liefert das Bild selbst aus, und die Dateinamen lassen sich erraten.
 
+## Vorlagen
+
+Lehrpersonen können das Lektionsraster, den Ferienplan und die Fächer aus einer Vorlage
+übernehmen (Einstellungen → Liste → «Vorlage importieren»). Der Import ergänzt die Liste: Was
+schon erfasst ist, bleibt unverändert und wird übersprungen.
+
+Das Bundle bringt Vorlagen mit (`config/templates/`). Eigene Vorlagen liegen in einem Ordner
+der Installation, den man in `config/config.yaml` anmeldet:
+
+```yaml
+markocupic_contao_class_book:
+    template_paths:
+        - '%kernel.project_dir%/config/class-book'
+```
+
+Eine Vorlage ist eine YAML-Datei. Der Dateiname (Kleinbuchstaben, Ziffern, `-`, `_`) ist ihre
+Kennung; eine eigene Datei mit dem Namen einer mitgelieferten ersetzt diese.
+
+```yaml
+resource: period            # period, holiday oder subject
+title: 'Sekundarschule Musterdorf'
+description: 'Lektionen à 45 Minuten'   # optional
+records:
+    - { number: 1, startTime: '07:30', endTime: '08:15' }
+    - { number: 2, startTime: '08:20', endTime: '09:05', details: 'Mittag' }
+```
+
+| `resource` | Felder eines Datensatzes | Als vorhanden gilt |
+|---|---|---|
+| `period` | `number`, `startTime`, `endTime` (`HH:MM`), `details` (optional) | dieselbe Lektionsnummer |
+| `holiday` | `title`, `startDate`, `endDate` (`YYYY-MM-DD`) | dieselbe Bezeichnung mit demselben Beginn |
+| `subject` | `title`, `shortTitle`, `color` (einer der 12 Töne der Palette, z. B. `'#2563eb'`) | dasselbe Kürzel |
+
+Nach dem Ändern der Konfiguration oder dem Anlegen des Ordners den Cache leeren. Eine Datei,
+die sich nicht lesen lässt, wird nicht angeboten; ist ein Datensatz ungültig, wird aus dieser
+Vorlage nichts importiert.
+
 ## Content Security Policy
 
 Mit einer Content Security Policy braucht die Seite mit ClassBook neben `'self'` nur
