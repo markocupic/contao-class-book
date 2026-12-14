@@ -137,9 +137,12 @@ class TemplateService
      */
     private function getKey(string $resource, array $record): string
     {
-        return implode("\n", array_map(
-            static fn (string $field): string => mb_strtolower(trim((string) ($record[$field] ?? ''))),
-            self::KEYS[$resource],
-        ));
+        return implode(
+            "\n",
+            array_map(
+                static fn (string $field): string => mb_strtolower(trim((string) ($record[$field] ?? ''))),
+                self::KEYS[$resource],
+            ),
+        );
     }
 }

@@ -24,15 +24,14 @@ class Configuration implements ConfigurationInterface
     public function getConfigTreeBuilder(): TreeBuilder
     {
         $treeBuilder = new TreeBuilder(self::ROOT_KEY);
-
         $treeBuilder->getRootNode()
             ->children()
-                ->arrayNode('template_paths')
-                    ->info('Folders with templates (YAML files) the members may import, in addition to the ones of the bundle. A file with the name of a bundled template replaces it.')
-                    ->example(['%kernel.project_dir%/config/class-book'])
-                    ->scalarPrototype()->end()
-                    ->defaultValue([])
-                ->end()
+            ->arrayNode('template_paths')
+            ->info('Folders with templates (YAML files) the members may import, in addition to the ones of the bundle. A file with the name of a bundled template replaces it.')
+            ->example(['%kernel.project_dir%/config/class-book'])
+            ->scalarPrototype()->end()
+            ->defaultValue([])
+            ->end()
             ->end()
         ;
 
