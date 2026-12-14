@@ -1209,10 +1209,7 @@
                         <div class="cb-field" v-if="entryForm.data.important" :class="{'cb-field--error': entryForm.errors.visibleFrom}">
                             <label for="cb-entry-visible">[[ labels.fields.visibleDays ]]</label>
                             <select id="cb-entry-visible" v-model="entryForm.data.visible">
-                                <template v-for="choice in visibleChoices" :key="choice.key">
-                                    <hr v-if="choice.separator">
-                                    <option :value="choice.key">[[ choice.label ]]</option>
-                                </template>
+                                <option v-for="choice in visibleChoices" :key="choice.key" :value="choice.key">[[ choice.label ]]</option>
                             </select>
                             <input id="cb-entry-visible-date" class="cb-field__extra" type="date" v-if="'date' === entryForm.data.visible" v-model="entryForm.data.visibleFrom" :aria-label="labels.fields.visibleFrom" required>
                             <span class="cb-field__error" v-if="entryForm.errors.visibleFrom">[[ entryError('visibleFrom') ]]</span>
