@@ -90,6 +90,11 @@
         font-size: calc(.8125 * var(--cb-rem));
     }
 
+    // A second control that belongs to the first, e.g. the date below a choice
+    &__extra {
+        margin-top: .5rem;
+    }
+
     &__hint {
         color: var(--cb-muted);
         font-size: calc(.8125 * var(--cb-rem));

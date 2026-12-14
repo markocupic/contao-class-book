@@ -161,7 +161,17 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - `done`: Nur Aufgaben (`task`) haben die Checkbox «Erledigt». Bei allen anderen Arten ist
   `done` immer `false` (`EntryService::save()` erzwingt das).
 - `important` + `visibleFrom`: erscheint ab diesem Datum in der Box «Wichtige Termine»
-  oben rechts (Etappe 5), bis der Eintrag vorbei oder erledigt ist
+  oben rechts (Etappe 5), bis der Eintrag vorbei oder erledigt ist. Im Dialog wählt man, wie
+  lange im Voraus (Wunsch von Marko, 14.12.2026; vorher nur ein Datumsfeld): 0 bis 6 Tage,
+  1 bis 4 Wochen, «Ab bestimmtem Datum» (dann erscheint das Datumsfeld) oder «Ab sofort»;
+  Vorgabe 3 Tage (`VISIBLE_CHOICES`, `DEFAULT_VISIBLE`, `entryForm.data.visible`,
+  `visibleChoices`). «7 Tage» gibt es nicht eigens, es ist dasselbe wie «1 Woche». Gespeichert
+  wird weiterhin nur `visibleFrom`, kein neues Feld: Die App sendet `visibleDays`,
+  `EntryService::save()` rechnet daraus das Datum (leer = ab sofort, höchstens 365 Tage);
+  ohne `visibleDays` gilt das gesendete Datum. Beim Öffnen leitet die App die Wahl aus dem
+  Abstand der beiden Daten ab. Beim Verschieben und Kopieren wandert das Datum mit, wenn der
+  Abstand eine der Wahlmöglichkeiten ist (`EntryService::VISIBLE_DAYS`); ein selbst gewähltes
+  Datum und «ab sofort» bleiben stehen
 - `reminder`: Erinnerung per E-Mail an das eigene Mitglied, so lange vor dem Eintrag
   (`ResourceDefinitions::REMINDERS`: 15/30/45 Minuten, 1–8 Stunden, 1–6 Tage, 1–3 Wochen,
   1–3 Monate; Namen in `MSC.classBook.options.reminder`). Eine Erinnerung pro Eintrag.

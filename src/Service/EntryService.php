@@ -35,6 +35,17 @@ final class EntryService
     // The types that take place somewhere
     public const TYPES_WITH_LOCATION = [self::TYPE_APPOINTMENT, self::TYPE_MEETING];
 
+    /**
+     * The longest time an important entry may be shown in advance.
+     */
+    public const MAX_VISIBLE_DAYS = 365;
+
+    /**
+     * The choices of the app for "so many days in advance": up to six days and one to
+     * four weeks. Another distance is a date the member has chosen.
+     */
+    public const VISIBLE_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 14, 21, 28];
+
     private const RESOURCE = 'entry';
 
     public function __construct(private readonly MasterDataService $masterData)
@@ -105,10 +116,16 @@ final class EntryService
             $input['location'] = '';
         }
 
-        // An entry is shown as important from a date on, only if it is important
+        // An entry is shown as important from a date on, only if it is important. The app
+        // sends the number of days in advance ("visibleDays", empty = at once), the date
+        // follows from the day of the entry
         if (!\in_array($input['important'] ?? false, [true, 1, '1'], true)) {
             $input['visibleFrom'] = '';
+        } elseif (\array_key_exists('visibleDays', $input)) {
+            $input['visibleFrom'] = $this->getVisibleFrom($input['entryDate'] ?? null, $input['visibleDays']);
         }
+
+        unset($input['visibleDays']);
 
         // New entries and entries that change their day or period go to the end of their slot
         $current = null === $id ? null : $this->masterData->get($memberId, self::RESOURCE, $id);
@@ -146,6 +163,14 @@ final class EntryService
     public function move(int $memberId, int $id, string $date, int $period, int $position): array
     {
         $entry = $this->masterData->get($memberId, self::RESOURCE, $id);
+
+        // An important entry keeps the number of days it is shown in advance. A date the
+        // member has chosen stays as it is
+        $days = $this->getVisibleDays($entry);
+
+        if (null !== $days) {
+            $entry['visibleDays'] = $days;
+        }
 
         // Validates the date and the period, the entry goes to the end of the slot
         $entry = $this->save($memberId, $id, [...$entry, 'entryDate' => $date, 'period' => $period]);
@@ -220,6 +245,46 @@ final class EntryService
     private function getSlot(int $memberId, string $date, int $period): array
     {
         return $this->masterData->findBy($memberId, self::RESOURCE, [['entryDate', '=', $date], ['period', '=', $period]]);
+    }
+
+    /**
+     * The date an important entry is shown from: so many days before its day. Empty
+     * for "at once" and for values that are no number of days.
+     */
+    private function getVisibleFrom(mixed $date, mixed $days): string
+    {
+        if (!\is_string($date) || !is_numeric($days) || (int) $days < 0) {
+            return '';
+        }
+
+        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+
+        // An invalid date is reported by the validator
+        if (false === $day || $day->format('Y-m-d') !== $date) {
+            return '';
+        }
+
+        return $day->modify('-'.min((int) $days, self::MAX_VISIBLE_DAYS).' days')->format('Y-m-d');
+    }
+
+    /**
+     * The number of days an entry is shown in advance, if it is one of the choices of the
+     * app. Null if it is shown at once or from a date the member has chosen.
+     *
+     * @param array<string, mixed> $entry
+     */
+    private function getVisibleDays(array $entry): int|null
+    {
+        $from = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($entry['visibleFrom'] ?? ''));
+        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($entry['entryDate'] ?? ''));
+
+        if (false === $from || false === $day || $from > $day) {
+            return null;
+        }
+
+        $days = (int) $from->diff($day)->days;
+
+        return \in_array($days, self::VISIBLE_DAYS, true) ? $days : null;
     }
 
     private function getNextSorting(int $memberId, string $date, int $period): int

@@ -53,6 +53,51 @@ class EntryServiceTest extends TestCase
         );
     }
 
+    public function testShowsAnImportantEntrySomeDaysInAdvance(): void
+    {
+        $data = ['type' => 'task', 'entryDate' => '2026-12-18', 'content' => 'Noten abgeben', 'important' => true];
+
+        $this->assertSame('2026-12-15', $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => 3])['visibleFrom']);
+        $this->assertSame('2026-12-18', $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => '0'])['visibleFrom']);
+        $this->assertSame('2026-11-30', $this->entries->save(self::MEMBER, null, [...$data, 'entryDate' => '2026-12-01', 'visibleDays' => 1])['visibleFrom']);
+
+        // Empty means at once, also if a date is sent along
+        $this->assertSame('', $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => '', 'visibleFrom' => '2026-12-01'])['visibleFrom']);
+        $this->assertSame('', $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => -2])['visibleFrom']);
+
+        // Not more than a year
+        $this->assertSame('2025-12-18', $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => 5000])['visibleFrom']);
+
+        // Without the number of days the date counts, as before
+        $this->assertSame('2026-12-10', $this->entries->save(self::MEMBER, null, [...$data, 'visibleFrom' => '2026-12-10'])['visibleFrom']);
+
+        // Not important: nothing is kept
+        $this->assertSame('', $this->entries->save(self::MEMBER, null, [...$data, 'important' => false, 'visibleDays' => 3])['visibleFrom']);
+    }
+
+    public function testKeepsTheDaysInAdvanceIfAnEntryIsMovedOrCopied(): void
+    {
+        $data = ['type' => 'task', 'entryDate' => '2026-12-18', 'content' => 'Noten abgeben', 'important' => true];
+        $entry = $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => 3]);
+        $atOnce = $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => '']);
+
+        // Another day: three days before the new day
+        $this->assertSame('2026-12-19', $this->entries->move(self::MEMBER, (int) $entry['id'], '2026-12-22', 0, 0)['visibleFrom']);
+
+        // Another period of the same day changes nothing
+        $this->assertSame('2026-12-19', $this->entries->move(self::MEMBER, (int) $entry['id'], '2026-12-22', 0, 1)['visibleFrom']);
+        $this->assertSame('2026-12-19', $this->entries->copy(self::MEMBER, (int) $entry['id'])['visibleFrom']);
+
+        // A date the member has chosen (ten days before) stays as it is
+        $fixed = $this->entries->save(self::MEMBER, null, [...$data, 'visibleFrom' => '2026-12-08']);
+
+        $this->assertSame('2026-12-08', $this->entries->move(self::MEMBER, (int) $fixed['id'], '2026-12-22', 0, 0)['visibleFrom']);
+        $this->assertSame('2026-12-08', $this->entries->copy(self::MEMBER, (int) $fixed['id'])['visibleFrom']);
+
+        // Shown at once stays shown at once
+        $this->assertSame('', $this->entries->move(self::MEMBER, (int) $atOnce['id'], '2026-12-22', 0, 0)['visibleFrom']);
+    }
+
     public function testCreatesAnEntryForTheDayWithAnOptionalTime(): void
     {
         $entry = $this->entries->save(self::MEMBER, null, ['type' => 'appointment', 'entryDate' => '2026-11-20', 'entryTime' => '16:30', 'content' => 'Elterngespräch', 'important' => true, 'visibleFrom' => '2026-11-13']);

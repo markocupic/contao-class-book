@@ -166,6 +166,15 @@
         return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
     };
 
+    // An important entry appears in the box of the important dates so many days or weeks in
+    // advance, from a date the member chooses ("date") or at once ("now")
+    const VISIBLE_CHOICES = [
+        {key: 'd0', days: 0}, {key: 'd1', days: 1}, {key: 'd2', days: 2}, {key: 'd3', days: 3},
+        {key: 'd4', days: 4}, {key: 'd5', days: 5}, {key: 'd6', days: 6},
+        {key: 'w1', days: 7}, {key: 'w2', days: 14}, {key: 'w3', days: 21}, {key: 'w4', days: 28},
+    ];
+    const DEFAULT_VISIBLE = 'd3';
+
     // The number of days from one date (YYYY-MM-DD) to another
     const daysBetween = (from, to) => Math.round((parseDate(to) - parseDate(from)) / 86400000);
 
@@ -1184,6 +1193,21 @@
                 // In the order of the language file
                 entryTypes() {
                     return Object.keys(this.labels.options.type);
+                },
+
+                // The choices for an important entry: [{key, label}]
+                visibleChoices() {
+                    const choices = VISIBLE_CHOICES.map(({key, days}) => {
+                        const weeks = 'w' === key[0] ? days / 7 : 0;
+                        const count = weeks || days;
+                        const label = weeks
+                            ? (1 === count ? this.labels.visibleWeek : this.labels.visibleWeeks)
+                            : (1 === count ? this.labels.visibleDay : this.labels.visibleDays);
+
+                        return {key, label: label.replace('%s', count)};
+                    });
+
+                    return [...choices, {key: 'date', label: this.labels.visibleDate}, {key: 'now', label: this.labels.visibleAlways}];
                 },
 
                 // E.g. "3 Einträge gefunden"
@@ -3095,6 +3119,7 @@
                         done: false,
                         important: false,
                         visibleFrom: '',
+                        visible: DEFAULT_VISIBLE,
                         location: '',
                         reminder: '',
                     });
@@ -3103,7 +3128,18 @@
                 openEntry(entry) {
                     const {id, ...data} = entry;
 
-                    this.showEntryForm(id, {...data, period: data.period || ''});
+                    // The choice follows from the two dates: one of the distances, at once
+                    // (no date) or a date of its own
+                    let visible = DEFAULT_VISIBLE;
+
+                    if (data.important) {
+                        const days = data.visibleFrom ? daysBetween(data.visibleFrom, data.entryDate) : null;
+                        const choice = VISIBLE_CHOICES.find((item) => item.days === days);
+
+                        visible = null === days ? 'now' : (choice ? choice.key : 'date');
+                    }
+
+                    this.showEntryForm(id, {...data, period: data.period || '', visible});
                 },
 
                 showEntryForm(id, data) {
@@ -3134,7 +3170,16 @@
 
                 async saveEntry() {
                     const form = this.entryForm;
-                    const error = await this.run(() => this.request(this.config.urls.entrySave, {id: form.id, data: form.data}));
+                    const {visible, ...data} = form.data;
+                    const choice = VISIBLE_CHOICES.find((item) => item.key === visible);
+
+                    // The server works out the date from the days in advance: without them
+                    // the chosen date counts, empty days mean at once
+                    if ('date' !== visible) {
+                        data.visibleDays = choice ? choice.days : '';
+                    }
+
+                    const error = await this.run(() => this.request(this.config.urls.entrySave, {id: form.id, data}));
 
                     if (null === error) {
                         this.entryForm = null;
