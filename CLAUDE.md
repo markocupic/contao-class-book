@@ -165,7 +165,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   lange im Voraus (Wunsch von Marko, 14.12.2026; vorher nur ein Datumsfeld): 0 bis 6 Tage,
   1 bis 4 Wochen, «Ab bestimmtem Datum» (dann erscheint das Datumsfeld) oder «Ab sofort»;
   Vorgabe 3 Tage (`VISIBLE_CHOICES`, `DEFAULT_VISIBLE`, `entryForm.data.visible`,
-  `visibleChoices`). «7 Tage» gibt es nicht eigens, es ist dasselbe wie «1 Woche». Gespeichert
+  `visibleChoices`). Vor «Ab bestimmtem Datum» steht eine Trennlinie (`<hr>` im `select`,
+  Wunsch von Marko; ältere Browser lassen sie weg). «7 Tage» gibt es nicht eigens, es ist dasselbe wie «1 Woche». Gespeichert
   wird weiterhin nur `visibleFrom`, kein neues Feld: Die App sendet `visibleDays`,
   `EntryService::save()` rechnet daraus das Datum (leer = ab sofort, höchstens 365 Tage);
   ohne `visibleDays` gilt das gesendete Datum. Beim Öffnen leitet die App die Wahl aus dem

@@ -1195,7 +1195,8 @@
                     return Object.keys(this.labels.options.type);
                 },
 
-                // The choices for an important entry: [{key, label}]
+                // The choices for an important entry: [{key, label, separator}]. A line
+                // separates the distances from the two other choices
                 visibleChoices() {
                     const choices = VISIBLE_CHOICES.map(({key, days}) => {
                         const weeks = 'w' === key[0] ? days / 7 : 0;
@@ -1207,7 +1208,7 @@
                         return {key, label: label.replace('%s', count)};
                     });
 
-                    return [...choices, {key: 'date', label: this.labels.visibleDate}, {key: 'now', label: this.labels.visibleAlways}];
+                    return [...choices, {key: 'date', label: this.labels.visibleDate, separator: true}, {key: 'now', label: this.labels.visibleAlways}];
                 },
 
                 // E.g. "3 Einträge gefunden"
