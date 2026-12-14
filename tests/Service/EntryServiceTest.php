@@ -78,6 +78,7 @@ class EntryServiceTest extends TestCase
     public function testKeepsTheDaysInAdvanceIfAnEntryIsMovedOrCopied(): void
     {
         $data = ['type' => 'task', 'entryDate' => '2026-12-18', 'content' => 'Noten abgeben', 'important' => true];
+
         $entry = $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => 3]);
         $atOnce = $this->entries->save(self::MEMBER, null, [...$data, 'visibleDays' => '']);
 
