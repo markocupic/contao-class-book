@@ -16,5 +16,4 @@ $GLOBALS['TL_LANG']['tl_member']['class_book_legend'] = 'ClassBook';
 $GLOBALS['TL_LANG']['tl_member']['cbTermsAccepted'] = ['Terms of use accepted on', 'The time the member accepted the terms of use of ClassBook when registering. Empty or 0: no consent recorded.'];
 $GLOBALS['TL_LANG']['tl_member']['cbTermsVersion'] = ['Version of the terms of use', 'The date of the version the member has accepted.'];
 $GLOBALS['TL_LANG']['tl_member']['cbAvatar'] = ['Profile picture', 'Path of the profile picture in the file manager. The member uploads it in ClassBook.'];
-$GLOBALS['TL_LANG']['tl_member']['class_book_settings_legend'] = 'ClassBook settings';
 $GLOBALS['TL_LANG']['tl_member']['cbEntryLines'] = ['Lines per entry', 'An entry shows so many lines in the week and day view of ClassBook. 0 = all lines, empty = default (2). The member chooses the value in the profile settings.'];

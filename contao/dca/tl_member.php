@@ -46,8 +46,6 @@ $GLOBALS['TL_DCA']['tl_member']['fields']['cbEntryLines'] = [
 
 PaletteManipulator::create()
     ->addLegend('class_book_legend', 'login_legend', PaletteManipulator::POSITION_AFTER, true)
-    ->addField(['cbTermsAccepted', 'cbTermsVersion', 'cbAvatar'], 'class_book_legend', PaletteManipulator::POSITION_APPEND)
-    ->addLegend('class_book_settings_legend', 'class_book_legend', PaletteManipulator::POSITION_AFTER, true)
-    ->addField(['cbEntryLines'], 'class_book_settings_legend', PaletteManipulator::POSITION_APPEND)
+    ->addField(['cbTermsAccepted', 'cbTermsVersion', 'cbAvatar', 'cbEntryLines'], 'class_book_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('default', 'tl_member')
 ;

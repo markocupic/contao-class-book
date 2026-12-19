@@ -819,7 +819,7 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   Felder darin als ein Objekt, Schlüssel = Feldname (`{"cbEntryLines": 2}`).
   - Bisher eine Einstellung: `cbEntryLines` (Zeilen pro Eintrag). Eine neue braucht: Feld
     mit `targetColumn` in `contao/dca/tl_member.php`, Eintrag in der Legende
-    `class_book_settings_legend`, Sprachdateien (2 ×), Eintrag in
+    `class_book_legend`, Sprachdateien (2 ×), Eintrag in
     `SettingsService::FIELDS` (Name in der App => DCA-Feld, Vorgabe, Minimum, Maximum; bisher
     nur ganze Zahlen) und einen Satz in der Datenschutzerklärung. Keine neue Spalte, aber
     `contao:migrate` nur beim ersten Mal (für `cbSettings`).
@@ -832,7 +832,8 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     `/_class_book/api/settings/save` (`SettingsController`, `{settings: {entryLines}}`,
     422 `validation`). Wie beim Profilbild gilt immer das eigene Konto, auch in einem
     geteilten ClassBook; deshalb keine Prüfung von `canWrite()`.
-  - Im Backend: Legende «ClassBook-Einstellungen» am Mitglied. Verworfen: `localStorage`
+  - Im Backend: in der Legende «ClassBook» am Mitglied, zusammen mit Zustimmung und
+    Profilbild (Wunsch von Marko: eine Legende, nicht zwei). Verworfen: `localStorage`
     (zuerst so gebaut; galt pro Browser) und je eine eigene Spalte pro Einstellung.
   - Design, Wochenende und Sortierung der Listen stehen weiterhin im `localStorage`.
   - Für `SettingsController` gibt es keinen automatischen Test (braucht Contao). Nicht auf
