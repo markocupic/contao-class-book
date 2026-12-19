@@ -287,3 +287,38 @@
     white-space: normal;
 }
 
+// The period that is running right now: a label and a bar that shows how much of it is
+// over. Used in the cells of the week and in the cards of the day
+.cb-now {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    font-size: calc(.6875 * var(--cb-rem));
+    letter-spacing: .02em;
+}
+
+// In the card of the day view the label stands in the line of the period: the button to
+// add an entry is in the corner
+.cb-slotcard .cb-now {
+    position: static;
+    flex: none;
+}
+
+.cb-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: .25rem;
+    overflow: hidden;
+    border-radius: 0 0 var(--cb-radius) var(--cb-radius);
+    background: var(--cb-accent-soft);
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: 0 .125rem .125rem 0;
+        background: var(--cb-primary);
+        transition: width .3s;
+    }
+}

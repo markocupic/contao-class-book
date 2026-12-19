@@ -2,6 +2,7 @@
 //
 // cb-pill--small: inside a title or a line of text
 // cb-pill--accent: blue, cb-pill--on: green (switched on, may write)
+// cb-pill--solid: filled blue, stands out (the period that is running)
 
 .cb-pill {
     display: inline-block;
@@ -20,6 +21,12 @@
     &--accent {
         background: var(--cb-accent-soft);
         color: var(--cb-accent);
+    }
+
+    &--solid {
+        background: var(--cb-primary);
+        color: var(--cb-on-primary);
+        font-weight: 700;
     }
 
     &--on {

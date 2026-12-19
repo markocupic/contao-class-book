@@ -181,6 +181,23 @@
         return new Date(year, month - 1, day);
     };
 
+    // The clock of the browser, for the period that is running: the date and the minutes
+    // since midnight
+    const CLOCK_TICK = 20000;
+
+    const readClock = () => {
+        const now = new Date();
+
+        return {date: formatIsoDate(now), minutes: now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60};
+    };
+
+    // "08:10" => 490
+    const toMinutes = (time) => {
+        const [hours, minutes] = String(time).split(':').map(Number);
+
+        return hours * 60 + minutes;
+    };
+
     const formatIsoDate = (date) => {
         const pad = (value) => String(value).padStart(2, '0');
 
@@ -762,6 +779,9 @@
                     // Entries: the number of lines an entry shows (0 = all), the entries that
                     // are longer ({id: true}) and those that are unfolded ({id: true})
                     entryLines: parseEntryLines((config.settings || {}).entryLines),
+
+                    // The time of the browser, renewed a few times per minute
+                    clock: readClock(),
                     entryLong: {},
                     entryOpen: {},
 
@@ -1188,6 +1208,8 @@
                                 title: String(period.number),
                                 time: period.startTime + '\u2013' + period.endTime,
                                 detail: period.details || '',
+                                period: period,
+                                now: this.isNow({date: day.date, holiday: timetable.holiday}, period),
                                 lesson: lesson ? presentLesson(lesson, this.timetable.subjects, this.timetable.groups, this.labels) : null,
                                 entries: periodEntries,
                                 empty: !lesson && 0 === periodEntries.length,
@@ -1521,6 +1543,10 @@
             },
 
             mounted() {
+                window.setInterval(() => {
+                    this.clock = readClock();
+                }, CLOCK_TICK);
+
                 forgetOldEntryLines();
 
                 // The entry that is touched or moved with a finger, see onTouchStart(). Not reactive
@@ -3363,6 +3389,27 @@
                     if (error) {
                         this.entryLines = before;
                     }
+                },
+
+                /**
+                 * Whether a period of a day is running right now: only today, not on a
+                 * holiday and not during the breaks. So at most one slot is marked.
+                 */
+                isNow(day, period) {
+                    if (day.date !== this.clock.date || day.holiday) {
+                        return false;
+                    }
+
+                    return toMinutes(period.startTime) <= this.clock.minutes && this.clock.minutes < toMinutes(period.endTime);
+                },
+
+                // How much of the running period is over, for the bar
+                nowStyle(period) {
+                    const start = toMinutes(period.startTime);
+                    const length = Math.max(1, toMinutes(period.endTime) - start);
+                    const share = Math.max(0, Math.min(1, (this.clock.minutes - start) / length));
+
+                    return {width: (100 * share).toFixed(1) + '%'};
                 },
 
                 isEntryOpen(entry) {

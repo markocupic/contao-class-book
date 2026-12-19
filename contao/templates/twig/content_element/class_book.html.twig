@@ -435,7 +435,12 @@
                                         <span>[[ row.period.startTime ]]&ndash;[[ row.period.endTime ]]</span>
                                         <small class="cb-period-detail" v-if="row.period.details">[[ row.period.details ]]</small>
                                     </th>
-                                    <td v-for="cell in row.cells" :key="cell.day.date" :class="{'cb-timetable__today': cell.day.isToday, 'cb-timetable__holiday': cell.day.holiday, 'cb-drop': isDropSlot(cell.day.date, row.period.id)}" :data-cb-slot-date="cell.day.date" :data-cb-slot-period="row.period.id" @dragover="onDragOverSlot(cell.day.date, row.period.id, $event)" @drop.prevent="onDrop()">
+                                    <td v-for="cell in row.cells" :key="cell.day.date" :class="{'cb-timetable__today': cell.day.isToday, 'cb-timetable__holiday': cell.day.holiday, 'cb-timetable__now': isNow(cell.day, row.period), 'cb-drop': isDropSlot(cell.day.date, row.period.id)}" :aria-current="isNow(cell.day, row.period) ? 'time' : null" :data-cb-slot-date="cell.day.date" :data-cb-slot-period="row.period.id" @dragover="onDragOverSlot(cell.day.date, row.period.id, $event)" @drop.prevent="onDrop()">
+                                        {# The period that is running right now: only one cell, today #}
+                                        <template v-if="isNow(cell.day, row.period)">
+                                            <span class="cb-pill cb-pill--small cb-pill--solid cb-now">[[ labels.now ]]</span>
+                                            <span class="cb-progress" aria-hidden="true"><span :style="nowStyle(row.period)"></span></span>
+                                        </template>
                                         <div class="cb-lesson" v-if="cell.lesson" :style="cell.lesson.style" :title="cell.lesson.tooltip">
                                             <strong>[[ cell.lesson.shortTitle ]]</strong>
                                         </div>
@@ -504,12 +509,14 @@
                     </div>
 
                     <div class="cb-daylist__periods">
-                        <div class="cb-slotcard" v-for="slot in dayData.periods" :key="slot.key" :class="{'cb-slotcard--empty': slot.empty, 'cb-drop': isDropSlot(day, slot.periodId)}" :data-cb-slot-date="day" :data-cb-slot-period="slot.periodId" @dragover="onDragOverSlot(day, slot.periodId, $event)" @drop.prevent="onDrop()">
+                        <div class="cb-slotcard" v-for="slot in dayData.periods" :key="slot.key" :class="{'cb-slotcard--empty': slot.empty, 'cb-slotcard--now': slot.now, 'cb-drop': isDropSlot(day, slot.periodId)}" :aria-current="slot.now ? 'time' : null" :data-cb-slot-date="day" :data-cb-slot-period="slot.periodId" @dragover="onDragOverSlot(day, slot.periodId, $event)" @drop.prevent="onDrop()">
                             <div class="cb-slotcard__head">
                                 <span class="cb-slotcard__time">
                                     <strong class="cb-number">[[ slot.title ]]</strong>
                                     <span>[[ slot.time ]]<small class="cb-period-detail" v-if="slot.detail">[[ slot.detail ]]</small></span>
                                 </span>
+                                <span class="cb-pill cb-pill--small cb-pill--solid cb-now" v-if="slot.now">[[ labels.now ]]</span>
+                                <span class="cb-progress" aria-hidden="true" v-if="slot.now"><span :style="nowStyle(slot.period)"></span></span>
                                 <span class="cb-lesson" v-if="slot.lesson" :style="slot.lesson.style">
                                     <strong>[[ slot.lesson.title ]]</strong>
                                     <span>[[ slot.lesson.details ]]</span>

@@ -500,3 +500,4 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['entryLines'] = 'Lines per entry';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryLinesHint'] = 'An entry shows so many lines in the week and day view. Longer entries can be unfolded. 0 = show all lines.';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryMore'] = 'Show the whole entry';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryLess'] = 'Fold the entry';
+$GLOBALS['TL_LANG']['MSC']['classBook']['now'] = 'Now';

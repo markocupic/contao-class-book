@@ -500,3 +500,4 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['entryLines'] = 'Zeilen pro Eintrag';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryLinesHint'] = 'So viele Zeilen zeigt ein Eintrag in der Wochen- und Tagesansicht. Längere Einträge lassen sich aufklappen. 0 = alle Zeilen anzeigen.';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryMore'] = 'Ganzen Eintrag anzeigen';
 $GLOBALS['TL_LANG']['MSC']['classBook']['entryLess'] = 'Eintrag einklappen';
+$GLOBALS['TL_LANG']['MSC']['classBook']['now'] = 'Jetzt';

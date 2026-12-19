@@ -283,6 +283,18 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   und kennt die Lektion. API `/_class_book/api/entries/search` (`{query, type}`, Text
   höchstens 200 Zeichen); lesend, also auch in einem nur zum Lesen geteilten ClassBook.
   Der Suchtext wird nicht gespeichert und steht nicht in der Adresse des Requests.
+- Laufende Lektion (Wunsch von Marko, 19.12.2026; Wahl aus drei Vorschlägen: Etikett «Jetzt»
+  samt Fortschrittsbalken, verworfen: Rahmen um die Karte): Der Slot der Lektion, die gerade
+  läuft, trägt oben rechts die Pille «Jetzt» (`.cb-pill.cb-pill--solid.cb-now`, `labels.now`)
+  und am unteren Rand einen Balken, der zeigt, wie viel der Lektion vorbei ist
+  (`.cb-progress`, Breite per `:style`). Es ist höchstens ein Slot: nur heute, nicht an
+  Ferientagen und nicht in den Pausen (`isNow(day, period)`, `nowStyle(period)`,
+  `.cb-timetable__now` bzw. `.cb-slotcard--now`, `aria-current="time"`). Nicht die ganze
+  Zeile: Der Nummernkreis bleibt, wie er ist (Wunsch von Marko). In der Tagesansicht steht
+  die Pille in der Zeile der Lektion, weil in der Ecke der Plus-Knopf ist. Massgebend ist
+  die Uhr des Browsers (`clock`: Datum und Minuten seit Mitternacht, `readClock()`, alle
+  20 Sekunden, `CLOCK_TICK`), nicht die des Servers; die Markierung wandert also ohne
+  Neuladen und ohne Request weiter. Der Stundenplan-Editor zeigt sie nicht.
 - Lange Einträge kürzen (Wunsch von Marko, 19.12.2026, weil lange Einträge viel Platz
   wegnehmen): In Wochen- und Tagesansicht zeigt ein Eintrag höchstens so viele Zeilen, wie in
   Einstellungen → Profileinstellungen, Karte «Darstellung», gewählt (`entryLines`, 0 bis 20,
