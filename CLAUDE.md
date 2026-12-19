@@ -283,6 +283,19 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   und kennt die Lektion. API `/_class_book/api/entries/search` (`{query, type}`, Text
   höchstens 200 Zeichen); lesend, also auch in einem nur zum Lesen geteilten ClassBook.
   Der Suchtext wird nicht gespeichert und steht nicht in der Adresse des Requests.
+- Lange Einträge kürzen (Wunsch von Marko, 19.12.2026, weil lange Einträge viel Platz
+  wegnehmen): In Wochen- und Tagesansicht zeigt ein Eintrag höchstens so viele Zeilen, wie in
+  Einstellungen → Profileinstellungen, Karte «Darstellung», gewählt (`entryLines`, 0 bis 20,
+  0 = alle Zeilen, Vorgabe 2; `setEntryLines()`). Die Wahl steht wie das Design im
+  `localStorage` (`cb-entry-lines`), gilt also pro Browser; kein Feld in `tl_member`. Gekürzt
+  wird nur Zeit und Text (`.cb-entry__content`, `-webkit-line-clamp` aus `--cb-entry-lines`,
+  das die App per `:style` am Eintrag setzt; `.cb-entry--clamp`), der Ort bleibt sichtbar.
+  Ist ein Eintrag gekürzt, hat er einen Pfeil zum Auf- und Zuklappen (`.cb-entry__fold`, Icon
+  `chevron`, `toggleEntry()`, `entryOpen`; nicht gespeichert, nach dem Neuladen ist alles
+  wieder zu). Ob ein Text gekürzt ist, weiss nur der Browser: `measureEntries()` (im
+  `updated`-Hook und bei `resize`) vergleicht `scrollHeight` und `clientHeight` und merkt sich
+  die langen Einträge in `entryLong`; es ändert den Zustand nur bei einem anderen Ergebnis,
+  sonst würde es im Kreis rendern.
 - Box «Wichtige Termine» oben rechts, in beiden Ansichten, nur wenn es etwas zu zeigen gibt:
   wichtige Einträge (ab `visibleFrom`, bis sie vorbei oder als Aufgabe erledigt sind) und
   Geburtstage der nächsten 7 Tage (`WeekController::BIRTHDAY_DAYS`).

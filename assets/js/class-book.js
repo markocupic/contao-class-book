@@ -14,6 +14,11 @@
     const TOKEN_HEADER = 'X-Class-Book-Token';
     const THEME_KEY = 'cb-theme';
     const WEEKEND_KEY = 'cb-weekend';
+
+    // An entry shows so many lines in the week and day view, the rest unfolds. 0 = all lines
+    const ENTRY_LINES_KEY = 'cb-entry-lines';
+    const DEFAULT_ENTRY_LINES = 2;
+    const MAX_ENTRY_LINES = 20;
     const SORT_KEY = 'cb-sort';
     const STATE_KEY = 'cb-state';
 
@@ -81,6 +86,20 @@
             return '1' === window.localStorage.getItem(WEEKEND_KEY);
         } catch (error) {
             return false;
+        }
+    };
+
+    const parseEntryLines = (value) => {
+        const lines = Number.parseInt(value, 10);
+
+        return Number.isNaN(lines) ? DEFAULT_ENTRY_LINES : Math.max(0, Math.min(lines, MAX_ENTRY_LINES));
+    };
+
+    const getInitialEntryLines = () => {
+        try {
+            return parseEntryLines(window.localStorage.getItem(ENTRY_LINES_KEY));
+        } catch (error) {
+            return DEFAULT_ENTRY_LINES;
         }
     };
 
@@ -738,6 +757,12 @@
                     // Week view: with Saturday and Sunday
                     weekend: getInitialWeekend(),
 
+                    // Entries: the number of lines an entry shows (0 = all), the entries that
+                    // are longer ({id: true}) and those that are unfolded ({id: true})
+                    entryLines: getInitialEntryLines(),
+                    entryLong: {},
+                    entryOpen: {},
+
                     // Week view: the week and its timetable
                     week: null,
                     timetable: null,
@@ -848,6 +873,11 @@
             },
 
             computed: {
+                // The number of lines of an entry, for the stylesheet
+                entryStyle() {
+                    return this.entryLines > 0 ? {'--cb-entry-lines': String(this.entryLines)} : null;
+                },
+
                 // The label of the theme button: the theme it switches to
                 // The sections of the settings are shown below "Settings" in the side bar
                 settingsShown() {
@@ -1483,6 +1513,7 @@
 
             // The timetable can have changed its height or have been replaced
             updated() {
+                this.measureEntries();
                 this.updateStickyHead();
                 this.keepFocus();
             },
@@ -1511,6 +1542,9 @@
 
                 window.addEventListener('scroll', onScroll, {passive: true});
                 window.addEventListener('resize', onScroll, {passive: true});
+
+                // A narrower cell cuts off other entries
+                window.addEventListener('resize', () => this.measureEntries(), {passive: true});
 
                 element.addEventListener('touchstart', (event) => this.onSwipeStart(event), {passive: true});
                 element.addEventListener('touchend', (event) => this.onSwipeEnd(event), {passive: true});
@@ -3311,6 +3345,69 @@
                     return this.labels.errors[this.entryForm.errors[name]];
                 },
 
+                // The choice of the profile settings, kept in this browser
+                setEntryLines(value) {
+                    this.entryLines = parseEntryLines(value);
+                    this.entryLong = {};
+                    this.entryOpen = {};
+
+                    try {
+                        window.localStorage.setItem(ENTRY_LINES_KEY, String(this.entryLines));
+                    } catch (error) {
+                        // Without the storage the choice lasts until the page is left
+                    }
+                },
+
+                isEntryOpen(entry) {
+                    return true === this.entryOpen[entry.id];
+                },
+
+                // An entry has the button to unfold it if it is longer than the lines shown
+                entryFolds(entry) {
+                    return this.entryLines > 0 && (true === this.entryLong[entry.id] || this.isEntryOpen(entry));
+                },
+
+                entryFoldLabel(entry) {
+                    return this.isEntryOpen(entry) ? this.labels.entryLess : this.labels.entryMore;
+                },
+
+                toggleEntry(entry) {
+                    this.entryOpen = {...this.entryOpen, [entry.id]: !this.isEntryOpen(entry)};
+                },
+
+                /**
+                 * Find the entries whose text is cut off: only the browser knows how many
+                 * lines a text needs. Runs after each rendering and changes the state only
+                 * if the result is another one, so it does not render in circles.
+                 */
+                measureEntries() {
+                    if (0 === this.entryLines) {
+                        return;
+                    }
+
+                    const long = {};
+
+                    element.querySelectorAll('.cb-entry--clamp [data-cb-entry-content]').forEach((element) => {
+                        if (element.scrollHeight > element.clientHeight + 1) {
+                            long[element.dataset.cbEntryContent] = true;
+                        }
+                    });
+
+                    // Unfolded entries are not cut off any more, they keep their button
+                    Object.keys(this.entryOpen).forEach((id) => {
+                        if (this.entryOpen[id] && this.entryLong[id]) {
+                            long[id] = true;
+                        }
+                    });
+
+                    const before = Object.keys(this.entryLong);
+                    const after = Object.keys(long);
+
+                    if (before.length !== after.length || after.some((id) => !this.entryLong[id])) {
+                        this.entryLong = long;
+                    }
+                },
+
                 entryClass(entry) {
                     const target = this.drag ? this.drag.target : null;
                     const isTarget = null !== target && target.entryId === entry.id && this.drag.entry.id !== entry.id;
@@ -3318,6 +3415,8 @@
                     return ['cb-entry--' + entry.type, {
                         'cb-entry--done': 'task' === entry.type && entry.done,
                         'cb-entry--important': entry.important,
+                        'cb-entry--clamp': this.entryLines > 0 && !this.isEntryOpen(entry),
+                        'cb-entry--open': this.isEntryOpen(entry),
                         'cb-entry--dragging': null !== this.drag && this.drag.entry.id === entry.id,
                         'cb-entry--drop-before': isTarget && !target.after,
                         'cb-entry--drop-after': isTarget && target.after,

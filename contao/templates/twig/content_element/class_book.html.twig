@@ -406,13 +406,18 @@
                                     <td v-for="cell in dayRow" :key="cell.day.date" :class="{'cb-timetable__today': cell.day.isToday, 'cb-timetable__holiday': cell.day.holiday, 'cb-drop': isDropSlot(cell.day.date, 0)}" :data-cb-slot-date="cell.day.date" data-cb-slot-period="0" @dragover="onDragOverSlot(cell.day.date, 0, $event)" @drop.prevent="onDrop()">
                                         <p class="cb-birthday" v-for="birthday in cell.birthdays" :key="birthday.student">[[ birthdayText(birthday) ]]</p>
                                         <ul class="cb-entries" v-if="cell.entries.length">
-                                            <li class="cb-entry" v-for="entry in cell.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
+                                            <li class="cb-entry" v-for="entry in cell.entries" :key="entry.id" :class="entryClass(entry)" :style="entryStyle" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                                 <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
                                                 <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
-                                                    <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
-                                                    [[ entry.content ]]
+                                                    <span class="cb-entry__content" :data-cb-entry-content="entry.id">
+                                                        <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
+                                                        [[ entry.content ]]
+                                                    </span>
                                                     <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
                                                 </span>
+                                                <button type="button" class="cb-entry__fold" v-if="entryFolds(entry)" @click="toggleEntry(entry)" :aria-expanded="isEntryOpen(entry) ? 'true' : 'false'" :title="entryFoldLabel(entry)" :aria-label="entryFoldLabel(entry)">
+                                                    <cb-icon name="chevron"></cb-icon>
+                                                </button>
                                                 <button type="button" class="cb-entry__copy" @click="copyEntry(entry)" :title="labels.copyEntry" :aria-label="labels.copyEntry">
                                                     <cb-icon name="copy"></cb-icon>
                                                 </button>
@@ -435,13 +440,18 @@
                                             <strong>[[ cell.lesson.shortTitle ]]</strong>
                                         </div>
                                         <ul class="cb-entries" v-if="cell.entries.length">
-                                            <li class="cb-entry" v-for="entry in cell.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
+                                            <li class="cb-entry" v-for="entry in cell.entries" :key="entry.id" :class="entryClass(entry)" :style="entryStyle" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                                 <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
                                                 <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
-                                                    <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
-                                                    [[ entry.content ]]
+                                                    <span class="cb-entry__content" :data-cb-entry-content="entry.id">
+                                                        <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
+                                                        [[ entry.content ]]
+                                                    </span>
                                                     <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
                                                 </span>
+                                                <button type="button" class="cb-entry__fold" v-if="entryFolds(entry)" @click="toggleEntry(entry)" :aria-expanded="isEntryOpen(entry) ? 'true' : 'false'" :title="entryFoldLabel(entry)" :aria-label="entryFoldLabel(entry)">
+                                                    <cb-icon name="chevron"></cb-icon>
+                                                </button>
                                                 <button type="button" class="cb-entry__copy" @click="copyEntry(entry)" :title="labels.copyEntry" :aria-label="labels.copyEntry">
                                                     <cb-icon name="copy"></cb-icon>
                                                 </button>
@@ -473,13 +483,18 @@
                                 <button type="button" class="cb-button cb-slotcard__add" @click="newEntry(day, null)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                             </div>
                             <ul class="cb-entries" v-if="dayData.wholeDay.entries.length">
-                                <li class="cb-entry" v-for="entry in dayData.wholeDay.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
+                                <li class="cb-entry" v-for="entry in dayData.wholeDay.entries" :key="entry.id" :class="entryClass(entry)" :style="entryStyle" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                     <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
                                     <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
-                                        <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
-                                        [[ entry.content ]]
+                                        <span class="cb-entry__content" :data-cb-entry-content="entry.id">
+                                            <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
+                                            [[ entry.content ]]
+                                        </span>
                                         <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
                                     </span>
+                                    <button type="button" class="cb-entry__fold" v-if="entryFolds(entry)" @click="toggleEntry(entry)" :aria-expanded="isEntryOpen(entry) ? 'true' : 'false'" :title="entryFoldLabel(entry)" :aria-label="entryFoldLabel(entry)">
+                                        <cb-icon name="chevron"></cb-icon>
+                                    </button>
                                     <button type="button" class="cb-entry__copy" @click="copyEntry(entry)" :title="labels.copyEntry" :aria-label="labels.copyEntry">
                                         <cb-icon name="copy"></cb-icon>
                                     </button>
@@ -502,13 +517,18 @@
                                 <button type="button" class="cb-button cb-slotcard__add" @click="newEntry(day, slot.periodId)" :title="labels.addEntry" :aria-label="labels.addEntry"><cb-icon name="add"></cb-icon></button>
                             </div>
                             <ul class="cb-entries" v-if="slot.entries.length">
-                                <li class="cb-entry" v-for="entry in slot.entries" :key="entry.id" :class="entryClass(entry)" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
+                                <li class="cb-entry" v-for="entry in slot.entries" :key="entry.id" :class="entryClass(entry)" :style="entryStyle" :data-cb-entry="entry.id" draggable="true" @touchstart.passive="onTouchStart(entry, $event)" @dragstart="onDragStart(entry, $event)" @dragend="onDragEnd()" @dragover.prevent.stop="onDragOverEntry(entry, $event)">
                                     <input type="checkbox" v-if="'task' === entry.type" :checked="entry.done" @change="toggleDone(entry)" :aria-label="labels.fields.done" :title="labels.fields.done">
                                     <span class="cb-entry__text" role="button" tabindex="0" aria-describedby="cb-entry-hint" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight" @click="openEntry(entry)" @keydown="onEntryKey(entry, $event)" :title="labels.editEntry">
-                                        <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
-                                        [[ entry.content ]]
+                                        <span class="cb-entry__content" :data-cb-entry-content="entry.id">
+                                            <span class="cb-entry__time" v-if="entry.entryTime">[[ entry.entryTime ]]</span>
+                                            [[ entry.content ]]
+                                        </span>
                                         <span class="cb-entry__location" v-if="entry.location"><cb-icon name="location"></cb-icon> [[ entry.location ]]</span>
                                     </span>
+                                    <button type="button" class="cb-entry__fold" v-if="entryFolds(entry)" @click="toggleEntry(entry)" :aria-expanded="isEntryOpen(entry) ? 'true' : 'false'" :title="entryFoldLabel(entry)" :aria-label="entryFoldLabel(entry)">
+                                        <cb-icon name="chevron"></cb-icon>
+                                    </button>
                                     <button type="button" class="cb-entry__copy" @click="copyEntry(entry)" :title="labels.copyEntry" :aria-label="labels.copyEntry">
                                         <cb-icon name="copy"></cb-icon>
                                     </button>
@@ -754,6 +774,16 @@
                         </section>
 
                         {# The user name of the member, with the rules of Contao #}
+                        {# How the entries are shown. Kept in this browser, like the theme #}
+                        <section class="cb-card cb-card--line cb-security__card">
+                            <h3 class="cb-title cb-title--card cb-security__title">[[ labels.displayTitle ]]</h3>
+                            <div class="cb-field">
+                                <label for="cb-entry-lines">[[ labels.entryLines ]]</label>
+                                <input id="cb-entry-lines" type="number" min="0" max="20" step="1" inputmode="numeric" :value="entryLines" @change="setEntryLines($event.target.value)" aria-describedby="cb-entry-lines-hint">
+                                <span class="cb-field__hint" id="cb-entry-lines-hint">[[ labels.entryLinesHint ]]</span>
+                            </div>
+                        </section>
+
                         <section class="cb-card cb-card--line cb-security__card">
                             <h3 class="cb-title cb-title--card cb-security__title">[[ labels.usernameTitle ]]</h3>
                             <form class="cb-security__username" @submit.prevent="saveUsername()">

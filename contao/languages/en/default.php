@@ -495,3 +495,8 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['visibleDays'] = 'Show %s days in advanc
 $GLOBALS['TL_LANG']['MSC']['classBook']['visibleWeek'] = 'Show %s week in advance';
 $GLOBALS['TL_LANG']['MSC']['classBook']['visibleWeeks'] = 'Show %s weeks in advance';
 $GLOBALS['TL_LANG']['MSC']['classBook']['visibleDate'] = 'Show from a certain date on';
+$GLOBALS['TL_LANG']['MSC']['classBook']['displayTitle'] = 'Display';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryLines'] = 'Lines per entry';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryLinesHint'] = 'An entry shows so many lines in the week and day view. Longer entries can be unfolded. 0 = show all lines. The choice applies to this browser.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryMore'] = 'Show the whole entry';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryLess'] = 'Fold the entry';

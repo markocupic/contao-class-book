@@ -495,3 +495,8 @@ $GLOBALS['TL_LANG']['MSC']['classBook']['visibleDays'] = '%s Tage im Voraus anze
 $GLOBALS['TL_LANG']['MSC']['classBook']['visibleWeek'] = '%s Woche im Voraus anzeigen';
 $GLOBALS['TL_LANG']['MSC']['classBook']['visibleWeeks'] = '%s Wochen im Voraus anzeigen';
 $GLOBALS['TL_LANG']['MSC']['classBook']['visibleDate'] = 'Ab bestimmtem Datum anzeigen';
+$GLOBALS['TL_LANG']['MSC']['classBook']['displayTitle'] = 'Darstellung';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryLines'] = 'Zeilen pro Eintrag';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryLinesHint'] = 'So viele Zeilen zeigt ein Eintrag in der Wochen- und Tagesansicht. Längere Einträge lassen sich aufklappen. 0 = alle Zeilen anzeigen. Die Wahl gilt für diesen Browser.';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryMore'] = 'Ganzen Eintrag anzeigen';
+$GLOBALS['TL_LANG']['MSC']['classBook']['entryLess'] = 'Eintrag einklappen';

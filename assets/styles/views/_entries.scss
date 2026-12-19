@@ -101,6 +101,20 @@
         }
     }
 
+    // Time and text. Longer entries are cut off after the number of lines chosen in the
+    // profile settings (--cb-entry-lines, set by the app) and unfold with a button
+    &__content {
+        display: block;
+    }
+
+    &--clamp &__content {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: var(--cb-entry-lines);
+        line-clamp: var(--cb-entry-lines);
+    }
+
     &__time {
         color: var(--cb-muted);
         font-weight: 400;
@@ -122,6 +136,41 @@
     &--done &__text {
         color: var(--cb-muted);
         text-decoration: line-through;
+    }
+
+    // Unfolds an entry that is cut off, always visible
+    &__fold {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 1.25rem;
+        height: 1.25rem;
+        padding: 0;
+        border: 0;
+        border-radius: var(--cb-radius-sm);
+        background: none;
+        color: var(--cb-muted);
+        cursor: pointer;
+
+        .cb-icon {
+            font-size: .75em;
+            transition: transform .15s;
+        }
+
+        &:hover {
+            background: var(--cb-surface);
+            color: var(--cb-accent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cb-accent);
+            outline-offset: 1px;
+        }
+    }
+
+    &--open &__fold .cb-icon {
+        transform: rotate(180deg);
     }
 
     // Copy button, visible on hover and on keyboard focus
