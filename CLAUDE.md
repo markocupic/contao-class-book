@@ -181,6 +181,12 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - `reminderSent`: Erinnerung wurde gesendet. `EntryService::save()` setzt den Wert zurück,
   wenn sich Datum, Lektion, Uhrzeit oder Erinnerung ändern (auch beim Verschieben und
   Kopieren); übermittelte Werte werden ignoriert.
+- Erledigte Aufgaben wandern nach unten (Wunsch von Marko, 19.12.2026): Wird eine Aufgabe
+  abgehakt (Checkbox oder Dialog), kommt sie ans Ende ihrer Lektion bzw. des ganzen Tages;
+  wird sie wieder geöffnet, kommt sie vor die erledigten am Ende
+  (`EntryService::placeByDone()`, in `setDone()` und `save()`, getestet). Das ändert
+  `sorting`, die Reihenfolge ist also auf allen Geräten gleich und lässt sich danach von
+  Hand wieder ändern. Bereits erledigte Aufgaben von früher bleiben, wo sie sind.
 - Unerledigte Aufgaben bleiben an ihrem Tag. Liegt ihr Datum vor heute, erscheint in der
   Wochenansicht ein Hinweis mit Anzahl und Liste. Gezählt werden nur Aufgaben.
 - Verschieben heisst: das Datum des Eintrags ändern (im Dialog) oder den Eintrag per Drag

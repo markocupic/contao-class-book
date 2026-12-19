@@ -147,7 +147,15 @@ final class EntryService
 
         $input['reminderSent'] = $unchanged && $current['reminderSent'];
 
-        return $this->masterData->save($memberId, self::RESOURCE, $id, $input);
+        $entry = $this->masterData->save($memberId, self::RESOURCE, $id, $input);
+
+        // A task that is done or opened again in the dialog changes its place like one
+        // that is ticked off
+        if (null !== $current && $current['done'] !== $entry['done'] && $current['sorting'] === $entry['sorting']) {
+            return $this->placeByDone($memberId, $entry);
+        }
+
+        return $entry;
     }
 
     /**
@@ -175,20 +183,7 @@ final class EntryService
         // Validates the date and the period, the entry goes to the end of the slot
         $entry = $this->save($memberId, $id, [...$entry, 'entryDate' => $date, 'period' => $period]);
 
-        $others = array_values(array_filter(
-            $this->getSlot($memberId, $date, $period),
-            static fn (array $other): bool => $other['id'] !== $id,
-        ));
-
-        array_splice($others, max(0, min($position, \count($others))), 0, [$entry]);
-
-        foreach ($others as $index => $other) {
-            if ($other['sorting'] !== $index + 1) {
-                $this->masterData->save($memberId, self::RESOURCE, $other['id'], [...$other, 'sorting' => $index + 1]);
-            }
-        }
-
-        return $this->masterData->get($memberId, self::RESOURCE, $id);
+        return $this->place($memberId, $entry, $position);
     }
 
     /**
@@ -206,7 +201,9 @@ final class EntryService
             throw new RecordNotFoundException();
         }
 
-        return $this->masterData->save($memberId, self::RESOURCE, $id, [...$entry, 'done' => $done]);
+        $saved = $this->masterData->save($memberId, self::RESOURCE, $id, [...$entry, 'done' => $done]);
+
+        return $entry['done'] === $saved['done'] ? $saved : $this->placeByDone($memberId, $saved);
     }
 
     /**
@@ -245,6 +242,60 @@ final class EntryService
     private function getSlot(int $memberId, string $date, int $period): array
     {
         return $this->masterData->findBy($memberId, self::RESOURCE, [['entryDate', '=', $date], ['period', '=', $period]]);
+    }
+
+    /**
+     * Puts an entry at a position (0 = first) of its slot and numbers the slot anew.
+     *
+     * @param array<string, bool|int|string|list<int>> $entry
+     *
+     * @return array<string, bool|int|string|list<int>>
+     */
+    private function place(int $memberId, array $entry, int $position): array
+    {
+        $id = (int) $entry['id'];
+
+        $others = array_values(array_filter(
+            $this->getSlot($memberId, (string) $entry['entryDate'], (int) $entry['period']),
+            static fn (array $other): bool => $other['id'] !== $id,
+        ));
+
+        array_splice($others, max(0, min($position, \count($others))), 0, [$entry]);
+
+        foreach ($others as $index => $other) {
+            if ($other['sorting'] !== $index + 1) {
+                $this->masterData->save($memberId, self::RESOURCE, $other['id'], [...$other, 'sorting' => $index + 1]);
+            }
+        }
+
+        return $this->masterData->get($memberId, self::RESOURCE, $id);
+    }
+
+    /**
+     * Done tasks sink to the bottom of their slot: a task that has just been done goes to
+     * the end, one that is open again goes in front of the done ones.
+     *
+     * @param array<string, bool|int|string|list<int>> $entry
+     *
+     * @return array<string, bool|int|string|list<int>>
+     */
+    private function placeByDone(int $memberId, array $entry): array
+    {
+        $others = array_values(array_filter(
+            $this->getSlot($memberId, (string) $entry['entryDate'], (int) $entry['period']),
+            static fn (array $other): bool => $other['id'] !== $entry['id'],
+        ));
+
+        $position = \count($others);
+
+        if (!$entry['done']) {
+            // In front of the done tasks at the end of the slot
+            while ($position > 0 && $others[$position - 1]['done']) {
+                --$position;
+            }
+        }
+
+        return $this->place($memberId, $entry, $position);
     }
 
     /**

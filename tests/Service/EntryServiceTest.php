@@ -184,6 +184,47 @@ class EntryServiceTest extends TestCase
         $this->entries->setDone(self::OTHER_MEMBER, 1, true);
     }
 
+    public function testDoneTasksSinkToTheBottomOfTheirSlot(): void
+    {
+        foreach (['a', 'b', 'c', 'd'] as $content) {
+            $this->entries->save(self::MEMBER, null, ['type' => 'task', 'entryDate' => '2026-11-18', 'content' => $content]);
+        }
+
+        $order = fn (): array => array_column($this->entries->getByDateRange(self::MEMBER, '2026-11-18', '2026-11-18'), 'content');
+
+        // A task that is ticked off goes to the end
+        $this->entries->setDone(self::MEMBER, 1, true);
+
+        $this->assertSame(['b', 'c', 'd', 'a'], $order());
+
+        $this->entries->setDone(self::MEMBER, 3, true);
+
+        $this->assertSame(['b', 'd', 'a', 'c'], $order());
+
+        // Ticking it off again changes nothing
+        $this->entries->setDone(self::MEMBER, 1, true);
+
+        $this->assertSame(['b', 'd', 'a', 'c'], $order());
+
+        // A task that is open again goes in front of the done ones
+        $this->entries->setDone(self::MEMBER, 3, false);
+
+        $this->assertSame(['b', 'd', 'c', 'a'], $order());
+
+        // The dialog does the same
+        $task = $this->entries->getByDateRange(self::MEMBER, '2026-11-18', '2026-11-18')[0];
+
+        $this->entries->save(self::MEMBER, (int) $task['id'], [...$task, 'done' => true]);
+
+        $this->assertSame(['d', 'c', 'a', 'b'], $order());
+
+        // Another slot is left alone
+        $this->entries->save(self::MEMBER, null, ['type' => 'task', 'entryDate' => '2026-11-19', 'content' => 'e']);
+        $this->entries->save(self::MEMBER, (int) $task['id'], [...$task, 'done' => true, 'entryDate' => '2026-11-19']);
+
+        $this->assertSame(['e', 'b'], array_column($this->entries->getByDateRange(self::MEMBER, '2026-11-19', '2026-11-19'), 'content'));
+    }
+
     public function testOnlyTasksCanBeDone(): void
     {
         $note = $this->entries->save(self::MEMBER, null, ['type' => 'note', 'entryDate' => '2026-11-18', 'content' => 'note', 'done' => true]);
