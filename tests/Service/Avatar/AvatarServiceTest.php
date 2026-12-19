@@ -33,6 +33,7 @@ class AvatarServiceTest extends TestCase
         $service->save(22, $this->png(256, 256));
 
         $this->assertSame(['classbook/avatars/user_22.png'], array_keys($storage->files));
+
         // The member refers to the file by its UUID in the file manager
         $this->assertSame($storage->getUuid('classbook/avatars/user_22.png'), $connection->fetchOne('SELECT cbAvatar FROM tl_member WHERE id = 22'));
         $this->assertNull($connection->fetchOne('SELECT cbAvatar FROM tl_member WHERE id = 23'));
@@ -56,7 +57,6 @@ class AvatarServiceTest extends TestCase
 
         // The folder of the configuration has changed in the meantime
         $service = new AvatarService($connection, $storage, 'other');
-
         $service->save(22, $this->jpeg(200, 200));
 
         $this->assertSame(['other/user_22.jpg'], array_keys($storage->files));
