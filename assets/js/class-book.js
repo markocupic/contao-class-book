@@ -15,8 +15,10 @@
     const THEME_KEY = 'cb-theme';
     const WEEKEND_KEY = 'cb-weekend';
 
-    // An entry shows so many lines in the week and day view, the rest unfolds. 0 = all lines
-    const ENTRY_LINES_KEY = 'cb-entry-lines';
+    // An entry shows so many lines in the week and day view, the rest unfolds. 0 = all lines.
+    // A setting of the member, kept with the account. For a few days in December 2026 it
+    // was kept in the browser: that entry is removed
+    const OLD_ENTRY_LINES_KEY = 'cb-entry-lines';
     const DEFAULT_ENTRY_LINES = 2;
     const MAX_ENTRY_LINES = 20;
     const SORT_KEY = 'cb-sort';
@@ -95,11 +97,11 @@
         return Number.isNaN(lines) ? DEFAULT_ENTRY_LINES : Math.max(0, Math.min(lines, MAX_ENTRY_LINES));
     };
 
-    const getInitialEntryLines = () => {
+    const forgetOldEntryLines = () => {
         try {
-            return parseEntryLines(window.localStorage.getItem(ENTRY_LINES_KEY));
+            window.localStorage.removeItem(OLD_ENTRY_LINES_KEY);
         } catch (error) {
-            return DEFAULT_ENTRY_LINES;
+            // Nothing to forget
         }
     };
 
@@ -759,7 +761,7 @@
 
                     // Entries: the number of lines an entry shows (0 = all), the entries that
                     // are longer ({id: true}) and those that are unfolded ({id: true})
-                    entryLines: getInitialEntryLines(),
+                    entryLines: parseEntryLines((config.settings || {}).entryLines),
                     entryLong: {},
                     entryOpen: {},
 
@@ -1519,6 +1521,8 @@
             },
 
             mounted() {
+                forgetOldEntryLines();
+
                 // The entry that is touched or moved with a finger, see onTouchStart(). Not reactive
                 this.touch = null;
 
@@ -3345,16 +3349,19 @@
                     return this.labels.errors[this.entryForm.errors[name]];
                 },
 
-                // The choice of the profile settings, kept in this browser
-                setEntryLines(value) {
+                // The choice of the profile settings, kept with the account of the member
+                async setEntryLines(value) {
+                    const before = this.entryLines;
+
                     this.entryLines = parseEntryLines(value);
                     this.entryLong = {};
                     this.entryOpen = {};
 
-                    try {
-                        window.localStorage.setItem(ENTRY_LINES_KEY, String(this.entryLines));
-                    } catch (error) {
-                        // Without the storage the choice lasts until the page is left
+                    const error = await this.run(() => this.request(this.config.urls.settingsSave, {settings: {entryLines: this.entryLines}}));
+
+                    // Not saved: back to what the server knows
+                    if (error) {
+                        this.entryLines = before;
                     }
                 },
 

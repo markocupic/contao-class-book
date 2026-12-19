@@ -26,6 +26,7 @@ use Markocupic\ContaoClassBook\Controller\Api\AvatarImageController;
 use Markocupic\ContaoClassBook\Controller\Api\EntryController;
 use Markocupic\ContaoClassBook\Controller\Api\MasterDataController;
 use Markocupic\ContaoClassBook\Controller\Api\SchoolYearController;
+use Markocupic\ContaoClassBook\Controller\Api\SettingsController;
 use Markocupic\ContaoClassBook\Controller\Api\ShareController;
 use Markocupic\ContaoClassBook\Controller\Api\TemplateController;
 use Markocupic\ContaoClassBook\Controller\Api\TwoFactorController;
@@ -34,6 +35,7 @@ use Markocupic\ContaoClassBook\EventListener\LoginIdentifierListener;
 use Markocupic\ContaoClassBook\Security\AccessTokenManager;
 use Markocupic\ContaoClassBook\Security\ApiAuthenticator;
 use Markocupic\ContaoClassBook\Service\Avatar\AvatarService;
+use Markocupic\ContaoClassBook\Service\Settings\SettingsService;
 use Markocupic\ContaoClassBook\Service\EmailChange\EmailChangeService;
 use Markocupic\ContaoClassBook\Service\Registration\LegalInfo;
 use Markocupic\ContaoClassBook\Service\Registration\RegistrationService;
@@ -104,6 +106,7 @@ class ClassBookController extends AbstractContentElementController
         private readonly RateLimiterFactory $rateLimiterFactory,
         private readonly InputEncoding $inputEncoding,
         private readonly AvatarService $avatars,
+        private readonly SettingsService $settings,
     ) {
     }
 
@@ -186,6 +189,7 @@ class ClassBookController extends AbstractContentElementController
                 'schoolYearDelete' => $this->generateUrl(SchoolYearController::ROUTE, ['action' => 'delete']),
                 'avatarSave' => $this->generateUrl(AvatarController::ROUTE, ['action' => 'save']),
                 'avatarDelete' => $this->generateUrl(AvatarController::ROUTE, ['action' => 'delete']),
+                'settingsSave' => $this->generateUrl(SettingsController::ROUTE),
                 'templateList' => $this->generateUrl(TemplateController::ROUTE, ['action' => 'list']),
                 'templateImport' => $this->generateUrl(TemplateController::ROUTE, ['action' => 'import']),
                 'logout' => $this->logoutUrlGenerator->getLogoutPath(),
@@ -199,6 +203,8 @@ class ClassBookController extends AbstractContentElementController
                 'username' => $this->inputEncoding->decode((string) $user->username),
                 'email' => (string) $user->email,
             ],
+            // How the member wants the app to look, e.g. the number of lines of an entry
+            'settings' => $this->settings->get((int) $user->id),
             // The picture of the member: only if a folder is chosen at the element
             'avatar' => [
                 'enabled' => null !== $this->avatars->getFolder((int) $model->id),

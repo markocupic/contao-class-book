@@ -34,8 +34,20 @@ $GLOBALS['TL_DCA']['tl_member']['fields']['cbAvatar'] = [
     'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
 ];
 
+// The settings of the member for the app are virtual fields (Contao 5.7+): they have no
+// column of their own, Contao keeps them as one JSON object in tl_member.cbSettings and
+// creates that column itself. A new setting is a new field with this target column, see
+// SettingsService::FIELDS
+$GLOBALS['TL_DCA']['tl_member']['fields']['cbEntryLines'] = [
+    'inputType' => 'text',
+    'targetColumn' => 'cbSettings',
+    'eval' => ['rgxp' => 'natural', 'maxval' => 20, 'maxlength' => 2, 'tl_class' => 'w50'],
+];
+
 PaletteManipulator::create()
     ->addLegend('class_book_legend', 'login_legend', PaletteManipulator::POSITION_AFTER, true)
     ->addField(['cbTermsAccepted', 'cbTermsVersion', 'cbAvatar'], 'class_book_legend', PaletteManipulator::POSITION_APPEND)
+    ->addLegend('class_book_settings_legend', 'class_book_legend', PaletteManipulator::POSITION_AFTER, true)
+    ->addField(['cbEntryLines'], 'class_book_settings_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('default', 'tl_member')
 ;

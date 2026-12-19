@@ -286,8 +286,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Lange Einträge kürzen (Wunsch von Marko, 19.12.2026, weil lange Einträge viel Platz
   wegnehmen): In Wochen- und Tagesansicht zeigt ein Eintrag höchstens so viele Zeilen, wie in
   Einstellungen → Profileinstellungen, Karte «Darstellung», gewählt (`entryLines`, 0 bis 20,
-  0 = alle Zeilen, Vorgabe 2; `setEntryLines()`). Die Wahl steht wie das Design im
-  `localStorage` (`cb-entry-lines`), gilt also pro Browser; kein Feld in `tl_member`. Gekürzt
+  0 = alle Zeilen, Vorgabe 2; `setEntryLines()`). Die Wahl ist eine Einstellung des Mitglieds
+  (siehe «Einstellungen des Mitglieds» unter Architektur) und gilt auf allen Geräten; kurz
+  stand sie im `localStorage` (`cb-entry-lines`), die App entfernt den Eintrag. Gekürzt
   wird nur Zeit und Text (`.cb-entry__content`, `-webkit-line-clamp` aus `--cb-entry-lines`,
   das die App per `:style` am Eintrag setzt; `.cb-entry--clamp`), der Ort bleibt sichtbar.
   Ist ein Eintrag gekürzt, hat er einen Pfeil zum Auf- und Zuklappen (`.cb-entry__fold`, Icon
@@ -810,6 +811,33 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   - Vorlagen enthalten keine Personendaten und dürfen keine enthalten: Das Repository ist
     öffentlich. Eine neue Ressource für Vorlagen braucht einen Eintrag in `RESOURCES` und
     `KEYS` und darf keine Referenzen haben. Die Readme beschreibt Format und Konfiguration.
+- Einstellungen des Mitglieds (Idee von Marko, 19.12.2026): Wie die App für jemanden
+  aussieht, steht am Konto, nicht im Browser, und zwar als virtuelle Felder von `tl_member`
+  (Contao 5.7+, im Core noch `@experimental`): Ein Feld ohne `sql`, mit
+  `'targetColumn' => 'cbSettings'` (auf Feldebene, nicht in `eval`), hat keine eigene Spalte.
+  Contao legt die Spalte `tl_member.cbSettings` (JSON) selbst an und speichert alle solchen
+  Felder darin als ein Objekt, Schlüssel = Feldname (`{"cbEntryLines": 2}`).
+  - Bisher eine Einstellung: `cbEntryLines` (Zeilen pro Eintrag). Eine neue braucht: Feld
+    mit `targetColumn` in `contao/dca/tl_member.php`, Eintrag in der Legende
+    `class_book_settings_legend`, Sprachdateien (2 ×), Eintrag in
+    `SettingsService::FIELDS` (Name in der App => DCA-Feld, Vorgabe, Minimum, Maximum; bisher
+    nur ganze Zahlen) und einen Satz in der Datenschutzerklärung. Keine neue Spalte, aber
+    `contao:migrate` nur beim ersten Mal (für `cbSettings`).
+  - `SettingsService` (ohne Contao, getestet): `get(Mitglied)` und `save(Mitglied, Werte)`.
+    Liest und schreibt die Spalte selbst über die `Connection`, hängt also nicht davon ab,
+    wie Model oder `FrontendUser` virtuelle Felder auflösen. Fehlende und ungültige Werte
+    sind die Vorgabe (das Backend speichert Zahlen als Text, auch das wird gelesen); was
+    sonst in der Spalte steht, bleibt beim Speichern erhalten.
+  - Die App erhält die Werte beim Seitenaufruf (`config.settings`) und speichert über
+    `/_class_book/api/settings/save` (`SettingsController`, `{settings: {entryLines}}`,
+    422 `validation`). Wie beim Profilbild gilt immer das eigene Konto, auch in einem
+    geteilten ClassBook; deshalb keine Prüfung von `canWrite()`.
+  - Im Backend: Legende «ClassBook-Einstellungen» am Mitglied. Verworfen: `localStorage`
+    (zuerst so gebaut; galt pro Browser) und je eine eigene Spalte pro Einstellung.
+  - Design, Wochenende und Sortierung der Listen stehen weiterhin im `localStorage`.
+  - Für `SettingsController` gibt es keinen automatischen Test (braucht Contao). Nicht auf
+    einer Installation geprüft: dass Contao die Spalte anlegt und das Feld im Backend
+    speichert.
 - Profilbild (Avatar, Wunsch von Marko): Ein Mitglied lädt in Einstellungen → Profileinstellungen ein Bild
   hoch, das anstelle des User-Icons erscheint (Knopf des Benutzermenüs, dann rund, und Name im
   Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`; `alt` ist «Profilbild von
