@@ -32,6 +32,15 @@ class Configuration implements ConfigurationInterface
             ->scalarPrototype()->end()
             ->defaultValue([])
             ->end()
+            ->scalarNode('avatar_folder')
+            ->info('The folder for the profile pictures of the members, relative to the upload path of Contao (contao.upload_path, "files"). Without a folder there are no profile pictures.')
+            ->example('class-book/avatars')
+            ->defaultValue('')
+            ->validate()
+            ->ifTrue(static fn (mixed $value): bool => !\is_string($value) || 1 === preg_match('~^/|\\\\|(^|/)\.\.?(/|$)~', $value))
+            ->thenInvalid('The folder must be a path relative to the upload path of Contao, e.g. "class-book/avatars".')
+            ->end()
+            ->end()
             ->end()
         ;
 

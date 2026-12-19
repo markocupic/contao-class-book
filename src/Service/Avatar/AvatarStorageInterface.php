@@ -34,6 +34,16 @@ interface AvatarStorageInterface
     public function delete(string $path): void;
 
     /**
+     * The UUID of the file in the file manager (16 bytes), or null if it has none.
+     */
+    public function getUuid(string $path): string|null;
+
+    /**
+     * The path of the file with this UUID (16 bytes), or null if there is none.
+     */
+    public function getPath(string $uuid): string|null;
+
+    /**
      * When the file was changed the last time (0: unknown).
      */
     public function getLastModified(string $path): int;

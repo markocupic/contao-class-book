@@ -21,4 +21,3 @@ $GLOBALS['TL_LANG']['tl_content']['class_book_legal_legend'] = 'Operator (imprin
 $GLOBALS['TL_LANG']['tl_content']['cbOperator'] = ['Operator', 'Name and postal address of the operator as shown in the imprint (one item per line).'];
 $GLOBALS['TL_LANG']['tl_content']['cbOperatorEmail'] = ['Contact e-mail', 'E-mail address for the imprint and for privacy requests.'];
 $GLOBALS['TL_LANG']['tl_content']['cbHosting'] = ['Hosting', 'Hosting provider and location, e.g. "cyon GmbH, Basel, Switzerland". Shown in the imprint and the privacy policy.'];
-$GLOBALS['TL_LANG']['tl_content']['cbAvatarFolder'] = ['Folder for profile pictures', 'Members can upload a profile picture in Settings → Profile settings. It is stored in this folder as user_<ID>.<extension>. The folder does not have to be public, and should not be: the app delivers the picture itself. Without a folder there are no profile pictures.'];

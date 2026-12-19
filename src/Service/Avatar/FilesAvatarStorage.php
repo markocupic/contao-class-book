@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace Markocupic\ContaoClassBook\Service\Avatar;
 
 use Contao\CoreBundle\Filesystem\VirtualFilesystemInterface;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Keeps the avatars in the file manager of Contao ("files"). The virtual filesystem
@@ -48,6 +49,31 @@ final class FilesAvatarStorage implements AvatarStorageInterface
             }
         } catch (\Throwable) {
             // A file that cannot be deleted must not keep the account from being deleted
+        }
+    }
+
+    public function getUuid(string $path): string|null
+    {
+        try {
+            // Writing a file syncs the database of the file manager, the second try is
+            // for a file that got there in another way
+            $uuid = $this->filesStorage->get($path)?->getUuid()
+                ?? $this->filesStorage->get($path, VirtualFilesystemInterface::FORCE_SYNC)?->getUuid();
+
+            return $uuid?->toBinary();
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function getPath(string $uuid): string|null
+    {
+        try {
+            $item = $this->filesStorage->get(Uuid::fromBinary($uuid));
+
+            return null !== $item && $item->isFile() ? $item->getPath() : null;
+        } catch (\Throwable) {
+            return null;
         }
     }
 

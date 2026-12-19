@@ -15,7 +15,7 @@ services:
 
     Markocupic\ContaoClassBook\Service\Avatar\AvatarService:
         arguments:
-            $uploadPath: '%contao.upload_path%'
+            $folder: '%markocupic_contao_class_book.avatar_folder%'
 
 
     Markocupic\ContaoClassBook\Service\Template\TemplateRepository:

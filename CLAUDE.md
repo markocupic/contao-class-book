@@ -844,11 +844,22 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
   Off-Canvas-Panel; `avatarUrl`, `.cb-avatar`, `.cb-theme--avatar`; `alt` ist «Profilbild von
   <Name>», `avatarAlt`, Wunsch von Marko). Nur die Person selbst sieht
   es, auch in einem geteilten ClassBook bleibt es das eigene.
-  - Ordner: `tl_content.cbAvatarFolder` (Ordner-Picker am Inhaltselement, binäre UUID;
-    `AvatarService::getFolder()` liest den Pfad über `tl_files`, `%contao.upload_path%` wird
-    abgeschnitten). Ohne Ordner gibt es die Karte nicht (`config.avatar.enabled`). Datei:
-    `<Ordner>/user_<Mitglied-ID>.<jpg|png|webp>`; der Pfad (relativ zur Dateiverwaltung) steht in
-    `tl_member.cbAvatar`.
+  - Ordner (Wunsch von Marko, 19.12.2026; vorher ein Ordner-Picker am Inhaltselement,
+    `tl_content.cbAvatarFolder`, entfernt): Konfiguration
+    `markocupic_contao_class_book.avatar_folder`, relativ zum Upload-Pfad von Contao
+    (`contao.upload_path`), z. B. `class-book/avatars` (`Configuration` lehnt absolute Pfade,
+    `..`, `.` und Backslashes ab; Parameter `markocupic_contao_class_book.avatar_folder`,
+    `AvatarService::getFolder()`). Ohne Ordner gibt es die Karte nicht
+    (`config.avatar.enabled`). Datei: `<Ordner>/user_<Mitglied-ID>.<jpg|png|webp>`.
+  - Am Mitglied steht die UUID der Datei (`tl_member.cbAvatar`, `binary(16)`, leer = `NULL`;
+    vorher der Pfad als Text), wie bei jedem Dateifeld von Contao; im Backend ist das Feld
+    die Dateiauswahl (`fileTree`, nur JPEG, PNG, WebP). Für den Wechsel gibt es keine
+    Migration: Marko stellt bestehende Werte von Hand um. Bis dahin zeigt die App für ein
+    Mitglied mit altem Pfad kein Bild.
+  - Ein Administrator kann im Backend ein anderes Bild der Dateiverwaltung wählen. Die App
+    zeigt es (jede Datei mit Endung jpg, jpeg, png, webp, auf die die UUID zeigt), löscht
+    aber nur Dateien, die genau `user_<ID>.<Endung>` der eigenen ID heissen: Beim Hochladen
+    eines neuen Bildes und beim Löschen bleibt eine fremde Datei liegen.
   - Der Browser verkleinert das Bild vor dem Upload auf höchstens 500 px Breite und Höhe
     (Wunsch von Marko; `AVATAR_SIZE`, `createAvatarImage()`, `createImageBitmap` + Canvas, JPEG;
     das Seitenverhältnis bleibt, zuerst wurde auf 256 px quadratisch zugeschnitten; die runde
@@ -859,7 +870,10 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     höchstens 512 KB und 1024 px Kantenlänge.
   - Ablage hinter `AvatarStorageInterface` (damit der Service ohne Contao testbar ist);
     `FilesAvatarStorage` nutzt das virtuelle Dateisystem von Contao
-    (`VirtualFilesystemInterface $filesStorage`), das `tl_files` nachführt.
+    (`VirtualFilesystemInterface $filesStorage`), das `tl_files` nachführt. Es liefert auch
+    die UUID zu einem Pfad und den Pfad zu einer UUID (`getUuid()`, `getPath()`; im Quelltext
+    von Contao 5.7 nachgelesen, nicht auf einer Installation geprüft). Kennt die
+    Dateiverwaltung die neue Datei nicht, wird nichts gespeichert (`RuntimeException`).
   - Auslieferung: `GET /_class_book/avatar?v=<Version>` (`AvatarImageController`) liefert nur
     das Bild der angemeldeten Person; es genügt die Sitzung (`FrontendUser` und `ROLE_MEMBER`),
     weil ein `<img>` kein Zugangs-Token senden kann. Einzige GET-Route der App. `v` ändert mit
@@ -867,8 +881,6 @@ Jede Etappe besteht aus kleinen Commits und ist am Ende lauffähig.
     (`private`). So muss der Ordner nicht öffentlich sein, und die CSP bleibt bei `'self'`
     (keine `data:`- oder `blob:`-Bilder). Der Ordner sollte nicht öffentlich sein: Die
     Dateinamen lassen sich erraten.
-  - `AvatarService` liest und löscht nur Dateien, deren Name genau `user_<ID>.<Endung>` der
-    eigenen ID ist: Ein veränderter Wert in `cbAvatar` macht keine andere Datei erreichbar.
   - Löschen: Knopf in der Karte (über den Löschdialog); `AccountService::deleteData()` löscht
     das Bild mit dem Konto, auch beim Löschen im Backend (`MemberDeleteListener`). Wird ein
     Mitglied direkt in der Datenbank gelöscht, bleibt die Datei liegen (`PurgeOrphansCron`

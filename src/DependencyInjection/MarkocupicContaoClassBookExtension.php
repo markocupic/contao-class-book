@@ -35,6 +35,8 @@ class MarkocupicContaoClassBookExtension extends Extension
 
         $config = $this->processConfiguration(new Configuration(), $configs);
 
+        $container->setParameter(Configuration::ROOT_KEY.'.avatar_folder', trim((string) $config['avatar_folder'], '/'));
+
         // The templates of the bundle come first: a custom file with the same name replaces one
         $container->setParameter(
             Configuration::ROOT_KEY.'.template_paths',

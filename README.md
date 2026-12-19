@@ -66,10 +66,20 @@ composer cs-fixer
    Datenschutzerklärung (Links unter dem Login und im Footer der App). Die Texte liegen als
    Templates unter `contao/templates/twig/legal/` und lassen sich in der Installation
    überschreiben. Sie sind ein Entwurf für die Schweiz und ersetzen keine Rechtsberatung.
-6. Optional «Ordner für Profilbilder» am Inhaltselement wählen: Dann können Lehrpersonen unter
-   Einstellungen → Profileinstellungen ein Profilbild hochladen, das anstelle des Benutzersymbols
-   erscheint. Es liegt in diesem Ordner als `user_<ID>.<Endung>`. Der Ordner sollte **nicht
-   öffentlich** sein: Die App liefert das Bild selbst aus, und die Dateinamen lassen sich erraten.
+6. Optional einen Ordner für Profilbilder in `config/config.yaml` festlegen, relativ zum
+   Upload-Pfad von Contao (`contao.upload_path`, in der Regel `files`):
+
+   ```yaml
+   markocupic_contao_class_book:
+       avatar_folder: 'class-book/avatars'
+   ```
+
+   Dann können Lehrpersonen unter Einstellungen → Profileinstellungen ein Profilbild
+   hochladen, das anstelle des Benutzersymbols erscheint. Es liegt in diesem Ordner als
+   `user_<ID>.<Endung>`; am Mitglied steht wie bei jedem Dateifeld von Contao die UUID der
+   Datei. Der Ordner sollte **nicht öffentlich** sein: Die App liefert das Bild selbst aus,
+   und die Dateinamen lassen sich erraten. Ohne Ordner gibt es keine Profilbilder. Nach dem
+   Ändern der Konfiguration den Cache leeren.
 
 ## Vorlagen
 

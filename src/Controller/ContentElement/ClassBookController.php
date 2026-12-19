@@ -205,9 +205,9 @@ class ClassBookController extends AbstractContentElementController
             ],
             // How the member wants the app to look, e.g. the number of lines of an entry
             'settings' => $this->settings->get((int) $user->id),
-            // The picture of the member: only if a folder is chosen at the element
+            // The picture of the member: only if a folder is configured
             'avatar' => [
-                'enabled' => null !== $this->avatars->getFolder((int) $model->id),
+                'enabled' => null !== $this->avatars->getFolder(),
                 'url' => null === $avatarVersion ? null : $this->generateUrl(AvatarImageController::ROUTE, ['v' => $avatarVersion]),
             ],
         ]);

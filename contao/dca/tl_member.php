@@ -27,11 +27,12 @@ $GLOBALS['TL_DCA']['tl_member']['fields']['cbTermsVersion'] = [
     'sql' => ['type' => 'string', 'length' => 16, 'default' => ''],
 ];
 
-// The picture of the member in the class book: the path of the file in the file manager
+// The picture of the member in the class book: a file of the file manager. The member
+// uploads it in the app, an administrator can choose another one here
 $GLOBALS['TL_DCA']['tl_member']['fields']['cbAvatar'] = [
-    'inputType' => 'text',
-    'eval' => ['maxlength' => 255, 'readonly' => true, 'tl_class' => 'clr long'],
-    'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
+    'inputType' => 'fileTree',
+    'eval' => ['fieldType' => 'radio', 'filesOnly' => true, 'extensions' => 'jpg,jpeg,png,webp', 'tl_class' => 'clr'],
+    'sql' => ['type' => 'binary', 'length' => 16, 'fixed' => true, 'notnull' => false],
 ];
 
 // The settings of the member for the app are virtual fields (Contao 5.7+): they have no

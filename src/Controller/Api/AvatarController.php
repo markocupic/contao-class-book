@@ -58,14 +58,12 @@ final class AvatarController extends AbstractApiController
             return $this->json(['avatar' => null]);
         }
 
-        $folder = $this->avatars->getFolder((int) $this->authenticator->getElementId($request));
-
-        if (null === $folder) {
+        if (null === $this->avatars->getFolder()) {
             return $this->json(['error' => 'badRequest'], Response::HTTP_BAD_REQUEST);
         }
 
         try {
-            $this->avatars->save($memberId, $folder, $this->getImage($request));
+            $this->avatars->save($memberId, $this->getImage($request));
         } catch (ValidationException $exception) {
             return $this->json(['error' => 'validation', 'errors' => $exception->getErrors()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }

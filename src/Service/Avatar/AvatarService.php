@@ -15,14 +15,17 @@ declare(strict_types=1);
 namespace Markocupic\ContaoClassBook\Service\Avatar;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ParameterType;
 use Markocupic\ContaoClassBook\Exception\ValidationException;
 
 /**
  * The picture of a member (avatar). It is shown instead of the user icon.
  *
- * The file is kept as "user_<id>.<extension>" in the folder that is chosen at the content
- * element, its path is stored at the member (tl_member.cbAvatar). The browser scales the
- * picture down before the upload; here it is only checked, not changed.
+ * The file is kept as "user_<id>.<extension>" in the folder of the configuration
+ * (markocupic_contao_class_book.avatar_folder, relative to the upload path of Contao). The
+ * member refers to it by the UUID of the file manager (tl_member.cbAvatar), like any
+ * file field of Contao. The browser scales the picture down before the upload; here it
+ * is only checked, not changed.
  */
 final class AvatarService
 {
@@ -41,40 +44,34 @@ final class AvatarService
 
     private const MIME_TYPES = [
         'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
         'png' => 'image/png',
         'webp' => 'image/webp',
     ];
 
     /**
-     * @param string $uploadPath the folder of the file manager of Contao ("files")
+     * @param string $folder the folder for the avatars, relative to the file manager of Contao
      */
     public function __construct(
         private readonly Connection $connection,
         private readonly AvatarStorageInterface $storage,
-        private readonly string $uploadPath = 'files',
+        private readonly string $folder = '',
     ) {
     }
 
     /**
-     * The folder for the avatars of a content element, relative to the file manager, or
-     * null if none is chosen: then members cannot upload a picture.
-     *
-     * The file picker stores the UUID of the folder, the file manager (tl_files) knows its path.
+     * The folder for the avatars, relative to the file manager, or null if none is
+     * configured: then members cannot upload a picture.
      */
-    public function getFolder(int $elementId): string|null
+    public function getFolder(): string|null
     {
-        $path = $this->connection->fetchOne(
-            "SELECT f.path FROM tl_content c INNER JOIN tl_files f ON f.uuid = c.cbAvatarFolder WHERE c.id = ? AND f.type = 'folder'",
-            [$elementId],
-        );
+        $folder = trim($this->folder, '/');
 
-        $prefix = trim($this->uploadPath, '/').'/';
-
-        if (!\is_string($path) || !str_starts_with($path, $prefix) || str_contains($path, '..')) {
+        if ('' === $folder || str_contains($folder, '\\') || \in_array('..', explode('/', $folder), true)) {
             return null;
         }
 
-        return substr($path, \strlen($prefix));
+        return $folder;
     }
 
     /**
@@ -84,17 +81,31 @@ final class AvatarService
      *
      * @throws ValidationException if the data is not an allowed picture
      */
-    public function save(int $memberId, string $folder, string $data): void
+    public function save(int $memberId, string $data): void
     {
+        $folder = $this->getFolder();
+
+        if (null === $folder) {
+            throw new \LogicException('There is no folder for the avatars.');
+        }
+
         $extension = $this->validate($data);
-        $path = trim($folder, '/').'/'.$this->getFileName($memberId, $extension);
+        $path = $folder.'/'.$this->getFileName($memberId, $extension);
 
         // The older picture can have another extension or lie in another folder
         $this->deleteFile($memberId);
 
         $this->storage->write($path, $data);
 
-        $this->connection->update(self::MEMBER_TABLE, ['cbAvatar' => $path], ['id' => $memberId]);
+        $uuid = $this->storage->getUuid($path);
+
+        if (null === $uuid) {
+            $this->storage->delete($path);
+
+            throw new \RuntimeException('The file manager does not know the avatar.');
+        }
+
+        $this->connection->update(self::MEMBER_TABLE, ['cbAvatar' => $uuid], ['id' => $memberId], ['cbAvatar' => ParameterType::BINARY]);
     }
 
     /**
@@ -104,7 +115,7 @@ final class AvatarService
     {
         $this->deleteFile($memberId);
 
-        $this->connection->update(self::MEMBER_TABLE, ['cbAvatar' => ''], ['id' => $memberId]);
+        $this->connection->update(self::MEMBER_TABLE, ['cbAvatar' => null], ['id' => $memberId]);
     }
 
     /**
@@ -126,7 +137,7 @@ final class AvatarService
             return null;
         }
 
-        return ['content' => $content, 'mimeType' => self::MIME_TYPES[pathinfo($path, PATHINFO_EXTENSION)]];
+        return ['content' => $content, 'mimeType' => self::MIME_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))]];
     }
 
     /**
@@ -179,32 +190,46 @@ final class AvatarService
     }
 
     /**
-     * The stored path, but only if it is a picture of exactly this member: a changed
-     * value in the database must not make any other file readable or deletable.
+     * The path of the picture the member refers to, if it is a picture.
+     *
+     * Usually the file the member has uploaded. An administrator can choose another
+     * picture of the file manager in the back end.
      */
     private function getPath(int $memberId): string|null
     {
-        $path = $this->connection->fetchOne(\sprintf('SELECT cbAvatar FROM %s WHERE id = ?', self::MEMBER_TABLE), [$memberId]);
+        $uuid = $this->connection->fetchOne(\sprintf('SELECT cbAvatar FROM %s WHERE id = ?', self::MEMBER_TABLE), [$memberId]);
 
-        if (!\is_string($path) || '' === $path || str_contains($path, '..')) {
+        if (!\is_string($uuid) || '' === $uuid) {
             return null;
         }
 
-        foreach (array_keys(self::MIME_TYPES) as $extension) {
-            if (basename($path) === $this->getFileName($memberId, $extension)) {
-                return $path;
-            }
+        $path = $this->storage->getPath($uuid);
+
+        if (null === $path || str_contains($path, '..') || !isset(self::MIME_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))])) {
+            return null;
         }
 
-        return null;
+        return $path;
     }
 
+    /**
+     * Deletes the file of the member, but only one with the name of exactly this member:
+     * a picture an administrator has chosen can belong to somebody else.
+     */
     private function deleteFile(int $memberId): void
     {
         $path = $this->getPath($memberId);
 
-        if (null !== $path) {
-            $this->storage->delete($path);
+        if (null === $path) {
+            return;
+        }
+
+        foreach (array_keys(self::MIME_TYPES) as $extension) {
+            if (basename($path) === $this->getFileName($memberId, $extension)) {
+                $this->storage->delete($path);
+
+                return;
+            }
         }
     }
 }
