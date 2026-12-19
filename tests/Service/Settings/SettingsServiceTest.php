@@ -29,7 +29,6 @@ final class SettingsServiceTest extends TestCase
     protected function setUp(): void
     {
         $this->connection = DatabaseFactory::create();
-
         $this->connection->executeStatement('CREATE TABLE tl_member (id INTEGER PRIMARY KEY, cbSettings CLOB DEFAULT NULL)');
         $this->connection->insert('tl_member', ['id' => 1]);
         $this->connection->insert('tl_member', ['id' => 2]);
