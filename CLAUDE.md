@@ -183,7 +183,9 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
   Kopieren); übermittelte Werte werden ignoriert.
 - Erledigte Aufgaben wandern nach unten (Wunsch von Marko, 19.12.2026): Wird eine Aufgabe
   abgehakt (Checkbox oder Dialog), kommt sie ans Ende ihrer Lektion bzw. des ganzen Tages;
-  wird sie wieder geöffnet, kommt sie vor die erledigten am Ende
+  wird sie wieder geöffnet, kommt sie vor die erledigten am Ende. Auch neue Einträge und
+  Einträge, die über den Dialog Tag oder Lektion wechseln, kommen vor die erledigten
+  Aufgaben am Ende statt ganz ans Ende
   (`EntryService::placeByDone()`, in `setDone()` und `save()`, getestet). Das ändert
   `sorting`, die Reihenfolge ist also auf allen Geräten gleich und lässt sich danach von
   Hand wieder ändern. Bereits erledigte Aufgaben von früher bleiben, wo sie sind.
@@ -194,7 +196,8 @@ Notizen, Aufgaben, Termine und Unterrichtsbemerkungen sind derselbe Datensatz.
 - Kopieren: Kopiersymbol rechts am Eintrag (bei Hover). Die Kopie steht direkt unter dem
   Original, eine kopierte Aufgabe ist nicht erledigt (`EntryService::copy()`).
 - `sorting`: Position innerhalb der Lektion bzw. des ganzen Tages. Neue Einträge und
-  Einträge, die über den Dialog Tag oder Lektion wechseln, kommen ans Ende. `EntryService`
+  Einträge, die über den Dialog Tag oder Lektion wechseln, kommen ans Ende, aber vor die
+  erledigten Aufgaben dort. `EntryService`
   setzt den Wert, übermittelte Werte werden ignoriert. `EntryService::move()` setzt die
   Position und nummeriert die Lektion neu.
 

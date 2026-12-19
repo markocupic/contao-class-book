@@ -128,6 +128,7 @@ final class EntryService
         unset($input['visibleDays']);
 
         // New entries and entries that change their day or period go to the end of their slot
+        // for now, see below
         $current = null === $id ? null : $this->masterData->get($memberId, self::RESOURCE, $id);
         $date = \is_string($input['entryDate'] ?? null) ? $input['entryDate'] : '';
         $period = is_numeric($input['period'] ?? null) ? (int) $input['period'] : 0;
@@ -149,13 +150,16 @@ final class EntryService
 
         $entry = $this->masterData->save($memberId, self::RESOURCE, $id, $input);
 
-        // A task that is done or opened again in the dialog changes its place like one
-        // that is ticked off
-        if (null !== $current && $current['done'] !== $entry['done'] && $current['sorting'] === $entry['sorting']) {
-            return $this->placeByDone($memberId, $entry);
+        // An entry that stays in its slot keeps its place, unless it is a task that is
+        // done or opened again in the dialog. New entries and entries from another slot
+        // go to the end, but in front of the done tasks
+        $stays = null !== $current && $current['entryDate'] === $entry['entryDate'] && $current['period'] === $entry['period'];
+
+        if ($stays && $current['done'] === $entry['done']) {
+            return $entry;
         }
 
-        return $entry;
+        return $this->placeByDone($memberId, $entry);
     }
 
     /**
@@ -272,8 +276,9 @@ final class EntryService
     }
 
     /**
-     * Done tasks sink to the bottom of their slot: a task that has just been done goes to
-     * the end, one that is open again goes in front of the done ones.
+     * Done tasks sink to the bottom of their slot: a done task goes to the end, any other
+     * entry (new, from another slot or a task that is open again) goes in front of the
+     * done ones at the end.
      *
      * @param array<string, bool|int|string|list<int>> $entry
      *

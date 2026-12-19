@@ -218,6 +218,19 @@ class EntryServiceTest extends TestCase
 
         $this->assertSame(['d', 'c', 'a', 'b'], $order());
 
+        // A new entry goes in front of the done tasks, a new done one to the end
+        $this->entries->save(self::MEMBER, null, ['type' => 'note', 'entryDate' => '2026-11-18', 'content' => 'n']);
+        $this->entries->save(self::MEMBER, null, ['type' => 'task', 'entryDate' => '2026-11-18', 'content' => 'z', 'done' => true]);
+
+        $this->assertSame(['d', 'c', 'n', 'a', 'b', 'z'], $order());
+
+        // So does an entry that comes from another day through the dialog
+        $other = $this->entries->save(self::MEMBER, null, ['type' => 'note', 'entryDate' => '2026-11-17', 'content' => 'o']);
+
+        $this->entries->save(self::MEMBER, (int) $other['id'], [...$other, 'entryDate' => '2026-11-18']);
+
+        $this->assertSame(['d', 'c', 'n', 'o', 'a', 'b', 'z'], $order());
+
         // Another slot is left alone
         $this->entries->save(self::MEMBER, null, ['type' => 'task', 'entryDate' => '2026-11-19', 'content' => 'e']);
         $this->entries->save(self::MEMBER, (int) $task['id'], [...$task, 'done' => true, 'entryDate' => '2026-11-19']);
@@ -366,19 +379,20 @@ class EntryServiceTest extends TestCase
 
         $this->entries->save(self::MEMBER, null, ['type' => 'task', 'entryDate' => '2026-11-18', 'entryTime' => '10:15', 'content' => 'two', 'done' => true, 'important' => true, 'visibleFrom' => '2026-11-10']);
 
+        // A new entry goes in front of the done task
         $this->create('2026-11-18', 'three');
 
         $copy = $this->entries->copy(self::MEMBER, 2);
 
         $this->assertSame(
-            ['id' => 4, 'type' => 'task', 'entryDate' => '2026-11-18', 'period' => 0, 'entryTime' => '10:15', 'content' => 'two', 'done' => false, 'important' => true, 'visibleFrom' => '2026-11-10', 'location' => '', 'sorting' => 3, 'reminder' => '', 'reminderSent' => false],
+            ['id' => 4, 'type' => 'task', 'entryDate' => '2026-11-18', 'period' => 0, 'entryTime' => '10:15', 'content' => 'two', 'done' => false, 'important' => true, 'visibleFrom' => '2026-11-10', 'location' => '', 'sorting' => 4, 'reminder' => '', 'reminderSent' => false],
             $copy,
         );
 
-        $this->assertSame([['one', 1], ['two', 2], ['two', 3], ['three', 4]], $this->getOrder('2026-11-18'));
+        $this->assertSame([['one', 1], ['three', 2], ['two', 3], ['two', 4]], $this->getOrder('2026-11-18'));
 
         // The original is still done
-        $this->assertTrue($this->entries->getByDateRange(self::MEMBER, '2026-11-18', '2026-11-18')[1]['done']);
+        $this->assertTrue($this->entries->getByDateRange(self::MEMBER, '2026-11-18', '2026-11-18')[2]['done']);
 
         $this->expectException(RecordNotFoundException::class);
 
